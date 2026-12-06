@@ -26,60 +26,86 @@ const FLOOR_TYPES = {
 };
 
 const GLASS_TYPES = {
-  standard: { label: 'زجاج عادي', note: 'يسمح بمرور الإشارة ويخفف عزل الخرسانة' },
-  insulated: { label: 'دبل جلاس / عازل للحرارة', note: 'يعكس الإشارة ويُضعفها بسبب الطبقة العازلة' },
+  standard: {
+    label: 'زجاج عادي',
+    loss: 2,
+    note: 'عزل خفيف (-2dBm) ويفتح ممراً للإشارة داخل الجدران الخرسانية',
+  },
+  insulated: {
+    label: 'دبل جلاس / عازل للحرارة',
+    loss: 8,
+    note: 'عزل عالٍ (-8dBm) ويعكس الإشارة إذا كان الراوتر قريباً',
+  },
 };
-
-const WINDOW_COUNTS = [0, 1, 2, 3, 4];
 
 const LAYOUT_SHAPES = {
   standard: {
     name: 'تقسيم غرف قياسي',
     initialRouter: { col: 1, row: 1 },
-    walls: [
-      { id: 'w1', x1: 5, y1: 0, x2: 5, y2: 8, material: 'concrete' },
-      { id: 'w2', x1: 5, y1: 8, x2: 10, y2: 8, material: 'concrete' },
-      { id: 'w3', x1: 0, y1: 6, x2: 3, y2: 6, material: 'gypsum' },
+    elements: [
+      { id: 'w1', x1: 5, y1: 0, x2: 5, y2: 8, kind: 'concrete' },
+      { id: 'w2', x1: 5, y1: 8, x2: 10, y2: 8, kind: 'concrete' },
+      { id: 'w3', x1: 0, y1: 6, x2: 3, y2: 6, kind: 'gypsum' },
+      { id: 'win1', x1: 5, y1: 3, x2: 5, y2: 5, kind: 'window' },
     ],
   },
   multiRoom: {
     name: 'شقة متعددة الغرف',
     initialRouter: { col: 0, row: 10 },
-    walls: [
-      { id: 'm1', x1: 4, y1: 4, x2: 4, y2: 12, material: 'concrete' },
-      { id: 'm2', x1: 8, y1: 0, x2: 8, y2: 9, material: 'concrete' },
-      { id: 'm3', x1: 4, y1: 4, x2: 8, y2: 4, material: 'gypsum' },
+    elements: [
+      { id: 'm1', x1: 4, y1: 4, x2: 4, y2: 12, kind: 'concrete' },
+      { id: 'm2', x1: 8, y1: 0, x2: 8, y2: 9, kind: 'concrete' },
+      { id: 'm3', x1: 4, y1: 4, x2: 8, y2: 4, kind: 'gypsum' },
+      { id: 'win2', x1: 4, y1: 7, x2: 4, y2: 9, kind: 'window' },
+      { id: 'win3', x1: 8, y1: 2, x2: 8, y2: 4, kind: 'window' },
     ],
   },
   openHall: {
-    name: 'غرفة فارغة (ارسم جدرانك)',
+    name: 'غرفة فارغة (ارسم جدرانك ونوافذك)',
     initialRouter: { col: 2, row: 2 },
-    walls: [],
+    elements: [],
   },
 };
 
-function ccw(p1x, p1y, p2x, p2y, p3x, p3y) {
-  return (p3y - p1y) * (p2x - p1x) > (p2y - p1y) * (p3x - p1x);
+// حساب نقطة تقاطع شعاع الإشارة مع جدار أو نافذة
+function getIntersectionPoint(ax, ay, bx, by, cx, cy, dx, dy) {
+  const denom = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
+  if (Math.abs(denom) < 1e-9) return null;
+  const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / denom;
+  const u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / denom;
+  if (t >= 0 && t <= 1 && u >= 0 && u <= 1) {
+    return { x: ax + t * (bx - ax), y: ay + t * (by - ay) };
+  }
+  return null;
 }
 
-function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
-  return (
-    ccw(ax, ay, cx, cy, dx, dy) !== ccw(bx, by, cx, cy, dx, dy) &&
-    ccw(ax, ay, bx, by, cx, cy) !== ccw(ax, ay, bx, by, dx, dy)
-  );
+function isPointOnSegment(px, py, x1, y1, x2, y2, eps = 0.06) {
+  const minX = Math.min(x1, x2) - eps;
+  const maxX = Math.max(x1, x2) + eps;
+  const minY = Math.min(y1, y2) - eps;
+  const maxY = Math.max(y1, y2) + eps;
+  if (px < minX || px > maxX || py < minY || py > maxY) return false;
+  const len = Math.hypot(x2 - x1, y2 - y1);
+  if (len === 0) return false;
+  const cross = Math.abs((py - y1) * (x2 - x1) - (px - x1) * (y2 - y1)) / len;
+  return cross <= eps;
 }
 
 function calculateSignalAt(
   col,
   row,
   router,
-  walls,
+  elements,
   defaultWallLoss,
   floorPenalty,
   cellMeters,
-  windowPenaltyDb,
+  glassType,
   extender = null
 ) {
+  const windowLoss = GLASS_TYPES[glassType].loss;
+  const windows = elements.filter((el) => el.kind === 'window');
+  const walls = elements.filter((el) => el.kind !== 'window');
+
   const getSingleSourceRssi = (src, extraFloorPenalty = 0) => {
     const rx = src.col + 0.5;
     const ry = src.row + 0.5;
@@ -89,16 +115,47 @@ function calculateSignalAt(
     const gridDist = Math.hypot(cx - rx, cy - ry);
     const distanceMeters = Math.max(1, gridDist * cellMeters);
 
-    let totalWallLoss = 0;
+    let totalAttenuation = 0;
+    const windowHitPoints = [];
+
+    // 1. فحص تقاطع الإشارة مع النوافذ المرسومة
+    for (const win of windows) {
+      const hit = getIntersectionPoint(rx, ry, cx, cy, win.x1, win.y1, win.x2, win.y2);
+      if (hit) {
+        windowHitPoints.push(hit);
+        totalAttenuation += windowLoss;
+      }
+    }
+
+    // 2. فحص تقاطع الإشارة مع الجدران (مع استثناء الفتحات التي تحتوي على نافذة)
     for (const w of walls) {
-      if (segmentsIntersect(rx, ry, cx, cy, w.x1, w.y1, w.x2, w.y2)) {
-        const loss = w.material && WALL_TYPES[w.material] ? WALL_TYPES[w.material].loss : defaultWallLoss;
-        totalWallLoss += loss;
+      const hit = getIntersectionPoint(rx, ry, cx, cy, w.x1, w.y1, w.x2, w.y2);
+      if (hit) {
+        const passedThroughWindow = windowHitPoints.some((pt) =>
+          isPointOnSegment(pt.x, pt.y, w.x1, w.y1, w.x2, w.y2)
+        );
+        if (!passedThroughWindow) {
+          const loss = WALL_TYPES[w.kind] ? WALL_TYPES[w.kind].loss : defaultWallLoss;
+          totalAttenuation += loss;
+        }
+      }
+    }
+
+    // 3. عقوبة ارتداد بسيطة إذا كان الراوتر ملاصقاً لنافذة عازلة للحرارة
+    let reflectionPenalty = 0;
+    if (glassType === 'insulated' && windows.length > 0) {
+      for (const win of windows) {
+        const midX = (win.x1 + win.x2) / 2;
+        const midY = (win.y1 + win.y2) / 2;
+        if (Math.hypot(rx - midX, ry - midY) < 1.3) {
+          reflectionPenalty = 3;
+          break;
+        }
       }
     }
 
     return Math.round(
-      -38 - 22 * Math.log10(distanceMeters) - totalWallLoss - extraFloorPenalty - windowPenaltyDb
+      -38 - 22 * Math.log10(distanceMeters) - totalAttenuation - extraFloorPenalty - reflectionPenalty
     );
   };
 
@@ -111,11 +168,11 @@ function calculateSignalAt(
 
 function evaluateFloorplan(
   router,
-  walls,
+  elements,
   defaultWallLoss,
   floorPenalty,
   cellMeters,
-  windowPenaltyDb,
+  glassType,
   extender = null
 ) {
   let totalRssi = 0;
@@ -130,11 +187,11 @@ function evaluateFloorplan(
         c,
         r,
         router,
-        walls,
+        elements,
         defaultWallLoss,
         floorPenalty,
         cellMeters,
-        windowPenaltyDb,
+        glassType,
         extender
       );
       totalRssi += rssi;
@@ -149,8 +206,6 @@ function evaluateFloorplan(
   const avgRssi = Math.round(totalRssi / totalCells);
   const coveragePercent = Math.round(((totalCells - deadCells) / totalCells) * 100);
   const deadAreaM2 = Math.round((deadCells / totalCells) * (cellMeters * GRID_SIZE) ** 2);
-
-  // نسبة الاحتفاظ بالسرعة في أضعف نقطة بالغرفة بناءً على dBm
   const retentionRatio = Math.max(0.08, Math.min(1, (minRssi + 90) / 42));
 
   return { grid, avgRssi, minRssi, deadCells, deadAreaM2, coveragePercent, retentionRatio };
@@ -165,23 +220,19 @@ function getSignalColor(rssi) {
 }
 
 export default function App() {
-  // مدخلات بيانات المكان الفعلية
   const [areaInput, setAreaInput] = useState('120');
   const [wallType, setWallType] = useState('concrete');
   const [floorType, setFloorType] = useState('apartment');
-  const [windowCount, setWindowCount] = useState(2);
-  const [glassType, setGlassType] = useState('insulated');
+  const [glassType, setGlassType] = useState('standard');
 
-  // حالة الخريطة والجدران التفاعلية
   const [layoutKey, setLayoutKey] = useState('standard');
-  const [walls, setWalls] = useState(LAYOUT_SHAPES.standard.walls);
-  const [mapTool, setMapTool] = useState('router'); // 'router' | 'concrete' | 'gypsum'
+  const [elements, setElements] = useState(LAYOUT_SHAPES.standard.elements);
+  const [mapTool, setMapTool] = useState('router'); // 'router' | 'concrete' | 'gypsum' | 'window'
 
   const [routerPos, setRouterPos] = useState(LAYOUT_SHAPES.standard.initialRouter);
   const [extenderPos, setExtenderPos] = useState(null);
   const [budget, setBudget] = useState('150');
 
-  // نتائج القياس الحقيقي للشبكة
   const [netMetrics, setNetMetrics] = useState(null);
   const [netLoading, setNetLoading] = useState(false);
 
@@ -194,52 +245,36 @@ export default function App() {
   const defaultWallLoss = WALL_TYPES[wallType].loss;
   const floorPenalty = FLOOR_TYPES[floorType].penalty;
 
-  const windowPenaltyDb = useMemo(() => {
-    if (windowCount === 0) return 0;
-    if (glassType === 'insulated') {
-      return Math.min(8, windowCount * 2);
-    }
-    if (wallType === 'concrete' || wallType === 'brick') {
-      return -Math.min(5, windowCount * 1.5);
-    }
-    return Math.min(2, windowCount * 0.5);
-  }, [windowCount, glassType, wallType]);
-
-  const windowEffectSummary = useMemo(() => {
-    if (windowCount === 0) return 'لا توجد نوافذ مؤثرة (0 dBm)';
-    if (windowPenaltyDb > 0) {
-      return `فقد وتشتت إضافي (-${windowPenaltyDb} dBm) بسبب ${GLASS_TYPES[glassType].label}`;
-    }
-    return `تحسن نفاذية الإشارة (+${Math.abs(windowPenaltyDb)} dBm) لوجود فتحات زجاج عادي`;
-  }, [windowCount, windowPenaltyDb, glassType]);
+  const windowCount = useMemo(
+    () => elements.filter((el) => el.kind === 'window').length,
+    [elements]
+  );
+  const wallCount = useMemo(
+    () => elements.filter((el) => el.kind !== 'window').length,
+    [elements]
+  );
 
   const stats = useMemo(
     () =>
       evaluateFloorplan(
         routerPos,
-        walls,
+        elements,
         defaultWallLoss,
         floorPenalty,
         cellMeters,
-        windowPenaltyDb,
+        glassType,
         extenderPos
       ),
-    [routerPos, walls, defaultWallLoss, floorPenalty, cellMeters, windowPenaltyDb, extenderPos]
+    [routerPos, elements, defaultWallLoss, floorPenalty, cellMeters, glassType, extenderPos]
   );
 
-  // السرعة الفعلية المتوقعة في أضعف زاوية بالغرفة
   const cornerSpeedMbps = netMetrics
     ? Math.max(2, Math.round(netMetrics.downloadMbps * stats.retentionRatio))
     : null;
 
   const handleSelectLayout = (key) => {
     setLayoutKey(key);
-    setWalls(
-      LAYOUT_SHAPES[key].walls.map((w) => ({
-        ...w,
-        material: key === 'openHall' ? wallType : w.material,
-      }))
-    );
+    setElements(LAYOUT_SHAPES[key].elements.map((el) => ({ ...el })));
     setRouterPos(LAYOUT_SHAPES[key].initialRouter);
     setExtenderPos(null);
     setBaselineStats(null);
@@ -248,12 +283,14 @@ export default function App() {
 
   const handleDefaultWallTypeChange = (newType) => {
     setWallType(newType);
-    setWalls((prev) => prev.map((w) => ({ ...w, material: newType })));
+    setElements((prev) =>
+      prev.map((el) => (el.kind === 'window' ? el : { ...el, kind: newType }))
+    );
     setExtenderPos(null);
     setRecommendation(null);
   };
 
-  // التفاعل مع مربعات الخريطة (تحريك الراوتر أو رسم/تدوير/حذف جدار)
+  // التفاعل مع مربعات الخريطة (تحريك الراوتر أو رسم/تدوير/حذف جدار أو نافذة)
   const handleCellPress = (col, row) => {
     if (mapTool === 'router') {
       setRouterPos({ col, row });
@@ -261,55 +298,50 @@ export default function App() {
       return;
     }
 
-    const material = mapTool; // 'concrete' أو 'gypsum'
+    const kind = mapTool; // 'concrete' | 'gypsum' | 'window'
     const vx = col === GRID_SIZE - 1 ? col : col + 1;
     const vy2 = Math.min(GRID_SIZE, row + 2);
     const hy = row === GRID_SIZE - 1 ? row : row + 1;
     const hx2 = Math.min(GRID_SIZE, col + 2);
 
-    const vIndex = walls.findIndex(
-      (w) => w.x1 === vx && w.y1 === row && w.x2 === vx && w.y2 === vy2
+    const vIndex = elements.findIndex(
+      (el) => el.kind === kind && el.x1 === vx && el.y1 === row && el.x2 === vx && el.y2 === vy2
     );
-    const hIndex = walls.findIndex(
-      (w) => w.x1 === col && w.y1 === hy && w.x2 === hx2 && w.y2 === hy
+    const hIndex = elements.findIndex(
+      (el) => el.kind === kind && el.x1 === col && el.y1 === hy && el.x2 === hx2 && el.y2 === hy
     );
 
-    const nextWalls = [...walls];
+    const nextElements = [...elements];
     if (vIndex !== -1) {
-      // تحويل الجدار العمودي إلى أفقي
-      nextWalls[vIndex] = {
-        id: `h_${col}_${row}_${Date.now()}`,
+      nextElements[vIndex] = {
+        id: `h_${kind}_${col}_${row}_${Date.now()}`,
         x1: col,
         y1: hy,
         x2: hx2,
         y2: hy,
-        material,
+        kind,
       };
     } else if (hIndex !== -1) {
-      // حذف الجدار في اللمسة الثالثة
-      nextWalls.splice(hIndex, 1);
+      nextElements.splice(hIndex, 1);
     } else {
-      // إضافة جدار عمودي في اللمسة الأولى
-      nextWalls.push({
-        id: `v_${col}_${row}_${Date.now()}`,
+      nextElements.push({
+        id: `v_${kind}_${col}_${row}_${Date.now()}`,
         x1: vx,
         y1: row,
         x2: vx,
         y2: vy2,
-        material,
+        kind,
       });
     }
 
-    setWalls(nextWalls);
+    setElements(nextElements);
     setExtenderPos(null);
     setRecommendation(null);
   };
 
-  // قياس حقيقي للسرعة، البينق، التذبذب، ومزود الخدمة من الآيفون
   const runRealNetworkDiagnostics = async () => {
     setNetLoading(true);
     try {
-      // 1. قياس Ping و Jitter عبر 3 نبضات فعلية
       const pings = [];
       for (let i = 0; i < 3; i++) {
         const t0 = Date.now();
@@ -319,7 +351,6 @@ export default function App() {
       const avgPing = Math.round(pings.reduce((a, b) => a + b, 0) / pings.length);
       const jitter = Math.max(...pings) - Math.min(...pings);
 
-      // 2. قياس سرعة التحميل الفعلية (1.5 ميجابايت)
       const bytesToTest = 1500000;
       const dlStart = Date.now();
       const dlRes = await fetch(`https://speed.cloudflare.com/__down?bytes=${bytesToTest}`, {
@@ -329,7 +360,6 @@ export default function App() {
       const dlSeconds = Math.max(0.05, (Date.now() - dlStart) / 1000);
       const downloadMbps = Math.max(1, Math.round((bytesToTest * 8) / (dlSeconds * 1000000)));
 
-      // 3. اكتشاف مزود الخدمة الفعلي (ISP)
       let ispName = 'شبكة محلية نشطة';
       try {
         const ispRes = await fetch('https://ipwho.is/');
@@ -350,7 +380,7 @@ export default function App() {
         pingMs: 85,
         jitterMs: 14,
         downloadMbps: 45,
-        ispName: 'تعذر الوصول لخادم السرعة (وضع محلي)',
+        ispName: 'وضع محلي (بدون اتصال إنترنت)',
       });
     } finally {
       setNetLoading(false);
@@ -369,11 +399,11 @@ export default function App() {
         const candidate = { col: c, row: r };
         const result = evaluateFloorplan(
           candidate,
-          walls,
+          elements,
           defaultWallLoss,
           floorPenalty,
           cellMeters,
-          windowPenaltyDb,
+          glassType,
           null
         );
         if (
@@ -390,8 +420,10 @@ export default function App() {
     setExtenderPos(null);
 
     const glassTip =
-      windowCount >= 2 && glassType === 'insulated'
-        ? ' (أبعِد الراوتر متراً عن النوافذ العازلة لتجنب ارتداد الإشارة).'
+      windowCount > 0 && glassType === 'insulated'
+        ? ' (أبعِد الراوتر متراً عن النوافذ العازلة لتفادي ارتداد الإشارة).'
+        : windowCount > 0
+        ? ' (تمت محاذاة الراوتر للاستفادة من نفاذية النوافذ بين الغرف).'
         : '';
 
     const numericBudget = parseFloat(budget) || 0;
@@ -401,7 +433,7 @@ export default function App() {
         title: `انقل الراوتر إلى النقطة (${bestRouter.col + 1}, ${bestRouter.row + 1})`,
         detail:
           bestEval.coveragePercent >= 88
-            ? `بناءً على مساحة ${numericArea} م² وتوزيع الجدران الحالي، يكفي تعديل موقع الراوتر لإزالة المناطق الميتة مجاناً.${glassTip}`
+            ? `بناءً على مساحة ${numericArea} م² وتوزيع الجدران (${wallCount}) والنوافذ (${windowCount})، يكفي تعديل موقع الراوتر لإزالة المناطق الميتة مجاناً.${glassTip}`
             : `تم تحسين التغطية مجاناً إلى ${bestEval.coveragePercent}%. بسبب (${FLOOR_TYPES[floorType].label}) وعزل الجدران، تحتاج ميزانية 100 ريال فأكثر لإضافة مقوٍّ.${glassTip}`,
         cost: 0,
       });
@@ -416,11 +448,11 @@ export default function App() {
         const candidateExt = { col: c, row: r };
         const result = evaluateFloorplan(
           bestRouter,
-          walls,
+          elements,
           defaultWallLoss,
           floorPenalty,
           cellMeters,
-          windowPenaltyDb,
+          glassType,
           candidateExt
         );
         if (result.coveragePercent > bestWithExt.coveragePercent) {
@@ -442,6 +474,13 @@ export default function App() {
       cost: deviceCost,
     });
   };
+
+  // ترتيب الرسم بحيث تظهر النوافذ بوضوح فوق الجدران
+  const sortedElements = useMemo(() => {
+    const wallsOnly = elements.filter((el) => el.kind !== 'window');
+    const windowsOnly = elements.filter((el) => el.kind === 'window');
+    return [...wallsOnly, ...windowsOnly];
+  }, [elements]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -526,7 +565,7 @@ export default function App() {
               )}
             </View>
 
-            {/* 2. بيانات الغرفة / الشقة الفعلية */}
+            {/* 2. مواصفات الغرفة / الشقة الفعلية */}
             <View style={styles.card}>
               <Text style={styles.sectionTitle}>2. مواصفات غرفتكِ أو شقتكِ</Text>
 
@@ -571,7 +610,7 @@ export default function App() {
               </View>
               <Text style={styles.hintText}>• {FLOOR_TYPES[floorType].note}</Text>
 
-              <Text style={[styles.subLabel, { marginTop: 10 }]}>نوع الجدران السائد:</Text>
+              <Text style={[styles.subLabel, { marginTop: 10 }]}>نوع الجدران الافتراضي:</Text>
               <View style={styles.chipWrap}>
                 {Object.keys(WALL_TYPES).map((key) => (
                   <TouchableOpacity
@@ -592,14 +631,16 @@ export default function App() {
               </View>
               <Text style={styles.hintText}>• {WALL_TYPES[wallType].desc}</Text>
 
-              <Text style={[styles.subLabel, { marginTop: 10 }]}>عدد النوافذ (الدرايش):</Text>
+              <Text style={[styles.subLabel, { marginTop: 10 }]}>
+                نوع زجاج النوافذ (المعروضة باللون الأزرق على الخريطة):
+              </Text>
               <View style={styles.chipWrap}>
-                {WINDOW_COUNTS.map((num) => (
+                {Object.keys(GLASS_TYPES).map((key) => (
                   <TouchableOpacity
-                    key={num}
-                    style={[styles.numChip, windowCount === num && styles.choiceChipActive]}
+                    key={key}
+                    style={[styles.choiceChip, glassType === key && styles.choiceChipActive]}
                     onPress={() => {
-                      setWindowCount(num);
+                      setGlassType(key);
                       setExtenderPos(null);
                       setRecommendation(null);
                     }}
@@ -607,48 +648,22 @@ export default function App() {
                     <Text
                       style={[
                         styles.choiceChipText,
-                        windowCount === num && styles.choiceChipTextActive,
+                        glassType === key && styles.choiceChipTextActive,
                       ]}
                     >
-                      {num === 4 ? '4+' : num}
+                      {GLASS_TYPES[key].label}
                     </Text>
                   </TouchableOpacity>
                 ))}
               </View>
-
-              {windowCount > 0 && (
-                <>
-                  <Text style={[styles.subLabel, { marginTop: 8 }]}>نوع زجاج النوافذ:</Text>
-                  <View style={styles.chipWrap}>
-                    {Object.keys(GLASS_TYPES).map((key) => (
-                      <TouchableOpacity
-                        key={key}
-                        style={[styles.choiceChip, glassType === key && styles.choiceChipActive]}
-                        onPress={() => {
-                          setGlassType(key);
-                          setExtenderPos(null);
-                          setRecommendation(null);
-                        }}
-                      >
-                        <Text
-                          style={[
-                            styles.choiceChipText,
-                            glassType === key && styles.choiceChipTextActive,
-                          ]}
-                        >
-                          {GLASS_TYPES[key].label}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                  </View>
-                </>
-              )}
-              <Text style={styles.hintText}>• {windowEffectSummary}</Text>
+              <Text style={styles.hintText}>• {GLASS_TYPES[glassType].note}</Text>
             </View>
 
-            {/* 3. الخريطة التفاعلية ورسم الجدران باللمس */}
+            {/* 3. الخريطة التفاعلية ورسم الجدران والنوافذ باللمس */}
             <View style={styles.card}>
-              <Text style={styles.sectionTitle}>3. مخطط الغرفة التفاعلي (ارسم الجدران أو حرّك الراوتر)</Text>
+              <Text style={styles.sectionTitle}>
+                3. مخطط الغرفة التفاعلي (ارسم الجدران والنوافذ باللمس)
+              </Text>
 
               <View style={styles.chipWrap}>
                 {Object.keys(LAYOUT_SHAPES).map((key) => (
@@ -669,8 +684,9 @@ export default function App() {
                 ))}
               </View>
 
-              {/* أدوات اللمس على الخريطة */}
-              <Text style={[styles.subLabel, { marginTop: 8 }]}>أداة اللمس على الخريطة:</Text>
+              <Text style={[styles.subLabel, { marginTop: 8 }]}>
+                اختر أداة اللمس (لمسة: عمودي | لمستين: أفقي | 3: حذف):
+              </Text>
               <View style={styles.chipWrap}>
                 <TouchableOpacity
                   style={[styles.toolChip, mapTool === 'router' && styles.toolChipActive]}
@@ -696,15 +712,23 @@ export default function App() {
                     ⬜ جدار جبس
                   </Text>
                 </TouchableOpacity>
-                {walls.length > 0 && (
+                <TouchableOpacity
+                  style={[styles.toolChip, mapTool === 'window' && styles.windowToolActive]}
+                  onPress={() => setMapTool('window')}
+                >
+                  <Text style={[styles.toolText, mapTool === 'window' && styles.windowToolTextActive]}>
+                    🪟 دريشة ({windowCount})
+                  </Text>
+                </TouchableOpacity>
+                {elements.length > 0 && (
                   <TouchableOpacity
                     style={styles.clearBtn}
                     onPress={() => {
-                      setWalls([]);
+                      setElements([]);
                       setExtenderPos(null);
                     }}
                   >
-                    <Text style={styles.clearBtnText}>مسح الجدران</Text>
+                    <Text style={styles.clearBtnText}>مسح الكل</Text>
                   </TouchableOpacity>
                 )}
               </View>
@@ -738,24 +762,30 @@ export default function App() {
                     </View>
                   ))}
 
-                  {walls.map((w) => {
+                  {sortedElements.map((el) => {
                     const cellSize = 24;
-                    const isVertical = w.x1 === w.x2;
-                    const wallColor =
-                      w.material && WALL_TYPES[w.material]
-                        ? WALL_TYPES[w.material].color
-                        : '#0F172A';
+                    const isVertical = el.x1 === el.x2;
+                    const isWindow = el.kind === 'window';
+                    const bgColor = isWindow
+                      ? '#38BDF8'
+                      : WALL_TYPES[el.kind]
+                      ? WALL_TYPES[el.kind].color
+                      : '#0F172A';
+
                     return (
                       <View
-                        key={w.id}
+                        key={el.id}
                         pointerEvents="none"
                         style={{
                           position: 'absolute',
-                          left: w.x1 * cellSize - (isVertical ? 2 : 0),
-                          top: w.y1 * cellSize - (isVertical ? 0 : 2),
-                          width: isVertical ? 4 : (w.x2 - w.x1) * cellSize,
-                          height: isVertical ? (w.y2 - w.y1) * cellSize : 4,
-                          backgroundColor: wallColor,
+                          left: el.x1 * cellSize - (isVertical ? (isWindow ? 3 : 2) : 0),
+                          top: el.y1 * cellSize - (isVertical ? 0 : isWindow ? 3 : 2),
+                          width: isVertical ? (isWindow ? 6 : 4) : (el.x2 - el.x1) * cellSize,
+                          height: isVertical ? (el.y2 - el.y1) * cellSize : isWindow ? 6 : 4,
+                          backgroundColor: bgColor,
+                          borderWidth: isWindow ? 1 : 0,
+                          borderColor: '#FFFFFF',
+                          borderRadius: isWindow ? 2 : 0,
                         }}
                       />
                     );
@@ -763,9 +793,12 @@ export default function App() {
                 </View>
 
                 <View style={styles.legendRow}>
-                  <Text style={styles.legendItem}>🟢 ممتاز (-55dBm)</Text>
-                  <Text style={styles.legendItem}>🟡 متوسط (-68dBm)</Text>
-                  <Text style={styles.legendItem}>🔴 ميت (-78dBm)</Text>
+                  <Text style={styles.legendItem}>🟢 ممتاز</Text>
+                  <Text style={styles.legendItem}>🟡 متوسط</Text>
+                  <Text style={styles.legendItem}>🔴 ميت</Text>
+                  <Text style={[styles.legendItem, { color: '#38BDF8', fontWeight: '700' }]}>
+                    ▬ دريشة
+                  </Text>
                 </View>
               </View>
 
@@ -851,7 +884,7 @@ export default function App() {
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>لوحة الأثر التشغيلي لشركة الاتصالات</Text>
             <Text style={styles.recDetail}>
-              يفصل Xtend AI بين مشاكل سرعة الخط الخارجي ومشاكل عزل الجدران الداخلية قبل فتح تذكرة صيانة ميدانية:
+              يفصل Xtend AI بين مشاكل سرعة الخط الخارجي ومشاكل عزل الجدران والنوافذ الداخلية قبل فتح تذكرة صيانة ميدانية:
             </Text>
 
             <View style={styles.kpiCard}>
@@ -871,7 +904,7 @@ export default function App() {
             <View style={styles.kpiCard}>
               <Text style={styles.kpiNumber}>تشخيص مزدوج جاهز</Text>
               <Text style={styles.kpiDesc}>
-                في حال تعذر الحل الذاتي، يُرسل التطبيق سرعة الخط الفعلية + خريطة الجدران وdBm مباشرة لنظام الدعم الفني
+                في حال تعذر الحل الذاتي، يُرسل التطبيق سرعة الخط الفعلية + خريطة الجدران والنوافذ وdBm مباشرة لنظام الدعم الفني
               </Text>
             </View>
           </View>
@@ -971,14 +1004,6 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     borderRadius: 8,
   },
-  numChip: {
-    backgroundColor: '#334155',
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    borderRadius: 8,
-    minWidth: 42,
-    alignItems: 'center',
-  },
   choiceChipActive: { backgroundColor: '#38BDF8' },
   choiceChipText: { color: '#E2E8F0', fontSize: 12, fontWeight: '600' },
   choiceChipTextActive: { color: '#0F172A', fontWeight: '700' },
@@ -994,8 +1019,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#0284C7',
     borderColor: '#38BDF8',
   },
+  windowToolActive: {
+    backgroundColor: '#38BDF8',
+    borderColor: '#FFFFFF',
+  },
   toolText: { color: '#CBD5E1', fontSize: 12, fontWeight: '600' },
   toolTextActive: { color: '#FFFFFF', fontWeight: '700' },
+  windowToolTextActive: { color: '#0F172A', fontWeight: '800' },
   clearBtn: {
     backgroundColor: 'rgba(239,68,68,0.2)',
     paddingHorizontal: 10,
