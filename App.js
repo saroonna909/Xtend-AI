@@ -11,8 +11,8 @@ import {
   StatusBar,
   ActivityIndicator,
   Modal,
-  Linking,
   Alert,
+  Share,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 
@@ -80,22 +80,22 @@ const STRINGS = {
     btnScan: 'فحص سرعة الإنترنت الآن',
     btnRescan: 'إعادة الفحص',
     scanning: 'جاري القياس...',
-    ispLabel: 'المزود',
-    routerSpeed: 'عند الراوتر',
-    cornerSpeed: 'أضعف زاوية',
-    pingLabel: 'الاستجابة',
+    ispLabel: 'نوع الاختبار',
+    routerSpeed: 'سرعة الجهاز الحالية',
+    cornerSpeed: 'أضعف زاوية (تقديري)',
+    pingLabel: 'استجابة HTTP',
     secSpace: '2. بيانات المكان',
-    btnCameraScan: '📷 مسح الغرفة بالكاميرا (3D)',
-    cameraScannedNote: '✓ تم بناء مجسم الغرفة 3D وتحديد الجدران والنوافذ من الكاميرا',
-    camTitle: 'المسح المعماري للغرفة 3D',
-    camSubtitle: 'وجّه الكاميرا نحو الغرفة والجدران لبناء المجسم ثلاثي الأبعاد',
+    btnCameraScan: '📷 معاينة الكاميرا + قالب تجريبي',
+    cameraScannedNote: 'قالب تجريبي جاهز للتعديل؛ لم يتم تحليل الصورة',
+    camTitle: 'معاينة الغرفة (محاكاة)',
+    camSubtitle: 'عاين الغرفة ثم حمّل قالباً تجريبياً وعدّله يدوياً',
     camPermTitle: 'إذن الكاميرا مطلوب',
-    camPermDesc: 'اسمح بالوصول إلى الكاميرا لمسح الغرفة وبناء مجسم 3D، أو أكمل بالمسح الذكي.',
+    camPermDesc: 'الكاميرا للمعاينة فقط. يمكنك تحميل القالب التجريبي بدون إذن الكاميرا.',
     camGrantBtn: 'السماح بالكاميرا',
-    camFallbackBtn: 'بناء مجسم الغرفة 3D الآن',
-    camStartBtn: 'بدء المسح وبناء المجسم 3D',
-    camStep1: 'رصد أبعاد الغرفة والزوايا المعمارية...',
-    camStep2: 'تحليل سماكة الجدران والنوافذ الزجاجية...',
+    camFallbackBtn: 'تحميل قالب الغرفة التجريبي',
+    camStartBtn: 'تحميل القالب التجريبي',
+    camStep1: 'تحميل القالب التجريبي...',
+    camStep2: 'إعداد الجدران الافتراضية...',
     camStep3: 'توليد مجسم الغرفة 3D والخريطة الحرارية...',
     areaLabel: 'المساحة (م²)',
     floorLabel: 'موقع الراوتر',
@@ -147,9 +147,9 @@ const STRINGS = {
     recPaidTitle: 'انقل الراوتر إلى ({x}, {y}) + أضف {device} عند ({ex}, {ey})',
     deviceExt: 'مقوي Wi-Fi 6',
     deviceMesh: 'نظام Mesh',
-    recFreeDesc: 'تغيير موقع الراوتر كافٍ لتغطية الغرف وتجاوز العوازل بدون أي تكلفة.',
-    recLowBudgetDesc: 'تم تحسين التغطية مجاناً. لتغطية الزوايا البعيدة يلزم ميزانية 100 ريال فأكثر.',
-    recPaidDesc: 'يجمع بين أفضل موقع للراوتر ونقطة تقوية لتغطية جميع الغرف بأقل تكلفة.',
+    recFreeDesc: 'موقع مقترح ضمن النموذج؛ حرّك الراوتر فعلياً ثم أعد الاختبار في نفس الغرفة.',
+    recLowBudgetDesc: 'أفضل حل متاح؛ هدف التغطية لم يتحقق بعد.',
+    recPaidDesc: 'حل تقديري ضمن الميزانية؛ تحقق من التغطية وموقع المقوي عملياً.',
     beforeAfter: 'النتيجة (قبل ← بعد)',
     covChange: 'التغطية: {b}% ← {a}%',
     speedChange: 'سرعة أضعف زاوية: {b} ← {a} Mbps',
@@ -174,41 +174,41 @@ const STRINGS = {
     about: 'من نحن',
     back: 'رجوع',
     close: 'إغلاق',
-    supportDesc: 'فريق الدعم الفني جاهز لمساعدتك في تحسين تغطية الشبكة وحل أي مشكلة تقنية.',
-    callSupport: 'اتصال مباشر (800-983-6324)',
-    emailSupport: 'مراسلة عبر البريد الإلكتروني',
+    supportDesc: 'شارك تقريرك مع مزود الخدمة عبر قنواته الرسمية. هذا النموذج الأولي غير متصل بمركز دعم حقيقي.',
+    callSupport: 'عرض تقرير الدعم',
+    emailSupport: 'مشاركة التقرير',
     termsTitle: 'السياسات والشروط',
     termsBody:
-      '• الخصوصية: تتم جميع حسابات المجسم ثلاثي الأبعاد والخريطة الحرارية محلياً على جهازك دون تخزين صور الكاميرا أو بيانات منزلك على خوادم خارجية.\n\n• دقة القياس: تعتمد سرعة الإنترنت على اتصالك الفعلي، بينما يمثل المجسم تقديراً هندسياً بناءً على المسح والمواصفات المدخلة.\n\n• الاستخدام: التطبيق مخصص لمساعدة المستخدمين في تحسين توزيع الشبكة المنزلية قبل شراء أجهزة إضافية.',
+      '• الخصوصية: تتم جميع حسابات المجسم ثلاثي الأبعاد والخريطة الحرارية محلياً على جهازك دون رفع صور الكاميرا أو مخطط المنزل. اختبار HTTP الحقيقي يتصل بخدمة Cloudflare التي تستقبل بيانات الاتصال المعتادة.\n\n• دقة القياس: تعتمد سرعة الإنترنت على اتصالك الفعلي، بينما يمثل المجسم تقديراً هندسياً بناءً على القوالب والمواصفات المدخلة.\n\n• الاستخدام: التطبيق مخصص لمساعدة المستخدمين في تحسين توزيع الشبكة المنزلية قبل شراء أجهزة إضافية.',
     aboutTitle: 'من نحن',
     aboutBody:
       'XTEND AI هو مساعد ذكي لتشخيص وتحسين تغطية الواي فاي داخل المنازل والمكاتب باستخدام النمذجة المعمارية ثلاثية الأبعاد.\n\nنؤمن بأن الحل يبدأ دائماً بالخيارات المجانية عبر تحديد الموقع الأمثل للراوتر بناءً على مساحة المكان ونوع الجدران والنوافذ، قبل اقتراح أي أجهزة تقوية إضافية ضمن ميزانيتك.',
-    version: 'الإصدار 1.2.0 • 3D Spatial Engine',
+    version: 'الإصدار 1.3.0 • Xtend Intelligence',
   },
   en: {
     tagline: 'Stronger Signal. Smarter Spending.',
     tabCustomer: 'Customer',
     tabIsp: 'Provider View',
     secNetwork: '1. Network Check',
-    btnScan: 'Run Live Speed & Ping Test',
+    btnScan: 'Run live HTTP test',
     btnRescan: 'Test Again',
     scanning: 'Testing...',
-    ispLabel: 'Provider',
-    routerSpeed: 'At Router',
-    cornerSpeed: 'Weakest Corner',
-    pingLabel: 'Ping',
+    ispLabel: 'Test type',
+    routerSpeed: 'Device throughput',
+    cornerSpeed: 'Weakest corner (estimated)',
+    pingLabel: 'HTTP latency',
     secSpace: '2. Space Details',
-    btnCameraScan: '📷 Scan Room with Camera (3D)',
-    cameraScannedNote: '✓ 3D room model, walls & windows generated from camera scan',
-    camTitle: '3D Architectural Room Scan',
-    camSubtitle: 'Point your camera at the room and walls to generate a 3D model',
+    btnCameraScan: '📷 Camera preview + sample layout',
+    cameraScannedNote: 'Editable sample layout; no image analysis performed',
+    camTitle: 'Room Preview (Simulation)',
+    camSubtitle: 'Preview the room, then load and edit a sample layout manually',
     camPermTitle: 'Camera Access Needed',
-    camPermDesc: 'Allow camera access to scan your room into 3D, or continue with instant modeling.',
+    camPermDesc: 'Camera access is for preview only. You can load the sample layout without camera access.',
     camGrantBtn: 'Enable Camera',
-    camFallbackBtn: 'Generate 3D Room Model Now',
-    camStartBtn: 'Start Scan & Build 3D Room',
-    camStep1: 'Detecting room geometry & corners...',
-    camStep2: 'Identifying concrete walls & glass windows...',
+    camFallbackBtn: 'Load sample room layout',
+    camStartBtn: 'Load sample room layout',
+    camStep1: 'Loading sample layout...',
+    camStep2: 'Preparing sample walls...',
     camStep3: 'Rendering 3D room model & RF heatmap...',
     areaLabel: 'Area (m²)',
     floorLabel: 'Router Location',
@@ -260,9 +260,9 @@ const STRINGS = {
     recPaidTitle: 'Move Router to ({x}, {y}) + Add {device} at ({ex}, {ey})',
     deviceExt: 'Wi-Fi 6 Extender',
     deviceMesh: 'Mesh System',
-    recFreeDesc: 'Relocating your router eliminates dead zones across your rooms with zero cost.',
-    recLowBudgetDesc: 'Free placement applied. A budget of 100+ SAR is needed to cover distant corners.',
-    recPaidDesc: 'Combines optimal router placement with a targeted extender within your budget.',
+    recFreeDesc: 'Modeled placement only. Move the physical router and retest in the same room.',
+    recLowBudgetDesc: 'Best available free placement; coverage target not yet met.',
+    recPaidDesc: 'Modeled option within budget; verify coverage and extender placement in practice.',
     beforeAfter: 'Impact (Before → After)',
     covChange: 'Coverage: {b}% → {a}%',
     speedChange: 'Weakest Corner Speed: {b} → {a} Mbps',
@@ -287,16 +287,16 @@ const STRINGS = {
     about: 'About Us',
     back: 'Back',
     close: 'Close',
-    supportDesc: 'Our technical team is ready to help you optimize your indoor Wi-Fi coverage.',
-    callSupport: 'Call Support (800-983-6324)',
-    emailSupport: 'Email Support',
+    supportDesc: 'Share your report with your provider through its official channels. This prototype has no live support integration.',
+    callSupport: 'Preview support report',
+    emailSupport: 'Share report',
     termsTitle: 'Policies & Terms',
     termsBody:
-      '• Privacy: All 3D room modeling and signal calculations run locally on your device. Camera frames and home layouts are never uploaded to external servers.\n\n• Accuracy: Speed tests reflect your live connection, while 3D heatmaps provide RF estimates based on your scan and inputs.\n\n• Fair Use: Designed to prioritize zero-cost placement fixes before recommending new hardware.',
+      '• Privacy: All 3D room modeling and signal calculations run locally on your device. Camera frames and home layouts are not uploaded by this app. Live HTTP tests contact Cloudflare and expose normal connection metadata to that service.\n\n• Accuracy: Speed tests reflect your live connection, while 3D heatmaps provide RF estimates based on sample layouts and manual inputs.\n\n• Fair Use: Designed to prioritize zero-cost placement fixes before recommending new hardware.',
     aboutTitle: 'About Us',
     aboutBody:
       'XTEND AI is an intelligent assistant built to diagnose and optimize indoor Wi-Fi coverage using 3D spatial modeling.\n\nWe follow a Zero-Cost-First approach—finding the best placement for your existing router using room dimensions, walls, and windows before suggesting budget-aware upgrades.',
-    version: 'Version 1.2.0 • 3D Spatial Engine',
+    version: 'Version 1.3.0 • Xtend Intelligence',
   },
 };
 
@@ -361,7 +361,8 @@ function calculateSignalAt(
   floorPenalty,
   cellMeters,
   glassType,
-  extender = null
+  extender = null,
+  calibrationOffset = 0
 ) {
   const windowLoss = GLASS_LOSS[glassType];
   const windows = elements.filter((el) => el.kind === 'window');
@@ -410,14 +411,16 @@ function calculateSignalAt(
     }
 
     return Math.round(
-      -38 - 22 * Math.log10(distanceMeters) - totalAttenuation - extraFloorPenalty - reflectionPenalty
+      -38 - 22 * Math.log10(distanceMeters) - totalAttenuation - extraFloorPenalty - reflectionPenalty + calibrationOffset
     );
   };
 
   const mainRssi = getSingleSourceRssi(router, floorPenalty);
   if (!extender) return mainRssi;
 
-  const extRssi = getSingleSourceRssi(extender, Math.min(floorPenalty, 4)) - 3;
+  const backhaul = calculateSignalAt(extender.col, extender.row, router, elements, defaultWallLoss, floorPenalty, cellMeters, glassType, null, calibrationOffset);
+  if (backhaul < -67) return mainRssi;
+  const extRssi = Math.min(backhaul - 3, getSingleSourceRssi(extender, Math.min(floorPenalty, 4)) - 3);
   return Math.max(mainRssi, extRssi);
 }
 
@@ -428,7 +431,8 @@ function evaluateFloorplan(
   floorPenalty,
   cellMeters,
   glassType,
-  extender = null
+  extender = null,
+  calibrationOffset = 0
 ) {
   let totalRssi = 0;
   let minRssi = 0;
@@ -447,7 +451,8 @@ function evaluateFloorplan(
         floorPenalty,
         cellMeters,
         glassType,
-        extender
+        extender,
+        calibrationOffset
       );
       totalRssi += rssi;
       if (rssi < minRssi) minRssi = rssi;
@@ -741,6 +746,7 @@ export default function App() {
   const [scanStep, setScanStep] = useState(0);
   const [cameraScanned, setCameraScanned] = useState(false);
   const cameraRef = useRef(null);
+  const walkGeneration = useRef(0);
 
   const [areaInput, setAreaInput] = useState('120');
   const [wallType, setWallType] = useState('concrete');
@@ -763,6 +769,21 @@ export default function App() {
   const [recommendation, setRecommendation] = useState(null);
   const [activeTab, setActiveTab] = useState('customer');
 
+  const [netError, setNetError] = useState(false);
+  const [demo, setDemo] = useState(false);
+  const [demoCase, setDemoCase] = useState('free');
+  const [calSamples,setCalSamples] = useState([]);
+  const [calX,setCalX] = useState('1');
+  const [calY,setCalY] = useState('1');
+  const [calRssi,setCalRssi] = useState('');
+  const [calError,setCalError] = useState(false);
+  const [walk, setWalk] = useState({});
+  const [walkBusy, setWalkBusy] = useState(false);
+  const [walkError, setWalkError] = useState(false);
+  const [resolution, setResolution] = useState('30');
+  const [visitRate, setVisitRate] = useState('35');
+  const [visitCost, setVisitCost] = useState('150');
+  const [reportOpen, setReportOpen] = useState(false);
   const [monthlyTickets, setMonthlyTickets] = useState('100000');
 
   const t = STRINGS[lang];
@@ -771,11 +792,17 @@ export default function App() {
   const rowDir = isRTL ? 'row-reverse' : 'row';
   const textAlign = isRTL ? 'right' : 'left';
 
-  const numericArea = Math.max(20, parseFloat(areaInput) || 120);
+  const numericArea = Math.min(10000, Math.max(20, parseFloat(areaInput) || 120));
   const cellMeters = Math.sqrt(numericArea) / GRID_SIZE;
   const defaultWallLoss = WALL_LOSS[wallType];
   const floorPenalty = FLOOR_PENALTY[floorType];
 
+  const calibrationOffset = useMemo(() => {
+    if (!calSamples.length) return 0;
+    const sorted = calSamples.map(v=>v.error).sort((a,b)=>a-b);
+    const mid = Math.floor(sorted.length/2);
+    return Math.max(-15, Math.min(15, sorted.length%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2));
+  }, [calSamples]);
   const windowCount = useMemo(
     () => elements.filter((el) => el.kind === 'window').length,
     [elements]
@@ -790,27 +817,38 @@ export default function App() {
         floorPenalty,
         cellMeters,
         glassType,
-        extenderPos
+        extenderPos,
+        calibrationOffset
       ),
-    [routerPos, elements, defaultWallLoss, floorPenalty, cellMeters, glassType, extenderPos]
+    [routerPos, elements, defaultWallLoss, floorPenalty, cellMeters, glassType, extenderPos, calibrationOffset]
   );
 
-  const cornerSpeedMbps = netMetrics
-    ? Math.max(2, Math.round(netMetrics.downloadMbps * stats.retentionRatio))
-    : null;
 
+  const bi = (ar, en) => isRTL ? ar : en;
+  const bounded = (v, max) => Math.min(max, Math.max(0, Number(v) || 0));
   const ispRoi = useMemo(() => {
-    const tickets = Math.max(1000, parseFloat(monthlyTickets) || 100000);
-    const annualTickets = tickets * 12;
-    const annualVisitsSaved = Math.round(annualTickets * 0.68 * 0.35);
-    const annualOpexSavingsMillion = ((annualVisitsSaved * 150) / 1000000).toFixed(1);
-    const annualHardwareMarginMillion = ((annualTickets * 0.15 * 45) / 1000000).toFixed(1);
-    return {
-      annualVisitsSaved: annualVisitsSaved.toLocaleString('en-US'),
-      annualOpexSavingsMillion,
-      annualHardwareMarginMillion,
-    };
-  }, [monthlyTickets]);
+    const annualTickets = bounded(monthlyTickets, 100000000) * 12;
+    const resolved = Math.round(annualTickets * bounded(resolution, 100) / 100);
+    const visits = Math.round(resolved * bounded(visitRate, 100) / 100);
+    return { annualVisitsSaved: visits.toLocaleString('en-US'), annualOpexSavingsMillion: (visits * bounded(visitCost, 100000) / 1000000).toFixed(2), resolved: resolved.toLocaleString('en-US') };
+  }, [monthlyTickets, resolution, visitRate, visitCost]);
+  const panel = { backgroundColor: theme.surface, padding: 12, borderRadius: 12, marginTop: 10 };
+  const bodyText = { color: theme.text, textAlign, lineHeight: 21 };
+  const action = (label, onPress, disabled = false) => <TouchableOpacity disabled={disabled} onPress={onPress} style={[styles.primaryOutlineBtn, { borderColor: theme.accent, marginTop: 8, opacity: disabled ? 0.5 : 1 }]}><Text style={[styles.primaryOutlineText, { color: theme.accent }]}>{label}</Text></TouchableOpacity>;
+  const resetResults = () => { walkGeneration.current++; setBaselineStats(null); setRecommendation(null); setWalk({}); setCalSamples([]); setCalError(false); };
+  const addCalibration = () => {
+    const x=Number(calX), y=Number(calY), measured=Number(calRssi);
+    if(!calRssi.trim() || !Number.isInteger(x)||!Number.isInteger(y)||x<1||x>GRID_SIZE||y<1||y>GRID_SIZE||!Number.isFinite(measured)||measured< -120||measured> -20){setCalError(true);return;}
+    const predicted=calculateSignalAt(x-1,y-1,routerPos,elements,defaultWallLoss,floorPenalty,cellMeters,glassType);
+    setCalSamples(old=>[...old.filter(v=>v.x!==x||v.y!==y),{x,y,measured,error:measured-predicted}]);setCalError(false);setCalRssi('');
+  };
+  const diagnosis = () => {
+    const near = walk.beforeNear, far = walk.beforeFar;
+    if (!near || !far) return bi('اختبر قرب الراوتر وفي الغرفة الضعيفة لتحديد السبب المحتمل.', 'Test near the router and in the weak room to identify a likely cause.');
+    if (near.downloadMbps < 10) return bi('الأداء ضعيف قرب الراوتر أيضًا. افحص الخط والراوتر مع الدعم؛ السبب غير مؤكد.', 'Performance is low even near the router. Check the line and router with support; cause is not confirmed.');
+    if (far.downloadMbps < near.downloadMbps * 0.6) return bi('ضعف تغطية داخلي محتمل: سرعة الغرفة أقل بكثير من قرب الراوتر.', 'Likely indoor coverage issue: room throughput is much lower than near the router.');
+    return bi('لا يوجد فرق واضح في هذه العينة. كرر القياس للتحقق من التذبذب أو التداخل.', 'No clear spatial difference in this sample. Repeat tests to investigate variability or interference.');
+  };
 
   const handleOpenCamera = async () => {
     setScanStep(0);
@@ -822,25 +860,14 @@ export default function App() {
     setCameraOpen(true);
   };
 
-  const handleStartRoomScan = async () => {
-    if (scanStep > 0) return;
-    setScanStep(1);
-
-    if (cameraRef.current && cameraRef.current.takePictureAsync) {
-      try {
-        await cameraRef.current.takePictureAsync({ quality: 0.2, skipProcessing: true });
-      } catch (_) {}
-    }
-
-    setTimeout(() => setScanStep(2), 800);
-    setTimeout(() => setScanStep(3), 1600);
-    setTimeout(() => {
+  const handleStartRoomScan = () => {
       const scannedElements = [
         { id: 'sc_w1', x1: 5, y1: 0, x2: 5, y2: 6, kind: wallType },
         { id: 'sc_w2', x1: 5, y1: 6, x2: 9, y2: 6, kind: wallType },
         { id: 'sc_w3', x1: 0, y1: 6, x2: 3, y2: 6, kind: 'gypsum' },
         { id: 'sc_win1', x1: 5, y1: 2, x2: 5, y2: 4, kind: 'window' },
       ];
+      resetResults();
       setElements(scannedElements);
       setRouterPos({ col: 1, row: 2 });
       setExtenderPos(null);
@@ -850,10 +877,10 @@ export default function App() {
       setCameraScanned(true);
       setScanStep(0);
       setCameraOpen(false);
-    }, 2400);
   };
 
   const handleSelectLayout = (key) => {
+    resetResults();
     setLayoutKey(key);
     setElements(LAYOUT_SHAPES[key].elements.map((el) => ({ ...el })));
     setRouterPos(LAYOUT_SHAPES[key].initialRouter);
@@ -864,6 +891,7 @@ export default function App() {
   };
 
   const handleDefaultWallTypeChange = (newType) => {
+    resetResults();
     setWallType(newType);
     setElements((prev) =>
       prev.map((el) => (el.kind === 'window' ? el : { ...el, kind: newType }))
@@ -874,6 +902,7 @@ export default function App() {
 
   const handleCellPress = (col, row) => {
     if (mapTool === 'router') {
+      resetResults();
       setRouterPos({ col, row });
       setExtenderPos(null);
       return;
@@ -915,131 +944,78 @@ export default function App() {
       });
     }
 
+    resetResults();
     setElements(nextElements);
     setExtenderPos(null);
     setRecommendation(null);
   };
 
-  const runRealNetworkDiagnostics = async () => {
-    setNetLoading(true);
+  const measureNetwork = async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 18000);
     try {
+      const request = async bytes => {
+        const start = Date.now();
+        const response = await fetch(`https://speed.cloudflare.com/__down?bytes=${bytes}&t=${start}`, { cache: 'no-store', signal: controller.signal });
+        if (!response.ok) throw new Error('HTTP error');
+        const data = await response.arrayBuffer();
+        if (!data.byteLength) throw new Error('Empty response');
+        return { ms: Math.max(1, Date.now() - start), bytes: data.byteLength };
+      };
       const pings = [];
-      for (let i = 0; i < 3; i++) {
-        const t0 = Date.now();
-        await fetch(`https://speed.cloudflare.com/__down?bytes=100&t=${t0}`, {
-          cache: 'no-store',
-        });
-        pings.push(Date.now() - t0);
-      }
-      const avgPing = Math.max(8, Math.round(pings.reduce((a, b) => a + b, 0) / pings.length));
-
-      const bytesToTest = 1500000;
-      const dlStart = Date.now();
-      const dlRes = await fetch(
-        `https://speed.cloudflare.com/__down?bytes=${bytesToTest}&t=${dlStart}`,
-        { cache: 'no-store' }
-      );
-      await dlRes.arrayBuffer();
-      const dlSeconds = Math.max(0.05, (Date.now() - dlStart) / 1000);
-      const downloadMbps = Math.max(5, Math.round((bytesToTest * 8) / (dlSeconds * 1000000)));
-
-      let ispName = 'Wi-Fi / 5G';
-      try {
-        const ispRes = await fetch('https://ipwho.is/');
-        const ispJson = await ispRes.json();
-        if (ispJson && ispJson.connection && ispJson.connection.isp) {
-          ispName = ispJson.connection.isp;
-        }
-      } catch (_) {}
-
-      setNetMetrics({ pingMs: avgPing, downloadMbps, ispName });
-    } catch (e) {
-      setNetMetrics({ pingMs: 24, downloadMbps: 145, ispName: 'Local Wi-Fi' });
-    } finally {
-      setNetLoading(false);
-    }
+      for (let i = 0; i < 3; i++) pings.push((await request(100)).ms);
+      const dl = await request(1500000);
+      return { pingMs: Math.round(pings.reduce((a,b)=>a+b,0)/3), downloadMbps: Math.round(dl.bytes * 8 / dl.ms / 1000 * 10)/10, ispName: 'HTTP test', source: 'live' };
+    } finally { clearTimeout(timer); }
   };
-
+  const runRealNetworkDiagnostics = async () => {
+    setNetLoading(true); setNetError(false); setNetMetrics(null);
+    try { setNetMetrics(await measureNetwork()); }
+    catch (_) { setNetError(true); }
+    finally { setNetLoading(false); }
+  };
+  const runWalk = async key => {
+    const generation = walkGeneration.current;
+    setWalkBusy(true); setWalkError(false);
+    try { const result = demo ? { downloadMbps: (demoCase==='support'?{beforeNear:5,beforeFar:3,afterFar:3}:{beforeNear:80,beforeFar:12,afterFar:54})[key], pingMs: (demoCase==='support'?{beforeNear:110,beforeFar:130,afterFar:125}:{beforeNear:25,beforeFar:85,afterFar:32})[key], source:'simulation' } : await measureNetwork(); if(generation===walkGeneration.current) setWalk(old => ({...old, [key]:result})); }
+    catch (_) { setWalkError(true); }
+    finally { setWalkBusy(false); }
+  };
   const runAIOptimization = () => {
-    const before = { ...stats };
+    const evaluate = (r,e=null) => evaluateFloorplan(r,elements,defaultWallLoss,floorPenalty,cellMeters,glassType,e,calibrationOffset);
+    const before = {...stats, router:routerPos, extender:extenderPos};
     setBaselineStats(before);
-
-    let bestRouter = routerPos;
-    let bestEval = before;
-
-    for (let r = 0; r < GRID_SIZE; r++) {
-      for (let c = 0; c < GRID_SIZE; c++) {
-        const candidate = { col: c, row: r };
-        const result = evaluateFloorplan(
-          candidate,
-          elements,
-          defaultWallLoss,
-          floorPenalty,
-          cellMeters,
-          glassType,
-          null
-        );
-        if (
-          result.coveragePercent > bestEval.coveragePercent ||
-          (result.coveragePercent === bestEval.coveragePercent && result.avgRssi > bestEval.avgRssi)
-        ) {
-          bestEval = result;
-          bestRouter = candidate;
-        }
-      }
+    setWalk(old => ({...old, afterFar:undefined}));
+    const better = (a,b) => a.coveragePercent > b.coveragePercent || (a.coveragePercent === b.coveragePercent && a.avgRssi > b.avgRssi);
+    let bestRouter = routerPos, bestEval = evaluate(routerPos);
+    for (let r=0;r<GRID_SIZE;r++) for(let c=0;c<GRID_SIZE;c++) {
+      const candidate={col:c,row:r}, result=evaluate(candidate);
+      if(better(result,bestEval)){bestRouter=candidate;bestEval=result;}
     }
-
-    setRouterPos(bestRouter);
-    setExtenderPos(null);
-
-    const numericBudget = parseFloat(budget) || 0;
-    if (bestEval.coveragePercent >= 88 || numericBudget < 100) {
-      setRecommendation({
-        type: 'free',
-        cost: 0,
-        rx: bestRouter.col + 1,
-        ry: bestRouter.row + 1,
-        lowBudget: bestEval.coveragePercent < 88,
-      });
-      return;
+    let bestExt=null, bestWithExt=bestEval, tested=0;
+    // A wireless repeater needs usable backhaul to the primary router.
+    for(let r=0;r<GRID_SIZE;r++) for(let c=0;c<GRID_SIZE;c++) {
+      if(c===bestRouter.col && r===bestRouter.row) continue;
+      if(calculateSignalAt(c,r,bestRouter,elements,defaultWallLoss,floorPenalty,cellMeters,glassType,null,calibrationOffset)<-67) continue;
+      tested++;
+      const candidate={col:c,row:r}, result=evaluate(bestRouter,candidate);
+      if(better(result,bestWithExt)){bestExt=candidate;bestWithExt=result;}
     }
-
-    let bestExt = { col: 5, row: 5 };
-    let bestWithExt = bestEval;
-
-    for (let r = 0; r < GRID_SIZE; r += 2) {
-      for (let c = 0; c < GRID_SIZE; c += 2) {
-        const candidateExt = { col: c, row: r };
-        const result = evaluateFloorplan(
-          bestRouter,
-          elements,
-          defaultWallLoss,
-          floorPenalty,
-          cellMeters,
-          glassType,
-          candidateExt
-        );
-        if (result.coveragePercent > bestWithExt.coveragePercent) {
-          bestWithExt = result;
-          bestExt = candidateExt;
-        }
-      }
-    }
-
-    setExtenderPos(bestExt);
-    const deviceCost = numericBudget >= 250 ? 229 : 119;
-    const isMesh = numericBudget >= 250;
-
-    setRecommendation({
-      type: 'paid',
-      cost: deviceCost,
-      isMesh,
-      rx: bestRouter.col + 1,
-      ry: bestRouter.row + 1,
-      ex: bestExt.col + 1,
-      ey: bestExt.row + 1,
-    });
+    const options=[{type:'free',cost:0,result:bestEval,ext:null}];
+    if(bestExt && bestWithExt.coveragePercent>bestEval.coveragePercent) options.push({type:'paid',cost:119,result:bestWithExt,ext:bestExt});
+    const affordable=options.filter(o=>o.cost<=Math.max(0,Number(budget)||0));
+    const chosen=affordable.find(o=>o.result.coveragePercent>=88) || affordable.reduce((a,b)=>better(b.result,a.result)?b:a);
+    setRouterPos(bestRouter);setExtenderPos(chosen.ext);
+    setRecommendation({type:chosen.type,cost:chosen.cost,isMesh:false,rx:bestRouter.col+1,ry:bestRouter.row+1,ex:chosen.ext?chosen.ext.col+1:0,ey:chosen.ext?chosen.ext.row+1:0,lowBudget:chosen.result.coveragePercent<88, options, tested, moveMeters:Math.hypot(bestRouter.col-routerPos.col,bestRouter.row-routerPos.row)*cellMeters});
   };
+  const loadDemo = key => {
+    setDemo(true);setDemoCase(key);setWalk({});setNetMetrics(null);setNetError(false);
+    handleSelectLayout(key==='support'?'standard':'multiRoom');setAreaInput(key==='budget'?'200':'120');setFloorType('apartment');setGlassType('standard');setWallType('concrete');setBudget(key==='budget'?'150':'0');setViewMode('2d');setMapTool('router');
+    if(key==='support') setWalk({beforeNear:{downloadMbps:5,pingMs:110,source:'simulation'},beforeFar:{downloadMbps:3,pingMs:130,source:'simulation'}});
+  };
+  const reportText = () => [ 'XTEND AI | Diagnostic report', demo?'SIMULATION / sample scenario':'User session', diagnosis(), `Area: ${numericArea} m²; walls: ${elements.filter(e=>e.kind!=='window').map(e=>e.kind).join(', ')}`, `Estimated coverage: ${stats.coveragePercent}%; dead area: ${stats.deadAreaM2} m²; RF calibration: ${calibrationOffset.toFixed(1)} dB (${calSamples.length} manual samples)`, recommendation?`Estimated before: ${baselineStats?.coveragePercent}% | Suggested cost: ${recommendation.cost} SAR`: 'No optimization yet', recommendation?`Suggested router: (${recommendation.rx},${recommendation.ry})${recommendation.type==='paid'?`; extender: (${recommendation.ex},${recommendation.ey})`:''}`:'', ...Object.entries(walk).filter(([,v])=>v).map(([k,v])=>`${k}: ${v.downloadMbps} Mbps / ${v.pingMs} ms HTTP (${v.source})`), 'No provider integration; share manually. Predictions are not measured RSSI.' ].join('\n');
+  const shareReport = async () => { try { if(typeof navigator!=='undefined' && navigator.share) await navigator.share({text:reportText()}); else if(typeof navigator!=='undefined' && navigator.clipboard) {await navigator.clipboard.writeText(reportText()); Alert.alert('Xtend AI',bi('تم نسخ التقرير','Report copied'));} else await Share.share({message:reportText()}); } catch(_) { setReportOpen(true); } };
+  const miniMap = (data,label,router,extender) => <View style={{flex:1,minWidth:0}}><Text style={[bodyText,{fontWeight:'700',textAlign:'center'}]}>{label} · {data.coveragePercent}%</Text>{data.grid.map((line,i)=><View key={i} style={{flexDirection:'row'}}>{line.map(cell=>{const r=router&&cell.col===router.col&&cell.row===router.row;const e=extender&&cell.col===extender.col&&cell.row===extender.row;return <View key={cell.col} style={{flex:1,aspectRatio:1,backgroundColor:getSignalColor(cell.rssi),borderWidth:0.3,borderColor:theme.card,alignItems:'center',justifyContent:'center'}}>{(r||e)&&<View style={{width:'65%',aspectRatio:1,backgroundColor:r?'#FFFFFF':'#2563EB',borderRadius:20,borderWidth:1,borderColor:'#0F172A'}}/>}</View>;})}</View>)}</View>;
 
   const sorted2DElements = useMemo(() => {
     const wallsOnly = elements.filter((el) => el.kind !== 'window');
@@ -1052,15 +1028,8 @@ export default function App() {
     setSettingsOpen(true);
   };
 
-  const handleCallSupport = () => {
-    Linking.openURL('tel:8009836324').catch(() => Alert.alert(t.support, '800-983-6324'));
-  };
-
-  const handleEmailSupport = () => {
-    Linking.openURL('mailto:support@xtendai.sa').catch(() =>
-      Alert.alert(t.support, 'support@xtendai.sa')
-    );
-  };
+  const handleCallSupport = () => { setSettingsOpen(false); setActiveTab('customer'); setReportOpen(true); };
+  const handleEmailSupport = () => { setSettingsOpen(false); setActiveTab('customer'); shareReport(); };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
@@ -1130,6 +1099,14 @@ export default function App() {
           {activeTab === 'customer' ? (
             <>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                <Text style={[styles.sectionTitle, {color:theme.accent,textAlign}]}>XTEND INTELLIGENCE</Text>
+                <Text style={bodyText}>{demo?bi('وضع المحاكاة — قراءات اختبار ثابتة للتوضيح؛ الخريطة محسوبة','DEMO MODE — fixed illustrative test samples; heatmap is computed'):bi('وضع القياس الحقيقي • نموذج تغطية تقديري','LIVE TEST MODE • predicted coverage model')}</Text>
+                {action(bi('ديمو: الحل المجاني','Demo: zero-cost home'),()=>loadDemo('free'),walkBusy||netLoading)}
+                {action(bi('ديمو: ميزانية محددة','Demo: budget-aware home'),()=>loadDemo('budget'),walkBusy||netLoading)}
+                {action(bi('ديمو: حالة تحتاج الدعم','Demo: unresolved connection'),()=>loadDemo('support'),walkBusy||netLoading)}
+                {demo && action(bi('العودة للقياس الحقيقي','Switch to live tests'),()=>{setDemo(false);setWalk({});setNetMetrics(null);setNetError(false);setRecommendation(null);setBaselineStats(null);setExtenderPos(null);},walkBusy||netLoading)}
+              </View>
+              <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secNetwork}
                 </Text>
@@ -1140,7 +1117,7 @@ export default function App() {
                     { borderColor: theme.accent, backgroundColor: theme.surface },
                   ]}
                   onPress={runRealNetworkDiagnostics}
-                  disabled={netLoading}
+                  disabled={netLoading || walkBusy || demo}
                 >
                   {netLoading ? (
                     <View style={{ flexDirection: rowDir, alignItems: 'center', gap: 8 }}>
@@ -1156,6 +1133,8 @@ export default function App() {
                   )}
                 </TouchableOpacity>
 
+                {demo && <Text style={bodyText}>{bi('اختبار HTTP الحقيقي متوقف في وضع الديمو. استخدم اختبار التنقل التجريبي أدناه.','Live HTTP test disabled in demo mode. Use the sample walk test below.')}</Text>}
+                {netError && <Text style={[bodyText,{color:theme.danger}]}>{bi('تعذر القياس؛ لا توجد نتيجة فعلية. حاول مجدداً.','Measurement failed; no live result. Retry.')}</Text>}
                 {netMetrics && (
                   <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
                     <Text style={[styles.ispBadgeText, { color: theme.subText, textAlign }]}>
@@ -1175,19 +1154,6 @@ export default function App() {
                       </View>
                       <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
                         <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                          {t.cornerSpeed}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.metricValue,
-                            { color: cornerSpeedMbps < 15 ? theme.danger : theme.success },
-                          ]}
-                        >
-                          {cornerSpeedMbps} Mbps
-                        </Text>
-                      </View>
-                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
                           {t.pingLabel}
                         </Text>
                         <Text style={[styles.metricValue, { color: theme.text }]}>
@@ -1199,6 +1165,13 @@ export default function App() {
                 )}
               </View>
 
+              <View style={[styles.card,{backgroundColor:theme.card,borderColor:theme.border}]}>
+                <Text style={[styles.sectionTitle,{color:theme.text,textAlign}]}>{bi('اختبار التنقل والتشخيص','Walk test & root cause')}</Text>
+                <Text style={bodyText}>{bi('اتصل بنفس شبكة Wi-Fi، أوقف بيانات الجوال، واختبر في نفس المكان قبل وبعد. النتائج عينات HTTP وليست RSSI.','Use the same Wi-Fi, disable mobile data and test the same location before and after. HTTP samples, not RSSI.')}</Text>
+                {[['beforeNear',bi('قبل: قرب الراوتر','Before: near router')],['beforeFar',bi('قبل: الغرفة الضعيفة','Before: weak room')],['afterFar',bi('بعد: نفس الغرفة بعد النقل الفعلي','After: same room after physical relocation')]].map(([key,label])=><View key={key}>{action(label,()=>runWalk(key),walkBusy||netLoading||(key==='afterFar'&&(!recommendation||!walk.beforeFar)))}{walk[key]&&<Text style={bodyText}>{walk[key].downloadMbps} Mbps · {walk[key].pingMs} ms · {walk[key].source}</Text>}</View>)}
+                {walkBusy&&<ActivityIndicator color={theme.accent}/>}{walkError&&<Text style={bodyText}>{bi('فشل القياس، حاول مجدداً','Test failed; retry')}</Text>}
+                <View style={panel}><Text style={[bodyText,{fontWeight:'700'}]}>{diagnosis()}</Text>{walk.beforeFar&&walk.afterFar&&<Text style={bodyText}>{bi('فرق السرعة في الغرفة','Room throughput difference')}: {(walk.afterFar.downloadMbps-walk.beforeFar.downloadMbps).toFixed(1)} Mbps ({demo?'simulation':'live samples'})</Text>}</View>
+              </View>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secSpace}
@@ -1231,6 +1204,7 @@ export default function App() {
                     keyboardType="numeric"
                     value={areaInput}
                     onChangeText={(val) => {
+                      resetResults();
                       setAreaInput(val);
                       setExtenderPos(null);
                       setRecommendation(null);
@@ -1252,6 +1226,7 @@ export default function App() {
                           { backgroundColor: active ? theme.accentBg : theme.chipBg },
                         ]}
                         onPress={() => {
+                          resetResults();
                           setFloorType(key);
                           setExtenderPos(null);
                           setRecommendation(null);
@@ -1312,6 +1287,7 @@ export default function App() {
                           { backgroundColor: active ? theme.accentBg : theme.chipBg },
                         ]}
                         onPress={() => {
+                          resetResults();
                           setGlassType(key);
                           setExtenderPos(null);
                           setRecommendation(null);
@@ -1440,6 +1416,7 @@ export default function App() {
                     <TouchableOpacity
                       style={[styles.clearChip, { borderColor: theme.danger }]}
                       onPress={() => {
+                        resetResults();
                         setElements([]);
                         setExtenderPos(null);
                       }}
@@ -1546,7 +1523,7 @@ export default function App() {
                 <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
                   <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
                     <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                      {t.metricCov}
+                      {bi('التغطية المتوقعة','Predicted coverage')}
                     </Text>
                     <Text style={[styles.metricValue, { color: theme.text }]}>
                       {stats.coveragePercent}%
@@ -1554,7 +1531,7 @@ export default function App() {
                   </View>
                   <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
                     <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                      {t.metricSig}
+                      {bi('متوسط الإشارة (تقديري)','Avg RSSI (estimated)')}
                     </Text>
                     <Text style={[styles.metricValue, { color: theme.text }]}>
                       {stats.avgRssi} dBm
@@ -1575,6 +1552,17 @@ export default function App() {
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secOptimize}
                 </Text>
+                {!recommendation && !extenderPos && !demo && <View style={panel}>
+                  <Text style={[bodyText,{fontWeight:'700'}]}>{bi('معايرة نموذج الإشارة (اختياري)','Adaptive RF calibration (optional)')}</Text>
+                  <Text style={bodyText}>{bi('أدخل قراءة RSSI حقيقية من أداة خارجية في نقطة معلومة قبل نقل الراوتر. X و Y من 1 إلى 10. لا تدخل سرعة الإنترنت.','Enter measured RSSI from an external tool at a known grid point before moving the router. X and Y: 1–10. Do not enter speed-test results.')}</Text>
+                  <View style={{flexDirection:rowDir,gap:6,marginTop:6}}>{[["X",calX,setCalX],["Y",calY,setCalY],["dBm",calRssi,setCalRssi]].map(([label,val,change])=><View key={label} style={{flex:1}}><Text style={bodyText}>{label}</Text><TextInput keyboardType="numbers-and-punctuation" value={val} onChangeText={change} placeholder={label==='dBm'?'-65':label} placeholderTextColor={theme.subText} style={[styles.numInput,{width:'100%',color:theme.text,backgroundColor:theme.card,borderColor:theme.border}]}/></View>)}</View>
+                  {action(bi('إضافة قراءة','Add measured sample'),addCalibration)}
+                  {calError&&<Text style={[bodyText,{color:theme.danger}]}>{bi('تحقق من الإحداثيات وقراءة dBm بين -120 و-20','Check coordinates and RSSI between -120 and -20 dBm')}</Text>}
+                  <Text style={bodyText}>{calSamples.length} {bi('قراءات يدوية؛ تصحيح النموذج','manual samples; model offset')}: {calibrationOffset.toFixed(1)} dB</Text>
+                  {calSamples.length>0&&action(bi('حذف المعايرة','Clear calibration'),()=>setCalSamples([]))}
+                  <Text style={[bodyText,{color:theme.subText,fontSize:11}]}>{bi('تصحيح بالوسيط محدود ±15 dB؛ ليس تدريب نموذج تعلم آلي أو تحققاً مستقلاً.','Median residual correction capped at ±15 dB; not ML training or independent validation.')}</Text>
+                </View>}
+
 
                 <View style={[styles.inputRow, { flexDirection: rowDir }]}>
                   <Text style={[styles.labelText, { color: theme.text }]}>{t.budgetLabel}</Text>
@@ -1589,13 +1577,15 @@ export default function App() {
                     ]}
                     keyboardType="numeric"
                     value={budget}
-                    onChangeText={setBudget}
+                    onChangeText={v=>{setBudget(v);if(baselineStats?.router)setRouterPos(baselineStats.router);setExtenderPos(baselineStats?.extender || null);setRecommendation(null);setBaselineStats(null);setWalk(old=>({...old,afterFar:undefined}));walkGeneration.current++;}}
                   />
                 </View>
 
+                {walk.beforeNear && walk.beforeNear.downloadMbps<10 && <Text style={[bodyText,{color:theme.danger}]}>{bi('تنبيه: ضعف الاتصال قرب الراوتر قد لا يُحل بتغيير الموقع. افحص الخط أو تواصل مع الدعم.','Warning: poor performance near the router may not be fixed by relocation. Check the line or contact support.')}</Text>}
                 <TouchableOpacity
                   style={[styles.optimizeBtn, { backgroundColor: theme.success }]}
                   onPress={runAIOptimization}
+                  disabled={walkBusy || netLoading || !!recommendation}
                 >
                   <Text style={styles.optimizeBtnText}>{t.btnOptimize}</Text>
                 </TouchableOpacity>
@@ -1645,6 +1635,20 @@ export default function App() {
                       : t.recPaidDesc}
                   </Text>
 
+                  {action(bi('إعادة الموقع الأصلي وتجربة حل آخر','Restore original layout and try again'),()=>{setRouterPos(baselineStats.router);setExtenderPos(baselineStats.extender||null);setRecommendation(null);setBaselineStats(null);setWalk(old=>({...old,afterFar:undefined}));walkGeneration.current++;},walkBusy||netLoading)}
+                  <View style={panel}>
+                    <Text style={[bodyText,{fontWeight:'700'}]}>{bi('مقارنة التغطية المتوقعة','Predicted coverage comparison')}</Text>
+                    <View style={{flexDirection:rowDir,gap:12,marginTop:8}}>{miniMap(baselineStats,bi('قبل','Before'),baselineStats.router,baselineStats.extender)}{miniMap(stats,bi('بعد','After'),routerPos,extenderPos)}</View>
+                    <Text style={[bodyText,{fontSize:11}]}>{bi('● أبيض: الراوتر • ● أزرق: المقوي • التغطية عند -72 dBm أو أفضل','White dot: router • blue dot: extender • coverage at -72 dBm or better')}</Text>
+                    <Text style={bodyText}>{bi('تغير التغطية','Coverage gain')}: {stats.coveragePercent-baselineStats.coveragePercent} pp · {bi('مسافة النقل','Move distance')}: {recommendation.moveMeters.toFixed(1)} m</Text>
+                    <Text style={bodyText}>{bi('تم اختبار 100 موقع للراوتر؛ مواقع المقوي الصالحة','100 router locations tested; eligible extender locations')}: {recommendation.tested}</Text>
+                    <Text style={[bodyText,{fontWeight:'700',marginTop:10}]}>{bi('مقارنة الحلول • الهدف 88%','Financial options • 88% target')}</Text>
+                    {recommendation.options.map(o=><View key={o.type} style={{paddingVertical:8,borderBottomWidth:1,borderColor:theme.border}}><Text style={bodyText}>{o.type==='free'?bi('نقل الراوتر','Relocate router'):bi('مقوي (سعر افتراضي)','Extender (assumed price)')} · {o.cost} SAR · {o.result.coveragePercent}% {o.cost>Math.max(0,Number(budget)||0)?bi('خارج الميزانية','Over budget'):o.type===recommendation.type?bi('✓ موصى به','✓ Selected'):''}</Text><View style={{height:7,backgroundColor:theme.border,borderRadius:5}}><View style={{height:7,width:`${o.result.coveragePercent}%`,backgroundColor:theme.success,borderRadius:5}}/></View></View>)}
+                    {recommendation.type==='free'&&recommendation.options.length>1&&stats.coveragePercent>=88&&<Text style={[bodyText,{color:theme.success,fontWeight:'700'}]}>{bi('إنفاق محتمل تم تجنبه مقارنة بالمقوي','Potential purchase avoided vs. extender')}: 119 SAR</Text>}
+                    <Text style={bodyText}>{bi('انخفاض المساحة الضعيفة','Dead-zone reduction')}: {baselineStats.deadAreaM2-stats.deadAreaM2} m²</Text>
+                    <Text style={[bodyText,{fontSize:11}]}>{bi('حد المقوي: إشارة ربط متوقعة -67 dBm أو أفضل. التغطية مع المقوي تقدير محافظ للرابط الأضعف.','Extender eligibility: predicted backhaul of -67 dBm or better. Repeated-link coverage uses a conservative bottleneck proxy.')}</Text>
+                    <Text style={bodyText}>{bi('النموذج يفترض إمكانية نقل الراوتر وتوفر الكهرباء؛ تحقق من الموقع عملياً.','Model assumes feasible router relocation and power; verify physical placement.')}</Text>
+                  </View>
                   <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
                     <Text style={[styles.compareHeader, { color: theme.accent, textAlign }]}>
                       {t.beforeAfter}
@@ -1655,25 +1659,17 @@ export default function App() {
                         .replace('{b}', String(baselineStats.coveragePercent))
                         .replace('{a}', String(stats.coveragePercent))}
                     </Text>
-                    {netMetrics && (
-                      <Text style={[styles.compareLine, { color: theme.text, textAlign }]}>
-                        •{' '}
-                        {t.speedChange
-                          .replace(
-                            '{b}',
-                            String(
-                              Math.max(
-                                2,
-                                Math.round(netMetrics.downloadMbps * baselineStats.retentionRatio)
-                              )
-                            )
-                          )
-                          .replace('{a}', String(cornerSpeedMbps))}
-                      </Text>
-                    )}
+
                   </View>
                 </View>
               )}
+              <View style={[styles.card,{backgroundColor:theme.card,borderColor:theme.border}]}>
+                <Text style={[styles.sectionTitle,{color:theme.text,textAlign}]}>{bi('تقرير الدعم الذكي','Smart support report')}</Text>
+                <Text style={bodyText}>{bi('إذا استمرت المشكلة، شارك تقرير التشخيص مع الدعم. لا يوجد ربط مباشر مع المزود حالياً.','If the issue persists, share diagnostics with support. No direct provider integration yet.')}</Text>
+                {action(bi('عرض التقرير','Preview report'),()=>setReportOpen(v=>!v))}
+                {reportOpen&&<Text selectable style={[bodyText,panel]}>{reportText()}</Text>}
+                {action(bi('مشاركة أو نسخ التقرير','Share or copy report'),shareReport)}
+              </View>
             </>
           ) : (
             <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -1727,6 +1723,7 @@ export default function App() {
                 />
               </View>
 
+              {[[bi('نسبة الحل الذاتي (%)','Self-resolution (%)'),resolution,setResolution],[bi('نسبة الزيارات المحتملة (%)','Potential visit rate (%)'),visitRate,setVisitRate],[bi('تكلفة الزيارة (ريال)','Visit cost (SAR)'),visitCost,setVisitCost]].map(([label,val,setter])=><View key={label} style={[styles.inputRow,{flexDirection:rowDir}]}><Text style={[styles.labelText,{color:theme.text,flex:1}]}>{label}</Text><TextInput keyboardType="numeric" value={val} onChangeText={setter} style={[styles.numInput,{color:theme.text,backgroundColor:theme.surface,borderColor:theme.border}]}/></View>)}
               <View
                 style={[
                   styles.kpiBox,
@@ -1742,14 +1739,14 @@ export default function App() {
                   {ispRoi.annualOpexSavingsMillion} {isRTL ? 'مليون ريال / سنة' : 'M SAR / Yr'}
                 </Text>
                 <Text style={[styles.kpiText, { color: theme.text, textAlign }]}>
-                  {t.annualSavingsLabel}
+                  {bi('التوفير السنوي الإجمالي المتوقع','Projected annual gross savings')}
                 </Text>
               </View>
 
               <View style={[styles.metricsRow, { flexDirection: rowDir, marginBottom: 10 }]}>
                 <View style={[styles.metricBox, { backgroundColor: theme.surface, padding: 12 }]}>
                   <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                    {t.visitsSavedLabel}
+                    {bi('زيارات محتمل تجنبها / سنة','Potential visits avoided / year')}
                   </Text>
                   <Text style={[styles.metricValue, { color: theme.accent, fontSize: 16 }]}>
                     {ispRoi.annualVisitsSaved}
@@ -1757,16 +1754,16 @@ export default function App() {
                 </View>
                 <View style={[styles.metricBox, { backgroundColor: theme.surface, padding: 12 }]}>
                   <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                    {t.upsellRevLabel}
+                    {bi('حالات محلولة ذاتياً / سنة','Self-resolved cases / year')}
                   </Text>
                   <Text style={[styles.metricValue, { color: theme.text, fontSize: 16 }]}>
-                    +{ispRoi.annualHardwareMarginMillion}M SAR
+                    {ispRoi.resolved}
                   </Text>
                 </View>
               </View>
 
               <Text style={[styles.miniHint, { color: theme.subText, textAlign, lineHeight: 18 }]}>
-                {t.ispNote}
+                {bi('افتراضات قابلة للتعديل وليست بيانات مزود مؤكدة. توفير إجمالي محتمل قبل تكاليف التنفيذ والتشغيل.','Editable assumptions, not validated provider data. Potential gross savings before implementation and operating costs.')}
               </Text>
 
               <View
@@ -1782,7 +1779,7 @@ export default function App() {
                 <Text style={[styles.kpiNum, { color: theme.accent, fontSize: 16 }]}>
                   {t.kpi3Num}
                 </Text>
-                <Text style={[styles.kpiText, { color: theme.text, textAlign }]}>{t.kpi3Desc}</Text>
+                <Text style={[styles.kpiText, { color: theme.text, textAlign }]}>{bi('يمكن للعميل مشاركة تقرير التشخيص يدوياً مع الدعم.','Customers can manually share a diagnostic report with support.')}</Text>
               </View>
             </View>
           )}
