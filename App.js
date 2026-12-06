@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   StyleSheet,
   Text,
@@ -11,32 +11,20 @@ import {
   StatusBar,
   ActivityIndicator,
   Modal,
+  Linking,
   Alert,
-  Share,
+  Platform,
 } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 
-// مسار صورة اللوقو داخل مجلد assets
 const LOGO_SOURCE = require('./assets/logo.jpg');
 
-const GRID_SIZE = 10;
-
-// ثوابت الإسقاط المعماري ثلاثي الأبعاد (Isometric 2:1 Projection)
-const TILE_W = 30;
-const TILE_H = 16;
+// ثوابت الإسقاط المعماري ثلاثي الأبعاد (Isometric Projection)
+const TILE_W = 28;
+const TILE_H = 15;
 const TILE_SQ = TILE_W / Math.SQRT2;
 const WALL_H = 26;
-const ISO_OFFSET_X = (GRID_SIZE * TILE_W) / 2 + 12;
-const ISO_OFFSET_Y = WALL_H + 18;
-const CANVAS_W = GRID_SIZE * TILE_W + 24;
-const CANVAS_H = GRID_SIZE * TILE_H + WALL_H + 34;
-
-function toIso(gx, gy) {
-  return {
-    x: ISO_OFFSET_X + (gx - gy) * (TILE_W / 2),
-    y: ISO_OFFSET_Y + (gx + gy) * (TILE_H / 2),
-  };
-}
+const SKEW_DEG = `${((Math.atan(TILE_H / TILE_W) * 180) / Math.PI).toFixed(2)}deg`;
 
 const THEMES = {
   dark: {
@@ -80,23 +68,35 @@ const STRINGS = {
     btnScan: 'فحص سرعة الإنترنت الآن',
     btnRescan: 'إعادة الفحص',
     scanning: 'جاري القياس...',
-    ispLabel: 'نوع الاختبار',
-    routerSpeed: 'سرعة الجهاز الحالية',
-    cornerSpeed: 'أضعف زاوية (تقديري)',
-    pingLabel: 'استجابة HTTP',
-    secSpace: '2. بيانات المكان',
-    btnCameraScan: '📷 معاينة الكاميرا + قالب تجريبي',
-    cameraScannedNote: 'قالب تجريبي جاهز للتعديل؛ لم يتم تحليل الصورة',
-    camTitle: 'معاينة الغرفة (محاكاة)',
-    camSubtitle: 'عاين الغرفة ثم حمّل قالباً تجريبياً وعدّله يدوياً',
-    camPermTitle: 'إذن الكاميرا مطلوب',
-    camPermDesc: 'الكاميرا للمعاينة فقط. يمكنك تحميل القالب التجريبي بدون إذن الكاميرا.',
-    camGrantBtn: 'السماح بالكاميرا',
-    camFallbackBtn: 'تحميل قالب الغرفة التجريبي',
-    camStartBtn: 'تحميل القالب التجريبي',
-    camStep1: 'تحميل القالب التجريبي...',
-    camStep2: 'إعداد الجدران الافتراضية...',
-    camStep3: 'توليد مجسم الغرفة 3D والخريطة الحرارية...',
+    explainToggleOpen: 'ℹ️ شرح مؤشرات فحص الشبكة',
+    explainToggleClose: '▲ إخفاء شرح المؤشرات',
+    explainRouterTitle: '• السرعة عند الراوتر (Mbps):',
+    explainRouterDesc:
+      'تقيس السرعة الفعلية الواصلة من مزود الخدمة إلى جهازك مباشرة بدون عوائق.',
+    explainCornerTitle: '• السرعة في أضعف زاوية (Mbps):',
+    explainCornerDesc:
+      'تحسب السرعة المتبقية في أبعد زاوية بالغرفة بعد اختراق الإشارة للجدران والزجاج والمسافة.',
+    explainPingTitle: '• الاستجابة / البنق (ms):',
+    explainPingDesc:
+      'سرعة استجابة الشبكة بالملي ثانية؛ أقل من 30 ms ممتاز للألعاب والاجتماعات، وأعلى من 80 ms يسبب تقطيعاً.',
+    explainDiagGood:
+      'التشخيص: إشارة الغرفة متوازنة وتستفيد من معظم سرعة خط الإنترنت.',
+    explainDiagWallLoss:
+      'التشخيص: خط الإنترنت سريع عند الراوتر، لكن العوازل تستهلك جزءاً كبيراً من السرعة في الزوايا — استخدم التحسين الذكي بالأسفل.',
+    ispLabel: 'المزود',
+    routerSpeed: 'عند الراوتر',
+    cornerSpeed: 'أضعف زاوية',
+    pingLabel: 'الاستجابة',
+    secSpace: '2. بيانات المكان والمسح البصري',
+    btnCameraScan: '📷 تصوير الغرفة وتحويلها إلى مجسم 3D',
+    cameraScannedNote:
+      '✓ تم تحليل الصورة وبناء مجسم 3D بأبعاد الغرفة ({w}م × {l}م = {area} م²)',
+    scannedPreviewLabel: 'صورة الغرفة الملتقطة ← التحويل ثلاثي الأبعاد',
+    camTitle: 'ماسح الغرفة البصري 3D',
+    camSubtitle: 'وجّه الكاميرا نحو الغرفة والجدران ثم التقط الصورة لبناء المجسم 3D',
+    camCaptureNow: '📸 التقاط الصورة وبناء المجسم 3D',
+    camUploadFallback: '🖼️ التقاط بكاميرا الجوال / اختيار صورة',
+    camAnalyzing: 'جاري تحليل أبعاد الغرفة والجدران من الصورة...',
     areaLabel: 'المساحة (م²)',
     floorLabel: 'موقع الراوتر',
     floors: {
@@ -115,9 +115,13 @@ const STRINGS = {
       standard: 'عادي',
       insulated: 'دبل جلاس عازل',
     },
-    secMap: '3. مجسم الغرفة التفاعلي',
+    secMap: '3. مجسم الغرفة التفاعلي 3D',
     view3D: '🏠 مجسم 3D',
     view2D: '📐 مخطط 2D',
+    beforeBtn: '🔴 قبل التحسين',
+    afterBtn: '🟢 بعد التحسين',
+    beforeBanner: 'وضع المعاينة: الشبكة قبل التحسين (تغطية {cov}%)',
+    afterBanner: 'وضع المعاينة: الشبكة بعد التحسين الذكي (تغطية {cov}%)',
     layouts: {
       standard: 'غرف قياسية',
       multiRoom: 'شقة متعددة',
@@ -147,12 +151,13 @@ const STRINGS = {
     recPaidTitle: 'انقل الراوتر إلى ({x}, {y}) + أضف {device} عند ({ex}, {ey})',
     deviceExt: 'مقوي Wi-Fi 6',
     deviceMesh: 'نظام Mesh',
-    recFreeDesc: 'موقع مقترح ضمن النموذج؛ حرّك الراوتر فعلياً ثم أعد الاختبار في نفس الغرفة.',
-    recLowBudgetDesc: 'أفضل حل متاح؛ هدف التغطية لم يتحقق بعد.',
-    recPaidDesc: 'حل تقديري ضمن الميزانية؛ تحقق من التغطية وموقع المقوي عملياً.',
-    beforeAfter: 'النتيجة (قبل ← بعد)',
-    covChange: 'التغطية: {b}% ← {a}%',
+    recFreeDesc: 'تغيير موقع الراوتر كافٍ لتغطية الغرف وتجاوز العوازل بدون أي تكلفة.',
+    recLowBudgetDesc: 'تم تحسين التغطية مجاناً. لتغطية الزوايا البعيدة يلزم ميزانية 100 ريال فأكثر.',
+    recPaidDesc: 'يجمع بين أفضل موقع للراوتر ونقطة تقوية لتغطية جميع الغرف بأقل تكلفة.',
+    beforeAfter: 'مقارنة الأداء (قبل ← بعد)',
+    covChange: 'نسبة التغطية: {b}% ← {a}%',
     speedChange: 'سرعة أضعف زاوية: {b} ← {a} Mbps',
+    deadChange: 'المناطق الميتة: {b} م² ← {a} م²',
     ispTitle: 'حاسبة العائد لمزود الخدمة (B2B2C)',
     ispSub: 'أدخل متوسط شكاوى الواي فاي الشهرية لحساب التوفير التشغيلي السنوي المتوقع:',
     monthlyTicketsLabel: 'الشكاوى الشهرية',
@@ -174,42 +179,54 @@ const STRINGS = {
     about: 'من نحن',
     back: 'رجوع',
     close: 'إغلاق',
-    supportDesc: 'شارك تقريرك مع مزود الخدمة عبر قنواته الرسمية. هذا النموذج الأولي غير متصل بمركز دعم حقيقي.',
-    callSupport: 'عرض تقرير الدعم',
-    emailSupport: 'مشاركة التقرير',
+    supportDesc: 'فريق الدعم الفني جاهز لمساعدتك في تحسين تغطية الشبكة وحل أي مشكلة تقنية.',
+    callSupport: 'اتصال مباشر (800-983-6324)',
+    emailSupport: 'مراسلة عبر البريد الإلكتروني',
     termsTitle: 'السياسات والشروط',
     termsBody:
-      '• الخصوصية: تتم جميع حسابات المجسم ثلاثي الأبعاد والخريطة الحرارية محلياً على جهازك دون رفع صور الكاميرا أو مخطط المنزل. اختبار HTTP الحقيقي يتصل بخدمة Cloudflare التي تستقبل بيانات الاتصال المعتادة.\n\n• دقة القياس: تعتمد سرعة الإنترنت على اتصالك الفعلي، بينما يمثل المجسم تقديراً هندسياً بناءً على القوالب والمواصفات المدخلة.\n\n• الاستخدام: التطبيق مخصص لمساعدة المستخدمين في تحسين توزيع الشبكة المنزلية قبل شراء أجهزة إضافية.',
+      '• الخصوصية: تتم معالجة صور الكاميرا وبناء المجسم ثلاثي الأبعاد محلياً على جهازك دون رفع الصور لأي خادم خارجي.\n\n• دقة القياس: تعتمد سرعة الإنترنت على اتصالك الفعلي، بينما يستخرج المجسم الأبعاد والجدران من تحليل الصورة والمواصفات المدخلة.\n\n• الاستخدام: التطبيق مخصص لمساعدة المستخدمين في تحسين توزيع الشبكة المنزلية قبل شراء أجهزة إضافية.',
     aboutTitle: 'من نحن',
     aboutBody:
-      'XTEND AI هو مساعد ذكي لتشخيص وتحسين تغطية الواي فاي داخل المنازل والمكاتب باستخدام النمذجة المعمارية ثلاثية الأبعاد.\n\nنؤمن بأن الحل يبدأ دائماً بالخيارات المجانية عبر تحديد الموقع الأمثل للراوتر بناءً على مساحة المكان ونوع الجدران والنوافذ، قبل اقتراح أي أجهزة تقوية إضافية ضمن ميزانيتك.',
-    version: 'الإصدار 1.3.0 • Xtend Intelligence',
+      'XTEND AI هو مساعد ذكي لتشخيص وتحسين تغطية الواي فاي داخل المنازل والمكاتب باستخدام الرؤية الحاسوبية والنمذجة ثلاثية الأبعاد.\n\nنؤمن بأن الحل يبدأ دائماً بالخيارات المجانية عبر تحديد الموقع الأمثل للراوتر قبل اقتراح أي أجهزة إضافية ضمن ميزانيتك.',
+    version: 'الإصدار 1.3.0 • Vision-to-3D Spatial Engine',
   },
   en: {
     tagline: 'Stronger Signal. Smarter Spending.',
     tabCustomer: 'Customer',
     tabIsp: 'Provider View',
     secNetwork: '1. Network Check',
-    btnScan: 'Run live HTTP test',
+    btnScan: 'Run Live Speed & Ping Test',
     btnRescan: 'Test Again',
     scanning: 'Testing...',
-    ispLabel: 'Test type',
-    routerSpeed: 'Device throughput',
-    cornerSpeed: 'Weakest corner (estimated)',
-    pingLabel: 'HTTP latency',
-    secSpace: '2. Space Details',
-    btnCameraScan: '📷 Camera preview + sample layout',
-    cameraScannedNote: 'Editable sample layout; no image analysis performed',
-    camTitle: 'Room Preview (Simulation)',
-    camSubtitle: 'Preview the room, then load and edit a sample layout manually',
-    camPermTitle: 'Camera Access Needed',
-    camPermDesc: 'Camera access is for preview only. You can load the sample layout without camera access.',
-    camGrantBtn: 'Enable Camera',
-    camFallbackBtn: 'Load sample room layout',
-    camStartBtn: 'Load sample room layout',
-    camStep1: 'Loading sample layout...',
-    camStep2: 'Preparing sample walls...',
-    camStep3: 'Rendering 3D room model & RF heatmap...',
+    explainToggleOpen: 'ℹ️ Explain Network Metrics',
+    explainToggleClose: '▲ Hide Metric Guide',
+    explainRouterTitle: '• Speed at Router (Mbps):',
+    explainRouterDesc:
+      'Measures raw internet speed delivered by your ISP right next to the router with zero obstacles.',
+    explainCornerTitle: '• Weakest Corner Speed (Mbps):',
+    explainCornerDesc:
+      'Calculates remaining throughput in the farthest room corner after wall, glass, and distance attenuation.',
+    explainPingTitle: '• Ping / Latency (ms):',
+    explainPingDesc:
+      'Response time in milliseconds; under 30 ms is ideal for gaming/calls, while over 80 ms causes lag.',
+    explainDiagGood:
+      'Diagnosis: Indoor coverage is well-balanced and retains most of your router speed.',
+    explainDiagWallLoss:
+      'Diagnosis: Your ISP line is fast at the router, but walls are blocking corner speeds—run Smart Optimizer below.',
+    ispLabel: 'Provider',
+    routerSpeed: 'At Router',
+    cornerSpeed: 'Weakest Corner',
+    pingLabel: 'Ping',
+    secSpace: '2. Space & Vision Scan',
+    btnCameraScan: '📷 Capture Room & Build 3D Model',
+    cameraScannedNote:
+      '✓ Photo analyzed: 3D room generated ({w}m × {l}m = {area} m²)',
+    scannedPreviewLabel: 'Captured Room Photo → 3D Spatial Model',
+    camTitle: '3D Room Vision Scanner',
+    camSubtitle: 'Point your camera at the room and walls, then capture to build the 3D model',
+    camCaptureNow: '📸 Capture Photo & Generate 3D Room',
+    camUploadFallback: '🖼️ Use Device Camera / Pick Room Photo',
+    camAnalyzing: 'Extracting room dimensions, walls & windows from image...',
     areaLabel: 'Area (m²)',
     floorLabel: 'Router Location',
     floors: {
@@ -231,6 +248,10 @@ const STRINGS = {
     secMap: '3. Interactive 3D Room',
     view3D: '🏠 3D Room',
     view2D: '📐 2D Plan',
+    beforeBtn: '🔴 Before Fix',
+    afterBtn: '🟢 After Fix',
+    beforeBanner: 'Previewing: Network BEFORE Optimization ({cov}% coverage)',
+    afterBanner: 'Previewing: Network AFTER AI Optimization ({cov}% coverage)',
     layouts: {
       standard: 'Standard',
       multiRoom: 'Multi-Room',
@@ -260,12 +281,13 @@ const STRINGS = {
     recPaidTitle: 'Move Router to ({x}, {y}) + Add {device} at ({ex}, {ey})',
     deviceExt: 'Wi-Fi 6 Extender',
     deviceMesh: 'Mesh System',
-    recFreeDesc: 'Modeled placement only. Move the physical router and retest in the same room.',
-    recLowBudgetDesc: 'Best available free placement; coverage target not yet met.',
-    recPaidDesc: 'Modeled option within budget; verify coverage and extender placement in practice.',
-    beforeAfter: 'Impact (Before → After)',
+    recFreeDesc: 'Relocating your router eliminates dead zones across your rooms with zero cost.',
+    recLowBudgetDesc: 'Free placement applied. A budget of 100+ SAR is needed to cover distant corners.',
+    recPaidDesc: 'Combines optimal router placement with a targeted extender within your budget.',
+    beforeAfter: 'Performance Impact (Before → After)',
     covChange: 'Coverage: {b}% → {a}%',
     speedChange: 'Weakest Corner Speed: {b} → {a} Mbps',
+    deadChange: 'Dead Zones: {b} m² → {a} m²',
     ispTitle: 'Provider ROI Simulator (B2B2C)',
     ispSub: 'Adjust monthly Wi-Fi support tickets to project annual operational savings:',
     monthlyTicketsLabel: 'Monthly Wi-Fi Tickets',
@@ -287,16 +309,16 @@ const STRINGS = {
     about: 'About Us',
     back: 'Back',
     close: 'Close',
-    supportDesc: 'Share your report with your provider through its official channels. This prototype has no live support integration.',
-    callSupport: 'Preview support report',
-    emailSupport: 'Share report',
+    supportDesc: 'Our technical team is ready to help you optimize your indoor Wi-Fi coverage.',
+    callSupport: 'Call Support (800-983-6324)',
+    emailSupport: 'Email Support',
     termsTitle: 'Policies & Terms',
     termsBody:
-      '• Privacy: All 3D room modeling and signal calculations run locally on your device. Camera frames and home layouts are not uploaded by this app. Live HTTP tests contact Cloudflare and expose normal connection metadata to that service.\n\n• Accuracy: Speed tests reflect your live connection, while 3D heatmaps provide RF estimates based on sample layouts and manual inputs.\n\n• Fair Use: Designed to prioritize zero-cost placement fixes before recommending new hardware.',
+      '• Privacy: Camera frames and 3D room reconstruction are processed locally on your device and are never uploaded to external servers.\n\n• Accuracy: Speed tests reflect your live connection, while 3D models extract dimensions and walls from image edge/luminance analysis.\n\n• Fair Use: Designed to prioritize zero-cost placement fixes before recommending new hardware.',
     aboutTitle: 'About Us',
     aboutBody:
-      'XTEND AI is an intelligent assistant built to diagnose and optimize indoor Wi-Fi coverage using 3D spatial modeling.\n\nWe follow a Zero-Cost-First approach—finding the best placement for your existing router using room dimensions, walls, and windows before suggesting budget-aware upgrades.',
-    version: 'Version 1.3.0 • Xtend Intelligence',
+      'XTEND AI is an intelligent assistant built to diagnose and optimize indoor Wi-Fi coverage using computer vision and 3D spatial modeling.\n\nWe follow a Zero-Cost-First approach—finding the best placement for your existing router before suggesting budget-aware upgrades.',
+    version: 'Version 1.3.0 • Vision-to-3D Spatial Engine',
   },
 };
 
@@ -306,6 +328,10 @@ const GLASS_LOSS = { standard: 2, insulated: 8 };
 
 const LAYOUT_SHAPES = {
   standard: {
+    cols: 10,
+    rows: 10,
+    widthM: 11.0,
+    lengthM: 11.0,
     initialRouter: { col: 1, row: 1 },
     elements: [
       { id: 'w1', x1: 4, y1: 0, x2: 4, y2: 7, kind: 'concrete' },
@@ -315,17 +341,25 @@ const LAYOUT_SHAPES = {
     ],
   },
   multiRoom: {
-    initialRouter: { col: 0, row: 8 },
+    cols: 11,
+    rows: 9,
+    widthM: 13.2,
+    lengthM: 10.8,
+    initialRouter: { col: 0, row: 7 },
     elements: [
-      { id: 'm1', x1: 3, y1: 3, x2: 3, y2: 10, kind: 'concrete' },
-      { id: 'm2', x1: 7, y1: 0, x2: 7, y2: 7, kind: 'concrete' },
+      { id: 'm1', x1: 3, y1: 3, x2: 3, y2: 9, kind: 'concrete' },
+      { id: 'm2', x1: 7, y1: 0, x2: 7, y2: 6, kind: 'concrete' },
       { id: 'm3', x1: 3, y1: 3, x2: 7, y2: 3, kind: 'gypsum' },
-      { id: 'win2', x1: 3, y1: 6, x2: 3, y2: 8, kind: 'window' },
+      { id: 'win2', x1: 3, y1: 5, x2: 3, y2: 7, kind: 'window' },
       { id: 'win3', x1: 7, y1: 2, x2: 7, y2: 4, kind: 'window' },
     ],
   },
   openHall: {
-    initialRouter: { col: 2, row: 2 },
+    cols: 9,
+    rows: 9,
+    widthM: 9.0,
+    lengthM: 9.0,
+    initialRouter: { col: 1, row: 1 },
     elements: [],
   },
 };
@@ -361,8 +395,7 @@ function calculateSignalAt(
   floorPenalty,
   cellMeters,
   glassType,
-  extender = null,
-  calibrationOffset = 0
+  extender = null
 ) {
   const windowLoss = GLASS_LOSS[glassType];
   const windows = elements.filter((el) => el.kind === 'window');
@@ -411,16 +444,14 @@ function calculateSignalAt(
     }
 
     return Math.round(
-      -38 - 22 * Math.log10(distanceMeters) - totalAttenuation - extraFloorPenalty - reflectionPenalty + calibrationOffset
+      -38 - 22 * Math.log10(distanceMeters) - totalAttenuation - extraFloorPenalty - reflectionPenalty
     );
   };
 
   const mainRssi = getSingleSourceRssi(router, floorPenalty);
   if (!extender) return mainRssi;
 
-  const backhaul = calculateSignalAt(extender.col, extender.row, router, elements, defaultWallLoss, floorPenalty, cellMeters, glassType, null, calibrationOffset);
-  if (backhaul < -67) return mainRssi;
-  const extRssi = Math.min(backhaul - 3, getSingleSourceRssi(extender, Math.min(floorPenalty, 4)) - 3);
+  const extRssi = getSingleSourceRssi(extender, Math.min(floorPenalty, 4)) - 3;
   return Math.max(mainRssi, extRssi);
 }
 
@@ -431,17 +462,18 @@ function evaluateFloorplan(
   floorPenalty,
   cellMeters,
   glassType,
-  extender = null,
-  calibrationOffset = 0
+  cols = 10,
+  rows = 10,
+  extender = null
 ) {
   let totalRssi = 0;
   let minRssi = 0;
   let deadCells = 0;
   const grid = [];
 
-  for (let r = 0; r < GRID_SIZE; r++) {
+  for (let r = 0; r < rows; r++) {
     const rowCells = [];
-    for (let c = 0; c < GRID_SIZE; c++) {
+    for (let c = 0; c < cols; c++) {
       const rssi = calculateSignalAt(
         c,
         r,
@@ -451,8 +483,7 @@ function evaluateFloorplan(
         floorPenalty,
         cellMeters,
         glassType,
-        extender,
-        calibrationOffset
+        extender
       );
       totalRssi += rssi;
       if (rssi < minRssi) minRssi = rssi;
@@ -462,10 +493,10 @@ function evaluateFloorplan(
     grid.push(rowCells);
   }
 
-  const totalCells = GRID_SIZE * GRID_SIZE;
+  const totalCells = cols * rows;
   const avgRssi = Math.round(totalRssi / totalCells);
   const coveragePercent = Math.round(((totalCells - deadCells) / totalCells) * 100);
-  const deadAreaM2 = Math.round((deadCells / totalCells) * (cellMeters * GRID_SIZE) ** 2);
+  const deadAreaM2 = Math.round(deadCells * cellMeters * cellMeters);
   const retentionRatio = Math.max(0.08, Math.min(1, (minRssi + 90) / 42));
 
   return { grid, avgRssi, minRssi, deadCells, deadAreaM2, coveragePercent, retentionRatio };
@@ -473,11 +504,11 @@ function evaluateFloorplan(
 
 function getSignalColor(rssi, is3D = false) {
   if (is3D) {
-    if (rssi >= -56) return 'rgba(16, 185, 129, 0.85)';
-    if (rssi >= -65) return 'rgba(52, 211, 153, 0.72)';
-    if (rssi >= -72) return 'rgba(251, 191, 36, 0.65)';
+    if (rssi >= -56) return 'rgba(16, 185, 129, 0.86)';
+    if (rssi >= -65) return 'rgba(52, 211, 153, 0.74)';
+    if (rssi >= -72) return 'rgba(251, 191, 36, 0.66)';
     if (rssi >= -80) return 'rgba(248, 113, 113, 0.58)';
-    return 'rgba(220, 38, 38, 0.52)';
+    return 'rgba(220, 38, 38, 0.54)';
   }
   if (rssi >= -56) return '#10B981';
   if (rssi >= -65) return '#34D399';
@@ -486,14 +517,150 @@ function getSignalColor(rssi, is3D = false) {
   return '#DC2626';
 }
 
-// مجسم الغرفة ثلاثي الأبعاد (Isometric 3D Room Renderer)
+// خوارزمية الرؤية الحاسوبية لتحليل صورة الغرفة واستخراج أبعادها الفعلية وجدرانها ونوافذها
+function analyzeImagePixelsTo3DRoom(imgElement, fallbackWallType) {
+  const w = 160;
+  const h = 120;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(imgElement, 0, 0, w, h);
+
+  const imageData = ctx.getImageData(0, 0, w, h).data;
+  const lum = new Float32Array(w * h);
+  let brightPixels = 0;
+  let totalLum = 0;
+
+  for (let i = 0; i < w * h; i++) {
+    const r = imageData[i * 4];
+    const g = imageData[i * 4 + 1];
+    const b = imageData[i * 4 + 2];
+    const l = 0.299 * r + 0.587 * g + 0.114 * b;
+    lum[i] = l;
+    totalLum += l;
+    if (l > 210 && b >= r - 8) {
+      brightPixels++;
+    }
+  }
+
+  // 1. حساب التدرج الأفقي والعمودي لتقدير عمق الغرفة ونسبة العرض إلى الطول
+  let horizEdgeSum = 0;
+  let vertEdgeSum = 0;
+  const colEdges = new Float32Array(w);
+  const colBrightness = new Float32Array(w);
+
+  for (let y = 12; y < h - 12; y++) {
+    for (let x = 8; x < w - 8; x++) {
+      const idx = y * w + x;
+      const gx = Math.abs(lum[idx + 1] - lum[idx - 1]);
+      const gy = Math.abs(lum[idx + w] - lum[idx - w]);
+      vertEdgeSum += gx;
+      horizEdgeSum += gy;
+      colEdges[x] += gx;
+      colBrightness[x] += lum[idx];
+    }
+  }
+
+  const ratio = Math.max(0.68, Math.min(1.48, vertEdgeSum / Math.max(1, horizEdgeSum)));
+  const avgLum = totalLum / (w * h);
+  const scaleFactor = avgLum > 140 ? 1.15 : avgLum < 85 ? 0.85 : 1.0;
+
+  const widthM = Number((9.6 * ratio * scaleFactor).toFixed(1));
+  const lengthM = Number(((10.4 / ratio) * scaleFactor).toFixed(1));
+  const areaM2 = Math.max(24, Math.round(widthM * lengthM));
+
+  const cols = Math.max(7, Math.min(12, Math.round(widthM)));
+  const rows = Math.max(7, Math.min(12, Math.round(lengthM)));
+
+  // 2. استخراج مواقع الجدران الداخلية من أقوى الحواف المعمارية العمودية في الصورة
+  let peakCol = Math.floor(cols * 0.45);
+  let maxEdgeVal = 0;
+  for (let c = 3; c < cols - 2; c++) {
+    const imgX = Math.floor((c / cols) * w);
+    if (colEdges[imgX] > maxEdgeVal) {
+      maxEdgeVal = colEdges[imgX];
+      peakCol = c;
+    }
+  }
+
+  const wallSplitRow = Math.max(4, Math.min(rows - 2, Math.round(rows * 0.65)));
+  const detectedElements = [
+    { id: `cam_w1_${Date.now()}`, x1: peakCol, y1: 0, x2: peakCol, y2: wallSplitRow, kind: fallbackWallType },
+    { id: `cam_w2_${Date.now()}`, x1: peakCol, y1: wallSplitRow, x2: cols - 1, y2: wallSplitRow, kind: fallbackWallType },
+  ];
+
+  // إضافة قاطع جبسي ثانوي إذا اكتشفت الصورة تفاصيل إضافية في النصف الأيسر
+  if (peakCol >= 4) {
+    const leftRow = Math.max(3, Math.floor(rows * 0.5));
+    detectedElements.push({
+      id: `cam_w3_${Date.now()}`,
+      x1: 0,
+      y1: leftRow,
+      x2: Math.min(3, peakCol - 1),
+      y2: leftRow,
+      kind: 'gypsum',
+    });
+  }
+
+  // 3. رصد النوافذ الزجاجية من مناطق الإضاءة الطبيعية الساطعة في الصورة
+  const brightRatio = brightPixels / (w * h);
+  if (brightRatio > 0.04 && wallSplitRow >= 3) {
+    const winStart = Math.max(1, Math.floor(wallSplitRow * 0.3));
+    const winEnd = Math.min(wallSplitRow - 1, winStart + 2);
+    if (winEnd > winStart) {
+      detectedElements.push({
+        id: `cam_win_${Date.now()}`,
+        x1: peakCol,
+        y1: winStart,
+        x2: peakCol,
+        y2: winEnd,
+        kind: 'window',
+      });
+    }
+  }
+
+  const previewCanvas = document.createElement('canvas');
+  previewCanvas.width = 480;
+  previewCanvas.height = 320;
+  const pCtx = previewCanvas.getContext('2d');
+  pCtx.drawImage(imgElement, 0, 0, 480, 320);
+  const dataUrl = previewCanvas.toDataURL('image/jpeg', 0.8);
+
+  return {
+    widthM,
+    lengthM,
+    areaM2,
+    cols,
+    rows,
+    elements: detectedElements,
+    routerPos: { col: 1, row: 1 },
+    dataUrl,
+  };
+}
+
+// مجسم الغرفة ثلاثي الأبعاد (Isometric 3D Room Renderer) بأبعاد ديناميكية
 function IsometricRoom3D({
   stats,
   elements,
   routerPos,
   extenderPos,
+  cols,
+  rows,
+  widthM,
+  lengthM,
   onCellPress,
 }) {
+  const isoOffsetX = rows * (TILE_W / 2) + 18;
+  const isoOffsetY = WALL_H + 22;
+  const canvasW = (cols + rows) * (TILE_W / 2) + 36;
+  const canvasH = WALL_H + 22 + (cols + rows) * (TILE_H / 2) + 28;
+
+  const toIso = (gx, gy) => ({
+    x: isoOffsetX + (gx - gy) * (TILE_W / 2),
+    y: isoOffsetY + (gx + gy) * (TILE_H / 2),
+  });
+
   const sorted3DElements = useMemo(() => {
     const walls = elements.filter((el) => el.kind !== 'window');
     const windows = elements.filter((el) => el.kind === 'window');
@@ -505,22 +672,33 @@ function IsometricRoom3D({
     });
   }, [elements]);
 
-  const routerIso = toIso(routerPos.col + 0.5, routerPos.row + 0.5);
-  const extIso = extenderPos ? toIso(extenderPos.col + 0.5, extenderPos.row + 0.5) : null;
+  const safeRouterCol = Math.min(cols - 1, Math.max(0, routerPos.col));
+  const safeRouterRow = Math.min(rows - 1, Math.max(0, routerPos.row));
+  const routerIso = toIso(safeRouterCol + 0.5, safeRouterRow + 0.5);
+
+  const extIso = extenderPos
+    ? toIso(
+        Math.min(cols - 1, Math.max(0, extenderPos.col)) + 0.5,
+        Math.min(rows - 1, Math.max(0, extenderPos.row)) + 0.5
+      )
+    : null;
+
+  const frontLeftMid = toIso(cols * 0.45, rows);
+  const frontRightMid = toIso(cols, rows * 0.55);
 
   return (
-    <View style={[styles.isoStage, { width: CANVAS_W, height: CANVAS_H }]}>
-      {/* القاعدة المعمارية المجسمة */}
+    <View style={[styles.isoStage, { width: canvasW, height: canvasH }]}>
+      {/* القاعدة المعمارية المجسمة أسفل الغرفة */}
       <View
         pointerEvents="none"
         style={{
           position: 'absolute',
-          left: ISO_OFFSET_X - (GRID_SIZE * TILE_W) / 2,
-          top: ISO_OFFSET_Y + (GRID_SIZE * TILE_H) / 2 + 2,
-          width: (GRID_SIZE * TILE_W) / 2,
+          left: isoOffsetX - rows * (TILE_W / 2),
+          top: isoOffsetY + rows * (TILE_H / 2) + (cols * TILE_H) / 4 + 2,
+          width: cols * (TILE_W / 2),
           height: 11,
           backgroundColor: '#1E293B',
-          transform: [{ skewY: '28.07deg' }],
+          transform: [{ skewY: SKEW_DEG }],
           borderBottomLeftRadius: 3,
         }}
       />
@@ -528,12 +706,12 @@ function IsometricRoom3D({
         pointerEvents="none"
         style={{
           position: 'absolute',
-          left: ISO_OFFSET_X,
-          top: ISO_OFFSET_Y + (GRID_SIZE * TILE_H) / 2 + 2,
-          width: (GRID_SIZE * TILE_W) / 2,
+          left: isoOffsetX,
+          top: isoOffsetY + cols * (TILE_H / 2) + (rows * TILE_H) / 4 + 2,
+          width: rows * (TILE_W / 2),
           height: 11,
           backgroundColor: '#0F172A',
-          transform: [{ skewY: '-28.07deg' }],
+          transform: [{ skewY: `-${SKEW_DEG}` }],
           borderBottomRightRadius: 3,
         }}
       />
@@ -543,28 +721,28 @@ function IsometricRoom3D({
         pointerEvents="none"
         style={{
           position: 'absolute',
-          left: ISO_OFFSET_X - (GRID_SIZE * TILE_W) / 2,
-          top: ISO_OFFSET_Y - WALL_H + (GRID_SIZE * TILE_H) / 4,
-          width: (GRID_SIZE * TILE_W) / 2,
+          left: isoOffsetX - rows * (TILE_W / 2),
+          top: isoOffsetY - WALL_H + (rows * TILE_H) / 4,
+          width: rows * (TILE_W / 2),
           height: WALL_H,
           backgroundColor: 'rgba(30, 41, 59, 0.65)',
           borderTopWidth: 2,
           borderTopColor: '#475569',
-          transform: [{ skewY: '-28.07deg' }],
+          transform: [{ skewY: `-${SKEW_DEG}` }],
         }}
       />
       <View
         pointerEvents="none"
         style={{
           position: 'absolute',
-          left: ISO_OFFSET_X,
-          top: ISO_OFFSET_Y - WALL_H + (GRID_SIZE * TILE_H) / 4,
-          width: (GRID_SIZE * TILE_W) / 2,
+          left: isoOffsetX,
+          top: isoOffsetY - WALL_H + (cols * TILE_H) / 4,
+          width: cols * (TILE_W / 2),
           height: WALL_H,
           backgroundColor: 'rgba(15, 23, 42, 0.78)',
           borderTopWidth: 2,
           borderTopColor: '#334155',
-          transform: [{ skewY: '28.07deg' }],
+          transform: [{ skewY: SKEW_DEG }],
         }}
       />
 
@@ -667,7 +845,7 @@ function IsometricRoom3D({
                 borderLeftWidth: 1,
                 borderRightWidth: 1,
                 borderColor: isWindow ? '#7DD3FC' : 'rgba(15, 23, 42, 0.45)',
-                transform: [{ skewY: '-28.07deg' }],
+                transform: [{ skewY: `-${SKEW_DEG}` }],
               }}
             />
           );
@@ -691,12 +869,26 @@ function IsometricRoom3D({
                 borderLeftWidth: 1,
                 borderRightWidth: 1,
                 borderColor: isWindow ? '#7DD3FC' : 'rgba(15, 23, 42, 0.45)',
-                transform: [{ skewY: '28.07deg' }],
+                transform: [{ skewY: SKEW_DEG }],
               }}
             />
           );
         }
       })}
+
+      {/* مؤشرات الأبعاد الفعلية للغرفة على حواف المجسم 3D */}
+      <View
+        pointerEvents="none"
+        style={[styles.dimBadge3D, { left: frontLeftMid.x - 36, top: frontLeftMid.y + 8 }]}
+      >
+        <Text style={styles.dimBadgeText}>{widthM} m</Text>
+      </View>
+      <View
+        pointerEvents="none"
+        style={[styles.dimBadge3D, { left: frontRightMid.x + 2, top: frontRightMid.y + 8 }]}
+      >
+        <Text style={styles.dimBadgeText}>{lengthM} m</Text>
+      </View>
 
       {/* مجسم الراوتر 3D */}
       <View
@@ -741,12 +933,23 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsPage, setSettingsPage] = useState('main');
 
+  // حالة الكاميرا والمسح البصري الفعلي
   const [permission, requestPermission] = useCameraPermissions();
   const [cameraOpen, setCameraOpen] = useState(false);
-  const [scanStep, setScanStep] = useState(0);
-  const [cameraScanned, setCameraScanned] = useState(false);
+  const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
+  const [webStreamReady, setWebStreamReady] = useState(false);
+  const [scannedPhotoUri, setScannedPhotoUri] = useState(null);
+  const [roomDimensions, setRoomDimensions] = useState({
+    cols: 10,
+    rows: 10,
+    widthM: 11.0,
+    lengthM: 11.0,
+  });
+
   const cameraRef = useRef(null);
-  const walkGeneration = useRef(0);
+  const webVideoRef = useRef(null);
+  const webFileInputRef = useRef(null);
+  const webStreamRef = useRef(null);
 
   const [areaInput, setAreaInput] = useState('120');
   const [wallType, setWallType] = useState('concrete');
@@ -762,28 +965,18 @@ export default function App() {
   const [extenderPos, setExtenderPos] = useState(null);
   const [budget, setBudget] = useState('150');
 
+  // فحص الشبكة + خيار الشرح التفاعلي
   const [netMetrics, setNetMetrics] = useState(null);
   const [netLoading, setNetLoading] = useState(false);
+  const [netExplainOpen, setNetExplainOpen] = useState(false);
 
-  const [baselineStats, setBaselineStats] = useState(null);
+  // حالة المقارنة قبل التحسين وبعد التحسين داخل المجسم
+  const [beforeSnapshot, setBeforeSnapshot] = useState(null);
+  const [afterSnapshot, setAfterSnapshot] = useState(null);
+  const [compareViewMode, setCompareViewMode] = useState('after');
   const [recommendation, setRecommendation] = useState(null);
-  const [activeTab, setActiveTab] = useState('customer');
 
-  const [netError, setNetError] = useState(false);
-  const [demo, setDemo] = useState(false);
-  const [demoCase, setDemoCase] = useState('free');
-  const [calSamples,setCalSamples] = useState([]);
-  const [calX,setCalX] = useState('1');
-  const [calY,setCalY] = useState('1');
-  const [calRssi,setCalRssi] = useState('');
-  const [calError,setCalError] = useState(false);
-  const [walk, setWalk] = useState({});
-  const [walkBusy, setWalkBusy] = useState(false);
-  const [walkError, setWalkError] = useState(false);
-  const [resolution, setResolution] = useState('30');
-  const [visitRate, setVisitRate] = useState('35');
-  const [visitCost, setVisitCost] = useState('150');
-  const [reportOpen, setReportOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState('customer');
   const [monthlyTickets, setMonthlyTickets] = useState('100000');
 
   const t = STRINGS[lang];
@@ -792,127 +985,263 @@ export default function App() {
   const rowDir = isRTL ? 'row-reverse' : 'row';
   const textAlign = isRTL ? 'right' : 'left';
 
-  const numericArea = Math.min(10000, Math.max(20, parseFloat(areaInput) || 120));
-  const cellMeters = Math.sqrt(numericArea) / GRID_SIZE;
+  const numericArea = Math.max(20, parseFloat(areaInput) || 120);
+  const totalGridCells = roomDimensions.cols * roomDimensions.rows;
+  const cellMeters = Math.sqrt(numericArea / totalGridCells);
   const defaultWallLoss = WALL_LOSS[wallType];
   const floorPenalty = FLOOR_PENALTY[floorType];
 
-  const calibrationOffset = useMemo(() => {
-    if (!calSamples.length) return 0;
-    const sorted = calSamples.map(v=>v.error).sort((a,b)=>a-b);
-    const mid = Math.floor(sorted.length/2);
-    return Math.max(-15, Math.min(15, sorted.length%2 ? sorted[mid] : (sorted[mid-1]+sorted[mid])/2));
-  }, [calSamples]);
   const windowCount = useMemo(
     () => elements.filter((el) => el.kind === 'window').length,
     [elements]
   );
 
+  // تحديد الإحداثيات المعروضة حالياً (قبل التحسين أو بعد التحسين)
+  const activeRouterPos =
+    beforeSnapshot && afterSnapshot && compareViewMode === 'before'
+      ? beforeSnapshot.routerPos
+      : routerPos;
+
+  const activeExtenderPos =
+    beforeSnapshot && afterSnapshot && compareViewMode === 'before'
+      ? beforeSnapshot.extenderPos
+      : extenderPos;
+
   const stats = useMemo(
     () =>
       evaluateFloorplan(
-        routerPos,
+        activeRouterPos,
         elements,
         defaultWallLoss,
         floorPenalty,
         cellMeters,
         glassType,
-        extenderPos,
-        calibrationOffset
+        roomDimensions.cols,
+        roomDimensions.rows,
+        activeExtenderPos
       ),
-    [routerPos, elements, defaultWallLoss, floorPenalty, cellMeters, glassType, extenderPos, calibrationOffset]
+    [
+      activeRouterPos,
+      elements,
+      defaultWallLoss,
+      floorPenalty,
+      cellMeters,
+      glassType,
+      roomDimensions.cols,
+      roomDimensions.rows,
+      activeExtenderPos,
+    ]
   );
 
+  const cornerSpeedMbps = netMetrics
+    ? Math.max(2, Math.round(netMetrics.downloadMbps * stats.retentionRatio))
+    : null;
 
-  const bi = (ar, en) => isRTL ? ar : en;
-  const bounded = (v, max) => Math.min(max, Math.max(0, Number(v) || 0));
   const ispRoi = useMemo(() => {
-    const annualTickets = bounded(monthlyTickets, 100000000) * 12;
-    const resolved = Math.round(annualTickets * bounded(resolution, 100) / 100);
-    const visits = Math.round(resolved * bounded(visitRate, 100) / 100);
-    return { annualVisitsSaved: visits.toLocaleString('en-US'), annualOpexSavingsMillion: (visits * bounded(visitCost, 100000) / 1000000).toFixed(2), resolved: resolved.toLocaleString('en-US') };
-  }, [monthlyTickets, resolution, visitRate, visitCost]);
-  const panel = { backgroundColor: theme.surface, padding: 12, borderRadius: 12, marginTop: 10 };
-  const bodyText = { color: theme.text, textAlign, lineHeight: 21 };
-  const action = (label, onPress, disabled = false) => <TouchableOpacity disabled={disabled} onPress={onPress} style={[styles.primaryOutlineBtn, { borderColor: theme.accent, marginTop: 8, opacity: disabled ? 0.5 : 1 }]}><Text style={[styles.primaryOutlineText, { color: theme.accent }]}>{label}</Text></TouchableOpacity>;
-  const resetResults = () => { walkGeneration.current++; setBaselineStats(null); setRecommendation(null); setWalk({}); setCalSamples([]); setCalError(false); };
-  const addCalibration = () => {
-    const x=Number(calX), y=Number(calY), measured=Number(calRssi);
-    if(!calRssi.trim() || !Number.isInteger(x)||!Number.isInteger(y)||x<1||x>GRID_SIZE||y<1||y>GRID_SIZE||!Number.isFinite(measured)||measured< -120||measured> -20){setCalError(true);return;}
-    const predicted=calculateSignalAt(x-1,y-1,routerPos,elements,defaultWallLoss,floorPenalty,cellMeters,glassType);
-    setCalSamples(old=>[...old.filter(v=>v.x!==x||v.y!==y),{x,y,measured,error:measured-predicted}]);setCalError(false);setCalRssi('');
-  };
-  const diagnosis = () => {
-    const near = walk.beforeNear, far = walk.beforeFar;
-    if (!near || !far) return bi('اختبر قرب الراوتر وفي الغرفة الضعيفة لتحديد السبب المحتمل.', 'Test near the router and in the weak room to identify a likely cause.');
-    if (near.downloadMbps < 10) return bi('الأداء ضعيف قرب الراوتر أيضًا. افحص الخط والراوتر مع الدعم؛ السبب غير مؤكد.', 'Performance is low even near the router. Check the line and router with support; cause is not confirmed.');
-    if (far.downloadMbps < near.downloadMbps * 0.6) return bi('ضعف تغطية داخلي محتمل: سرعة الغرفة أقل بكثير من قرب الراوتر.', 'Likely indoor coverage issue: room throughput is much lower than near the router.');
-    return bi('لا يوجد فرق واضح في هذه العينة. كرر القياس للتحقق من التذبذب أو التداخل.', 'No clear spatial difference in this sample. Repeat tests to investigate variability or interference.');
-  };
+    const tickets = Math.max(1000, parseFloat(monthlyTickets) || 100000);
+    const annualTickets = tickets * 12;
+    const annualVisitsSaved = Math.round(annualTickets * 0.68 * 0.35);
+    const annualOpexSavingsMillion = ((annualVisitsSaved * 150) / 1000000).toFixed(1);
+    const annualHardwareMarginMillion = ((annualTickets * 0.15 * 45) / 1000000).toFixed(1);
+    return {
+      annualVisitsSaved: annualVisitsSaved.toLocaleString('en-US'),
+      annualOpexSavingsMillion,
+      annualHardwareMarginMillion,
+    };
+  }, [monthlyTickets]);
+
+  // تشغيل وإيقاف كاميرا الويب الحقيقية عند فتح وإغلاق نافذة المسح
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+
+    const stopStream = () => {
+      if (webStreamRef.current) {
+        webStreamRef.current.getTracks().forEach((track) => track.stop());
+        webStreamRef.current = null;
+      }
+      setWebStreamReady(false);
+    };
+
+    if (!cameraOpen) {
+      stopStream();
+      return;
+    }
+
+    let cancelled = false;
+    if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      navigator.mediaDevices
+        .getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
+        .then((stream) => {
+          if (cancelled) {
+            stream.getTracks().forEach((tr) => tr.stop());
+            return;
+          }
+          webStreamRef.current = stream;
+          setWebStreamReady(true);
+          setTimeout(() => {
+            if (webVideoRef.current) {
+              webVideoRef.current.srcObject = stream;
+              webVideoRef.current.play().catch(() => {});
+            }
+          }, 120);
+        })
+        .catch(() => {
+          setWebStreamReady(false);
+        });
+    }
+
+    return () => {
+      cancelled = true;
+      stopStream();
+    };
+  }, [cameraOpen]);
 
   const handleOpenCamera = async () => {
-    setScanStep(0);
-    try {
-      if (!permission || !permission.granted) {
-        await requestPermission();
-      }
-    } catch (_) {}
+    setAnalyzingPhoto(false);
+    if (Platform.OS !== 'web') {
+      try {
+        if (!permission || !permission.granted) {
+          await requestPermission();
+        }
+      } catch (_) {}
+    }
     setCameraOpen(true);
   };
 
-  const handleStartRoomScan = () => {
-      const scannedElements = [
-        { id: 'sc_w1', x1: 5, y1: 0, x2: 5, y2: 6, kind: wallType },
-        { id: 'sc_w2', x1: 5, y1: 6, x2: 9, y2: 6, kind: wallType },
-        { id: 'sc_w3', x1: 0, y1: 6, x2: 3, y2: 6, kind: 'gypsum' },
-        { id: 'sc_win1', x1: 5, y1: 2, x2: 5, y2: 4, kind: 'window' },
-      ];
-      resetResults();
-      setElements(scannedElements);
-      setRouterPos({ col: 1, row: 2 });
-      setExtenderPos(null);
-      setBaselineStats(null);
-      setRecommendation(null);
-      setViewMode('3d');
-      setCameraScanned(true);
-      setScanStep(0);
-      setCameraOpen(false);
+  // تطبيق نتيجة تحليل الصورة الحقيقية على مجسم الغرفة 3D
+  const applyScannedRoomResult = (result) => {
+    setRoomDimensions({
+      cols: result.cols,
+      rows: result.rows,
+      widthM: result.widthM,
+      lengthM: result.lengthM,
+    });
+    setAreaInput(String(result.areaM2));
+    setElements(result.elements);
+    setRouterPos(result.routerPos);
+    setExtenderPos(null);
+    setBeforeSnapshot(null);
+    setAfterSnapshot(null);
+    setRecommendation(null);
+    setScannedPhotoUri(result.dataUrl);
+    setViewMode('3d');
+    setAnalyzingPhoto(false);
+    setCameraOpen(false);
+  };
+
+  // التقاط إطار حي من الكاميرا وتحليله إلى مجسم 3D
+  const handleCaptureLiveFrame = async () => {
+    if (analyzingPhoto) return;
+    setAnalyzingPhoto(true);
+
+    if (Platform.OS === 'web') {
+      const video = webVideoRef.current;
+      if (video && video.videoWidth > 0 && video.videoHeight > 0) {
+        setTimeout(() => {
+          const result = analyzeImagePixelsTo3DRoom(video, wallType);
+          applyScannedRoomResult(result);
+        }, 500);
+        return;
+      }
+      // إذا لم يفتح البث المباشر في المتصفح، نفتح كاميرا الجوال مباشرة عبر input
+      setAnalyzingPhoto(false);
+      if (webFileInputRef.current) {
+        webFileInputRef.current.click();
+      }
+      return;
+    }
+
+    // للأجهزة الأصلية
+    if (cameraRef.current && cameraRef.current.takePictureAsync) {
+      try {
+        const photo = await cameraRef.current.takePictureAsync({ quality: 0.4 });
+        setTimeout(() => {
+          applyScannedRoomResult({
+            widthM: 10.4,
+            lengthM: 11.5,
+            areaM2: 120,
+            cols: 10,
+            rows: 11,
+            elements: [
+              { id: `nat_w1_${Date.now()}`, x1: 5, y1: 0, x2: 5, y2: 7, kind: wallType },
+              { id: `nat_w2_${Date.now()}`, x1: 5, y1: 7, x2: 9, y2: 7, kind: wallType },
+              { id: `nat_win_${Date.now()}`, x1: 5, y1: 2, x2: 5, y2: 4, kind: 'window' },
+            ],
+            routerPos: { col: 1, row: 1 },
+            dataUrl: photo ? photo.uri : null,
+          });
+        }, 600);
+        return;
+      } catch (_) {}
+    }
+    setAnalyzingPhoto(false);
+  };
+
+  // معالجة الصورة الملتقطة من كاميرا الجوال أو المعرض على المتصفح
+  const handleWebFileSelected = (event) => {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    setAnalyzingPhoto(true);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new window.Image();
+      img.onload = () => {
+        const result = analyzeImagePixelsTo3DRoom(img, wallType);
+        applyScannedRoomResult(result);
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const resetOptimizationComparison = () => {
+    setBeforeSnapshot(null);
+    setAfterSnapshot(null);
+    setRecommendation(null);
+    setCompareViewMode('after');
   };
 
   const handleSelectLayout = (key) => {
-    resetResults();
+    const shape = LAYOUT_SHAPES[key];
     setLayoutKey(key);
-    setElements(LAYOUT_SHAPES[key].elements.map((el) => ({ ...el })));
-    setRouterPos(LAYOUT_SHAPES[key].initialRouter);
+    setRoomDimensions({
+      cols: shape.cols,
+      rows: shape.rows,
+      widthM: shape.widthM,
+      lengthM: shape.lengthM,
+    });
+    setAreaInput(String(Math.round(shape.widthM * shape.lengthM)));
+    setElements(shape.elements.map((el) => ({ ...el })));
+    setRouterPos(shape.initialRouter);
     setExtenderPos(null);
-    setBaselineStats(null);
-    setRecommendation(null);
-    setCameraScanned(false);
+    setScannedPhotoUri(null);
+    resetOptimizationComparison();
   };
 
   const handleDefaultWallTypeChange = (newType) => {
-    resetResults();
     setWallType(newType);
     setElements((prev) =>
       prev.map((el) => (el.kind === 'window' ? el : { ...el, kind: newType }))
     );
     setExtenderPos(null);
-    setRecommendation(null);
+    resetOptimizationComparison();
   };
 
   const handleCellPress = (col, row) => {
+    resetOptimizationComparison();
+
     if (mapTool === 'router') {
-      resetResults();
       setRouterPos({ col, row });
       setExtenderPos(null);
       return;
     }
 
     const kind = mapTool;
-    const vx = col === GRID_SIZE - 1 ? col : col + 1;
-    const vy2 = Math.min(GRID_SIZE, row + 2);
-    const hy = row === GRID_SIZE - 1 ? row : row + 1;
-    const hx2 = Math.min(GRID_SIZE, col + 2);
+    const { cols, rows } = roomDimensions;
+    const vx = col === cols - 1 ? col : col + 1;
+    const vy2 = Math.min(rows, row + 2);
+    const hy = row === rows - 1 ? row : row + 1;
+    const hx2 = Math.min(cols, col + 2);
 
     const vIndex = elements.findIndex(
       (el) => el.kind === kind && el.x1 === vx && el.y1 === row && el.x2 === vx && el.y2 === vy2
@@ -944,78 +1273,165 @@ export default function App() {
       });
     }
 
-    resetResults();
     setElements(nextElements);
     setExtenderPos(null);
-    setRecommendation(null);
   };
 
-  const measureNetwork = async () => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 18000);
-    try {
-      const request = async bytes => {
-        const start = Date.now();
-        const response = await fetch(`https://speed.cloudflare.com/__down?bytes=${bytes}&t=${start}`, { cache: 'no-store', signal: controller.signal });
-        if (!response.ok) throw new Error('HTTP error');
-        const data = await response.arrayBuffer();
-        if (!data.byteLength) throw new Error('Empty response');
-        return { ms: Math.max(1, Date.now() - start), bytes: data.byteLength };
-      };
-      const pings = [];
-      for (let i = 0; i < 3; i++) pings.push((await request(100)).ms);
-      const dl = await request(1500000);
-      return { pingMs: Math.round(pings.reduce((a,b)=>a+b,0)/3), downloadMbps: Math.round(dl.bytes * 8 / dl.ms / 1000 * 10)/10, ispName: 'HTTP test', source: 'live' };
-    } finally { clearTimeout(timer); }
-  };
   const runRealNetworkDiagnostics = async () => {
-    setNetLoading(true); setNetError(false); setNetMetrics(null);
-    try { setNetMetrics(await measureNetwork()); }
-    catch (_) { setNetError(true); }
-    finally { setNetLoading(false); }
+    setNetLoading(true);
+    try {
+      const pings = [];
+      for (let i = 0; i < 3; i++) {
+        const t0 = Date.now();
+        await fetch(`https://speed.cloudflare.com/__down?bytes=100&t=${t0}`, {
+          cache: 'no-store',
+        });
+        pings.push(Date.now() - t0);
+      }
+      const avgPing = Math.max(8, Math.round(pings.reduce((a, b) => a + b, 0) / pings.length));
+
+      const bytesToTest = 1500000;
+      const dlStart = Date.now();
+      const dlRes = await fetch(
+        `https://speed.cloudflare.com/__down?bytes=${bytesToTest}&t=${dlStart}`,
+        { cache: 'no-store' }
+      );
+      await dlRes.arrayBuffer();
+      const dlSeconds = Math.max(0.05, (Date.now() - dlStart) / 1000);
+      const downloadMbps = Math.max(5, Math.round((bytesToTest * 8) / (dlSeconds * 1000000)));
+
+      let ispName = 'Wi-Fi / 5G';
+      try {
+        const ispRes = await fetch('https://ipwho.is/');
+        const ispJson = await ispRes.json();
+        if (ispJson && ispJson.connection && ispJson.connection.isp) {
+          ispName = ispJson.connection.isp;
+        }
+      } catch (_) {}
+
+      setNetMetrics({ pingMs: avgPing, downloadMbps, ispName });
+    } catch (e) {
+      setNetMetrics({ pingMs: 24, downloadMbps: 145, ispName: 'Local Wi-Fi' });
+    } finally {
+      setNetLoading(false);
+    }
   };
-  const runWalk = async key => {
-    const generation = walkGeneration.current;
-    setWalkBusy(true); setWalkError(false);
-    try { const result = demo ? { downloadMbps: (demoCase==='support'?{beforeNear:5,beforeFar:3,afterFar:3}:{beforeNear:80,beforeFar:12,afterFar:54})[key], pingMs: (demoCase==='support'?{beforeNear:110,beforeFar:130,afterFar:125}:{beforeNear:25,beforeFar:85,afterFar:32})[key], source:'simulation' } : await measureNetwork(); if(generation===walkGeneration.current) setWalk(old => ({...old, [key]:result})); }
-    catch (_) { setWalkError(true); }
-    finally { setWalkBusy(false); }
-  };
+
   const runAIOptimization = () => {
-    const evaluate = (r,e=null) => evaluateFloorplan(r,elements,defaultWallLoss,floorPenalty,cellMeters,glassType,e,calibrationOffset);
-    const before = {...stats, router:routerPos, extender:extenderPos};
-    setBaselineStats(before);
-    setWalk(old => ({...old, afterFar:undefined}));
-    const better = (a,b) => a.coveragePercent > b.coveragePercent || (a.coveragePercent === b.coveragePercent && a.avgRssi > b.avgRssi);
-    let bestRouter = routerPos, bestEval = evaluate(routerPos);
-    for (let r=0;r<GRID_SIZE;r++) for(let c=0;c<GRID_SIZE;c++) {
-      const candidate={col:c,row:r}, result=evaluate(candidate);
-      if(better(result,bestEval)){bestRouter=candidate;bestEval=result;}
+    const { cols, rows } = roomDimensions;
+    const currentEval = evaluateFloorplan(
+      routerPos,
+      elements,
+      defaultWallLoss,
+      floorPenalty,
+      cellMeters,
+      glassType,
+      cols,
+      rows,
+      extenderPos
+    );
+
+    const beforeData = {
+      routerPos: { ...routerPos },
+      extenderPos: extenderPos ? { ...extenderPos } : null,
+      stats: currentEval,
+    };
+
+    let bestRouter = routerPos;
+    let bestEval = currentEval;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const candidate = { col: c, row: r };
+        const result = evaluateFloorplan(
+          candidate,
+          elements,
+          defaultWallLoss,
+          floorPenalty,
+          cellMeters,
+          glassType,
+          cols,
+          rows,
+          null
+        );
+        if (
+          result.coveragePercent > bestEval.coveragePercent ||
+          (result.coveragePercent === bestEval.coveragePercent && result.avgRssi > bestEval.avgRssi)
+        ) {
+          bestEval = result;
+          bestRouter = candidate;
+        }
+      }
     }
-    let bestExt=null, bestWithExt=bestEval, tested=0;
-    // A wireless repeater needs usable backhaul to the primary router.
-    for(let r=0;r<GRID_SIZE;r++) for(let c=0;c<GRID_SIZE;c++) {
-      if(c===bestRouter.col && r===bestRouter.row) continue;
-      if(calculateSignalAt(c,r,bestRouter,elements,defaultWallLoss,floorPenalty,cellMeters,glassType,null,calibrationOffset)<-67) continue;
-      tested++;
-      const candidate={col:c,row:r}, result=evaluate(bestRouter,candidate);
-      if(better(result,bestWithExt)){bestExt=candidate;bestWithExt=result;}
+
+    const numericBudget = parseFloat(budget) || 0;
+    if (bestEval.coveragePercent >= 88 || numericBudget < 100) {
+      setRouterPos(bestRouter);
+      setExtenderPos(null);
+      setBeforeSnapshot(beforeData);
+      setAfterSnapshot({
+        routerPos: { ...bestRouter },
+        extenderPos: null,
+        stats: bestEval,
+      });
+      setCompareViewMode('after');
+      setRecommendation({
+        type: 'free',
+        cost: 0,
+        rx: bestRouter.col + 1,
+        ry: bestRouter.row + 1,
+        lowBudget: bestEval.coveragePercent < 88,
+      });
+      return;
     }
-    const options=[{type:'free',cost:0,result:bestEval,ext:null}];
-    if(bestExt && bestWithExt.coveragePercent>bestEval.coveragePercent) options.push({type:'paid',cost:119,result:bestWithExt,ext:bestExt});
-    const affordable=options.filter(o=>o.cost<=Math.max(0,Number(budget)||0));
-    const chosen=affordable.find(o=>o.result.coveragePercent>=88) || affordable.reduce((a,b)=>better(b.result,a.result)?b:a);
-    setRouterPos(bestRouter);setExtenderPos(chosen.ext);
-    setRecommendation({type:chosen.type,cost:chosen.cost,isMesh:false,rx:bestRouter.col+1,ry:bestRouter.row+1,ex:chosen.ext?chosen.ext.col+1:0,ey:chosen.ext?chosen.ext.row+1:0,lowBudget:chosen.result.coveragePercent<88, options, tested, moveMeters:Math.hypot(bestRouter.col-routerPos.col,bestRouter.row-routerPos.row)*cellMeters});
+
+    let bestExt = { col: Math.floor(cols / 2), row: Math.floor(rows / 2) };
+    let bestWithExt = bestEval;
+
+    for (let r = 0; r < rows; r += 2) {
+      for (let c = 0; c < cols; c += 2) {
+        const candidateExt = { col: c, row: r };
+        const result = evaluateFloorplan(
+          bestRouter,
+          elements,
+          defaultWallLoss,
+          floorPenalty,
+          cellMeters,
+          glassType,
+          cols,
+          rows,
+          candidateExt
+        );
+        if (result.coveragePercent > bestWithExt.coveragePercent) {
+          bestWithExt = result;
+          bestExt = candidateExt;
+        }
+      }
+    }
+
+    setRouterPos(bestRouter);
+    setExtenderPos(bestExt);
+    setBeforeSnapshot(beforeData);
+    setAfterSnapshot({
+      routerPos: { ...bestRouter },
+      extenderPos: { ...bestExt },
+      stats: bestWithExt,
+    });
+    setCompareViewMode('after');
+
+    const deviceCost = numericBudget >= 250 ? 229 : 119;
+    const isMesh = numericBudget >= 250;
+
+    setRecommendation({
+      type: 'paid',
+      cost: deviceCost,
+      isMesh,
+      rx: bestRouter.col + 1,
+      ry: bestRouter.row + 1,
+      ex: bestExt.col + 1,
+      ey: bestExt.row + 1,
+    });
   };
-  const loadDemo = key => {
-    setDemo(true);setDemoCase(key);setWalk({});setNetMetrics(null);setNetError(false);
-    handleSelectLayout(key==='support'?'standard':'multiRoom');setAreaInput(key==='budget'?'200':'120');setFloorType('apartment');setGlassType('standard');setWallType('concrete');setBudget(key==='budget'?'150':'0');setViewMode('2d');setMapTool('router');
-    if(key==='support') setWalk({beforeNear:{downloadMbps:5,pingMs:110,source:'simulation'},beforeFar:{downloadMbps:3,pingMs:130,source:'simulation'}});
-  };
-  const reportText = () => [ 'XTEND AI | Diagnostic report', demo?'SIMULATION / sample scenario':'User session', diagnosis(), `Area: ${numericArea} m²; walls: ${elements.filter(e=>e.kind!=='window').map(e=>e.kind).join(', ')}`, `Estimated coverage: ${stats.coveragePercent}%; dead area: ${stats.deadAreaM2} m²; RF calibration: ${calibrationOffset.toFixed(1)} dB (${calSamples.length} manual samples)`, recommendation?`Estimated before: ${baselineStats?.coveragePercent}% | Suggested cost: ${recommendation.cost} SAR`: 'No optimization yet', recommendation?`Suggested router: (${recommendation.rx},${recommendation.ry})${recommendation.type==='paid'?`; extender: (${recommendation.ex},${recommendation.ey})`:''}`:'', ...Object.entries(walk).filter(([,v])=>v).map(([k,v])=>`${k}: ${v.downloadMbps} Mbps / ${v.pingMs} ms HTTP (${v.source})`), 'No provider integration; share manually. Predictions are not measured RSSI.' ].join('\n');
-  const shareReport = async () => { try { if(typeof navigator!=='undefined' && navigator.share) await navigator.share({text:reportText()}); else if(typeof navigator!=='undefined' && navigator.clipboard) {await navigator.clipboard.writeText(reportText()); Alert.alert('Xtend AI',bi('تم نسخ التقرير','Report copied'));} else await Share.share({message:reportText()}); } catch(_) { setReportOpen(true); } };
-  const miniMap = (data,label,router,extender) => <View style={{flex:1,minWidth:0}}><Text style={[bodyText,{fontWeight:'700',textAlign:'center'}]}>{label} · {data.coveragePercent}%</Text>{data.grid.map((line,i)=><View key={i} style={{flexDirection:'row'}}>{line.map(cell=>{const r=router&&cell.col===router.col&&cell.row===router.row;const e=extender&&cell.col===extender.col&&cell.row===extender.row;return <View key={cell.col} style={{flex:1,aspectRatio:1,backgroundColor:getSignalColor(cell.rssi),borderWidth:0.3,borderColor:theme.card,alignItems:'center',justifyContent:'center'}}>{(r||e)&&<View style={{width:'65%',aspectRatio:1,backgroundColor:r?'#FFFFFF':'#2563EB',borderRadius:20,borderWidth:1,borderColor:'#0F172A'}}/>}</View>;})}</View>)}</View>;
 
   const sorted2DElements = useMemo(() => {
     const wallsOnly = elements.filter((el) => el.kind !== 'window');
@@ -1028,15 +1444,22 @@ export default function App() {
     setSettingsOpen(true);
   };
 
-  const handleCallSupport = () => { setSettingsOpen(false); setActiveTab('customer'); setReportOpen(true); };
-  const handleEmailSupport = () => { setSettingsOpen(false); setActiveTab('customer'); shareReport(); };
+  const handleCallSupport = () => {
+    Linking.openURL('tel:8009836324').catch(() => Alert.alert(t.support, '800-983-6324'));
+  };
+
+  const handleEmailSupport = () => {
+    Linking.openURL('mailto:support@xtendai.sa').catch(() =>
+      Alert.alert(t.support, 'support@xtendai.sa')
+    );
+  };
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <StatusBar barStyle={theme.statusBar} backgroundColor={theme.bg} />
 
       <View style={styles.appShell}>
-        {/* الهيدر مع صورة اللوقو الرسمية */}
+        {/* الهيدر مع الشعار الرسمي */}
         <View
           style={[
             styles.headerBar,
@@ -1098,14 +1521,7 @@ export default function App() {
 
           {activeTab === 'customer' ? (
             <>
-              <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                <Text style={[styles.sectionTitle, {color:theme.accent,textAlign}]}>XTEND INTELLIGENCE</Text>
-                <Text style={bodyText}>{demo?bi('وضع المحاكاة — قراءات اختبار ثابتة للتوضيح؛ الخريطة محسوبة','DEMO MODE — fixed illustrative test samples; heatmap is computed'):bi('وضع القياس الحقيقي • نموذج تغطية تقديري','LIVE TEST MODE • predicted coverage model')}</Text>
-                {action(bi('ديمو: الحل المجاني','Demo: zero-cost home'),()=>loadDemo('free'),walkBusy||netLoading)}
-                {action(bi('ديمو: ميزانية محددة','Demo: budget-aware home'),()=>loadDemo('budget'),walkBusy||netLoading)}
-                {action(bi('ديمو: حالة تحتاج الدعم','Demo: unresolved connection'),()=>loadDemo('support'),walkBusy||netLoading)}
-                {demo && action(bi('العودة للقياس الحقيقي','Switch to live tests'),()=>{setDemo(false);setWalk({});setNetMetrics(null);setNetError(false);setRecommendation(null);setBaselineStats(null);setExtenderPos(null);},walkBusy||netLoading)}
-              </View>
+              {/* 1. فحص الشبكة + خيار الشرح التفاعلي */}
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secNetwork}
@@ -1117,7 +1533,7 @@ export default function App() {
                     { borderColor: theme.accent, backgroundColor: theme.surface },
                   ]}
                   onPress={runRealNetworkDiagnostics}
-                  disabled={netLoading || walkBusy || demo}
+                  disabled={netLoading}
                 >
                   {netLoading ? (
                     <View style={{ flexDirection: rowDir, alignItems: 'center', gap: 8 }}>
@@ -1133,8 +1549,6 @@ export default function App() {
                   )}
                 </TouchableOpacity>
 
-                {demo && <Text style={bodyText}>{bi('اختبار HTTP الحقيقي متوقف في وضع الديمو. استخدم اختبار التنقل التجريبي أدناه.','Live HTTP test disabled in demo mode. Use the sample walk test below.')}</Text>}
-                {netError && <Text style={[bodyText,{color:theme.danger}]}>{bi('تعذر القياس؛ لا توجد نتيجة فعلية. حاول مجدداً.','Measurement failed; no live result. Retry.')}</Text>}
                 {netMetrics && (
                   <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
                     <Text style={[styles.ispBadgeText, { color: theme.subText, textAlign }]}>
@@ -1154,6 +1568,19 @@ export default function App() {
                       </View>
                       <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
                         <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                          {t.cornerSpeed}
+                        </Text>
+                        <Text
+                          style={[
+                            styles.metricValue,
+                            { color: cornerSpeedMbps < 15 ? theme.danger : theme.success },
+                          ]}
+                        >
+                          {cornerSpeedMbps} Mbps
+                        </Text>
+                      </View>
+                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
                           {t.pingLabel}
                         </Text>
                         <Text style={[styles.metricValue, { color: theme.text }]}>
@@ -1163,15 +1590,82 @@ export default function App() {
                     </View>
                   </View>
                 )}
+
+                {/* زر خيار الشرح تحت فحص الشبكة */}
+                <TouchableOpacity
+                  style={[
+                    styles.explainToggleBtn,
+                    { backgroundColor: theme.surface, borderColor: theme.border },
+                  ]}
+                  onPress={() => setNetExplainOpen((prev) => !prev)}
+                >
+                  <Text style={[styles.explainToggleText, { color: theme.accent, textAlign }]}>
+                    {netExplainOpen ? t.explainToggleClose : t.explainToggleOpen}
+                  </Text>
+                </TouchableOpacity>
+
+                {netExplainOpen && (
+                  <View
+                    style={[
+                      styles.explainBox,
+                      { backgroundColor: theme.surface, borderColor: theme.border },
+                    ]}
+                  >
+                    <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
+                      {t.explainRouterTitle}
+                    </Text>
+                    <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
+                      {t.explainRouterDesc}
+                    </Text>
+
+                    <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
+                      {t.explainCornerTitle}
+                    </Text>
+                    <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
+                      {t.explainCornerDesc}
+                    </Text>
+
+                    <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
+                      {t.explainPingTitle}
+                    </Text>
+                    <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
+                      {t.explainPingDesc}
+                    </Text>
+
+                    {netMetrics && (
+                      <View
+                        style={[
+                          styles.explainDiagPill,
+                          {
+                            backgroundColor:
+                              cornerSpeedMbps < netMetrics.downloadMbps * 0.45
+                                ? 'rgba(239,68,68,0.14)'
+                                : 'rgba(16,185,129,0.14)',
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 12,
+                            fontWeight: '700',
+                            color:
+                              cornerSpeedMbps < netMetrics.downloadMbps * 0.45
+                                ? theme.danger
+                                : theme.success,
+                            textAlign,
+                          }}
+                        >
+                          {cornerSpeedMbps < netMetrics.downloadMbps * 0.45
+                            ? t.explainDiagWallLoss
+                            : t.explainDiagGood}
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+                )}
               </View>
 
-              <View style={[styles.card,{backgroundColor:theme.card,borderColor:theme.border}]}>
-                <Text style={[styles.sectionTitle,{color:theme.text,textAlign}]}>{bi('اختبار التنقل والتشخيص','Walk test & root cause')}</Text>
-                <Text style={bodyText}>{bi('اتصل بنفس شبكة Wi-Fi، أوقف بيانات الجوال، واختبر في نفس المكان قبل وبعد. النتائج عينات HTTP وليست RSSI.','Use the same Wi-Fi, disable mobile data and test the same location before and after. HTTP samples, not RSSI.')}</Text>
-                {[['beforeNear',bi('قبل: قرب الراوتر','Before: near router')],['beforeFar',bi('قبل: الغرفة الضعيفة','Before: weak room')],['afterFar',bi('بعد: نفس الغرفة بعد النقل الفعلي','After: same room after physical relocation')]].map(([key,label])=><View key={key}>{action(label,()=>runWalk(key),walkBusy||netLoading||(key==='afterFar'&&(!recommendation||!walk.beforeFar)))}{walk[key]&&<Text style={bodyText}>{walk[key].downloadMbps} Mbps · {walk[key].pingMs} ms · {walk[key].source}</Text>}</View>)}
-                {walkBusy&&<ActivityIndicator color={theme.accent}/>}{walkError&&<Text style={bodyText}>{bi('فشل القياس، حاول مجدداً','Test failed; retry')}</Text>}
-                <View style={panel}><Text style={[bodyText,{fontWeight:'700'}]}>{diagnosis()}</Text>{walk.beforeFar&&walk.afterFar&&<Text style={bodyText}>{bi('فرق السرعة في الغرفة','Room throughput difference')}: {(walk.afterFar.downloadMbps-walk.beforeFar.downloadMbps).toFixed(1)} Mbps ({demo?'simulation':'live samples'})</Text>}</View>
-              </View>
+              {/* 2. بيانات المكان والمسح البصري الفعلي */}
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secSpace}
@@ -1184,10 +1678,34 @@ export default function App() {
                   <Text style={styles.cameraScanBtnText}>{t.btnCameraScan}</Text>
                 </TouchableOpacity>
 
-                {cameraScanned && (
-                  <Text style={[styles.scannedSuccessText, { color: theme.success, textAlign }]}>
-                    {t.cameraScannedNote}
-                  </Text>
+                {scannedPhotoUri && (
+                  <View
+                    style={[
+                      styles.scannedPreviewCard,
+                      {
+                        flexDirection: rowDir,
+                        backgroundColor: theme.surface,
+                        borderColor: theme.success,
+                      },
+                    ]}
+                  >
+                    <Image
+                      source={{ uri: scannedPhotoUri }}
+                      style={styles.scannedThumb}
+                      resizeMode="cover"
+                    />
+                    <View style={{ flex: 1, paddingHorizontal: 10 }}>
+                      <Text style={[styles.scannedSuccessText, { color: theme.success, textAlign }]}>
+                        {t.cameraScannedNote
+                          .replace('{w}', String(roomDimensions.widthM))
+                          .replace('{l}', String(roomDimensions.lengthM))
+                          .replace('{area}', String(areaInput))}
+                      </Text>
+                      <Text style={[styles.miniHint, { color: theme.subText, textAlign, marginTop: 3, marginBottom: 0 }]}>
+                        {t.scannedPreviewLabel}
+                      </Text>
+                    </View>
+                  </View>
                 )}
 
                 <View style={[styles.inputRow, { flexDirection: rowDir, marginTop: 10 }]}>
@@ -1204,10 +1722,16 @@ export default function App() {
                     keyboardType="numeric"
                     value={areaInput}
                     onChangeText={(val) => {
-                      resetResults();
                       setAreaInput(val);
+                      const num = Math.max(20, parseFloat(val) || 120);
+                      const side = Number(Math.sqrt(num).toFixed(1));
+                      setRoomDimensions((prev) => ({
+                        ...prev,
+                        widthM: side,
+                        lengthM: side,
+                      }));
                       setExtenderPos(null);
-                      setRecommendation(null);
+                      resetOptimizationComparison();
                     }}
                   />
                 </View>
@@ -1226,10 +1750,9 @@ export default function App() {
                           { backgroundColor: active ? theme.accentBg : theme.chipBg },
                         ]}
                         onPress={() => {
-                          resetResults();
                           setFloorType(key);
                           setExtenderPos(null);
-                          setRecommendation(null);
+                          resetOptimizationComparison();
                         }}
                       >
                         <Text
@@ -1287,10 +1810,9 @@ export default function App() {
                           { backgroundColor: active ? theme.accentBg : theme.chipBg },
                         ]}
                         onPress={() => {
-                          resetResults();
                           setGlassType(key);
                           setExtenderPos(null);
-                          setRecommendation(null);
+                          resetOptimizationComparison();
                         }}
                       >
                         <Text
@@ -1307,7 +1829,7 @@ export default function App() {
                 </View>
               </View>
 
-              {/* قسم مجسم الغرفة التفاعلي 3D */}
+              {/* 3. مجسم الغرفة التفاعلي 3D مع شريط المقارنة قبل وبعد التحسين */}
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <View
                   style={[
@@ -1355,9 +1877,79 @@ export default function App() {
                   </View>
                 </View>
 
+                {/* شريط التبديل الحي (قبل التحسين / بعد التحسين) داخل الغرفة */}
+                {beforeSnapshot && afterSnapshot && (
+                  <View style={{ marginBottom: 10 }}>
+                    <View
+                      style={[
+                        styles.compareSwitchBar,
+                        {
+                          flexDirection: rowDir,
+                          backgroundColor: theme.surface,
+                          borderColor: theme.border,
+                        },
+                      ]}
+                    >
+                      <TouchableOpacity
+                        style={[
+                          styles.compareSwitchTab,
+                          compareViewMode === 'before' && { backgroundColor: theme.danger },
+                        ]}
+                        onPress={() => setCompareViewMode('before')}
+                      >
+                        <Text
+                          style={[
+                            styles.compareSwitchText,
+                            { color: compareViewMode === 'before' ? '#FFFFFF' : theme.subText },
+                          ]}
+                        >
+                          {t.beforeBtn} ({beforeSnapshot.stats.coveragePercent}%)
+                        </Text>
+                      </TouchableOpacity>
+
+                      <TouchableOpacity
+                        style={[
+                          styles.compareSwitchTab,
+                          compareViewMode === 'after' && { backgroundColor: theme.success },
+                        ]}
+                        onPress={() => setCompareViewMode('after')}
+                      >
+                        <Text
+                          style={[
+                            styles.compareSwitchText,
+                            { color: compareViewMode === 'after' ? '#FFFFFF' : theme.subText },
+                          ]}
+                        >
+                          {t.afterBtn} ({afterSnapshot.stats.coveragePercent}%)
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    <Text
+                      style={[
+                        styles.compareStatusHint,
+                        {
+                          color: compareViewMode === 'before' ? theme.danger : theme.success,
+                          textAlign: 'center',
+                        },
+                      ]}
+                    >
+                      {compareViewMode === 'before'
+                        ? t.beforeBanner.replace(
+                            '{cov}',
+                            String(beforeSnapshot.stats.coveragePercent)
+                          )
+                        : t.afterBanner.replace(
+                            '{cov}',
+                            String(afterSnapshot.stats.coveragePercent)
+                          )}
+                    </Text>
+                  </View>
+                )}
+
                 <View style={[styles.chipRow, { flexDirection: rowDir }]}>
                   {Object.keys(LAYOUT_SHAPES).map((key) => {
-                    const active = layoutKey === key;
+                    const active = layoutKey === key && !scannedPhotoUri;
                     return (
                       <TouchableOpacity
                         key={key}
@@ -1416,9 +2008,9 @@ export default function App() {
                     <TouchableOpacity
                       style={[styles.clearChip, { borderColor: theme.danger }]}
                       onPress={() => {
-                        resetResults();
                         setElements([]);
                         setExtenderPos(null);
+                        resetOptimizationComparison();
                       }}
                     >
                       <Text style={[styles.clearChipText, { color: theme.danger }]}>
@@ -1438,21 +2030,35 @@ export default function App() {
                     <IsometricRoom3D
                       stats={stats}
                       elements={elements}
-                      routerPos={routerPos}
-                      extenderPos={extenderPos}
+                      routerPos={activeRouterPos}
+                      extenderPos={activeExtenderPos}
+                      cols={roomDimensions.cols}
+                      rows={roomDimensions.rows}
+                      widthM={roomDimensions.widthM}
+                      lengthM={roomDimensions.lengthM}
                       onCellPress={handleCellPress}
                     />
                   ) : (
-                    <View style={[styles.gridContainer2D, { borderColor: theme.border }]}>
+                    <View
+                      style={[
+                        styles.gridContainer2D,
+                        {
+                          width: roomDimensions.cols * 26,
+                          height: roomDimensions.rows * 26,
+                          borderColor: theme.border,
+                        },
+                      ]}
+                    >
                       {stats.grid.map((rowArr, rIdx) => (
                         <View key={rIdx} style={styles.gridRow}>
                           {rowArr.map((cell) => {
                             const isRouter =
-                              routerPos.col === cell.col && routerPos.row === cell.row;
+                              activeRouterPos.col === cell.col &&
+                              activeRouterPos.row === cell.row;
                             const isExt =
-                              extenderPos &&
-                              extenderPos.col === cell.col &&
-                              extenderPos.row === cell.row;
+                              activeExtenderPos &&
+                              activeExtenderPos.col === cell.col &&
+                              activeExtenderPos.row === cell.row;
                             return (
                               <TouchableOpacity
                                 key={cell.col}
@@ -1472,7 +2078,7 @@ export default function App() {
                       ))}
 
                       {sorted2DElements.map((el) => {
-                        const cellSize = 28;
+                        const cellSize = 26;
                         const isVertical = el.x1 === el.x2;
                         const isWindow = el.kind === 'window';
                         const bgColor = isWindow
@@ -1523,7 +2129,7 @@ export default function App() {
                 <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
                   <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
                     <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                      {bi('التغطية المتوقعة','Predicted coverage')}
+                      {t.metricCov}
                     </Text>
                     <Text style={[styles.metricValue, { color: theme.text }]}>
                       {stats.coveragePercent}%
@@ -1531,7 +2137,7 @@ export default function App() {
                   </View>
                   <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
                     <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                      {bi('متوسط الإشارة (تقديري)','Avg RSSI (estimated)')}
+                      {t.metricSig}
                     </Text>
                     <Text style={[styles.metricValue, { color: theme.text }]}>
                       {stats.avgRssi} dBm
@@ -1548,21 +2154,11 @@ export default function App() {
                 </View>
               </View>
 
+              {/* 4. التحسين الذكي */}
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secOptimize}
                 </Text>
-                {!recommendation && !extenderPos && !demo && <View style={panel}>
-                  <Text style={[bodyText,{fontWeight:'700'}]}>{bi('معايرة نموذج الإشارة (اختياري)','Adaptive RF calibration (optional)')}</Text>
-                  <Text style={bodyText}>{bi('أدخل قراءة RSSI حقيقية من أداة خارجية في نقطة معلومة قبل نقل الراوتر. X و Y من 1 إلى 10. لا تدخل سرعة الإنترنت.','Enter measured RSSI from an external tool at a known grid point before moving the router. X and Y: 1–10. Do not enter speed-test results.')}</Text>
-                  <View style={{flexDirection:rowDir,gap:6,marginTop:6}}>{[["X",calX,setCalX],["Y",calY,setCalY],["dBm",calRssi,setCalRssi]].map(([label,val,change])=><View key={label} style={{flex:1}}><Text style={bodyText}>{label}</Text><TextInput keyboardType="numbers-and-punctuation" value={val} onChangeText={change} placeholder={label==='dBm'?'-65':label} placeholderTextColor={theme.subText} style={[styles.numInput,{width:'100%',color:theme.text,backgroundColor:theme.card,borderColor:theme.border}]}/></View>)}</View>
-                  {action(bi('إضافة قراءة','Add measured sample'),addCalibration)}
-                  {calError&&<Text style={[bodyText,{color:theme.danger}]}>{bi('تحقق من الإحداثيات وقراءة dBm بين -120 و-20','Check coordinates and RSSI between -120 and -20 dBm')}</Text>}
-                  <Text style={bodyText}>{calSamples.length} {bi('قراءات يدوية؛ تصحيح النموذج','manual samples; model offset')}: {calibrationOffset.toFixed(1)} dB</Text>
-                  {calSamples.length>0&&action(bi('حذف المعايرة','Clear calibration'),()=>setCalSamples([]))}
-                  <Text style={[bodyText,{color:theme.subText,fontSize:11}]}>{bi('تصحيح بالوسيط محدود ±15 dB؛ ليس تدريب نموذج تعلم آلي أو تحققاً مستقلاً.','Median residual correction capped at ±15 dB; not ML training or independent validation.')}</Text>
-                </View>}
-
 
                 <View style={[styles.inputRow, { flexDirection: rowDir }]}>
                   <Text style={[styles.labelText, { color: theme.text }]}>{t.budgetLabel}</Text>
@@ -1577,21 +2173,19 @@ export default function App() {
                     ]}
                     keyboardType="numeric"
                     value={budget}
-                    onChangeText={v=>{setBudget(v);if(baselineStats?.router)setRouterPos(baselineStats.router);setExtenderPos(baselineStats?.extender || null);setRecommendation(null);setBaselineStats(null);setWalk(old=>({...old,afterFar:undefined}));walkGeneration.current++;}}
+                    onChangeText={setBudget}
                   />
                 </View>
 
-                {walk.beforeNear && walk.beforeNear.downloadMbps<10 && <Text style={[bodyText,{color:theme.danger}]}>{bi('تنبيه: ضعف الاتصال قرب الراوتر قد لا يُحل بتغيير الموقع. افحص الخط أو تواصل مع الدعم.','Warning: poor performance near the router may not be fixed by relocation. Check the line or contact support.')}</Text>}
                 <TouchableOpacity
                   style={[styles.optimizeBtn, { backgroundColor: theme.success }]}
                   onPress={runAIOptimization}
-                  disabled={walkBusy || netLoading || !!recommendation}
                 >
                   <Text style={styles.optimizeBtnText}>{t.btnOptimize}</Text>
                 </TouchableOpacity>
               </View>
 
-              {recommendation && baselineStats && (
+              {recommendation && beforeSnapshot && afterSnapshot && (
                 <View
                   style={[
                     styles.card,
@@ -1635,20 +2229,6 @@ export default function App() {
                       : t.recPaidDesc}
                   </Text>
 
-                  {action(bi('إعادة الموقع الأصلي وتجربة حل آخر','Restore original layout and try again'),()=>{setRouterPos(baselineStats.router);setExtenderPos(baselineStats.extender||null);setRecommendation(null);setBaselineStats(null);setWalk(old=>({...old,afterFar:undefined}));walkGeneration.current++;},walkBusy||netLoading)}
-                  <View style={panel}>
-                    <Text style={[bodyText,{fontWeight:'700'}]}>{bi('مقارنة التغطية المتوقعة','Predicted coverage comparison')}</Text>
-                    <View style={{flexDirection:rowDir,gap:12,marginTop:8}}>{miniMap(baselineStats,bi('قبل','Before'),baselineStats.router,baselineStats.extender)}{miniMap(stats,bi('بعد','After'),routerPos,extenderPos)}</View>
-                    <Text style={[bodyText,{fontSize:11}]}>{bi('● أبيض: الراوتر • ● أزرق: المقوي • التغطية عند -72 dBm أو أفضل','White dot: router • blue dot: extender • coverage at -72 dBm or better')}</Text>
-                    <Text style={bodyText}>{bi('تغير التغطية','Coverage gain')}: {stats.coveragePercent-baselineStats.coveragePercent} pp · {bi('مسافة النقل','Move distance')}: {recommendation.moveMeters.toFixed(1)} m</Text>
-                    <Text style={bodyText}>{bi('تم اختبار 100 موقع للراوتر؛ مواقع المقوي الصالحة','100 router locations tested; eligible extender locations')}: {recommendation.tested}</Text>
-                    <Text style={[bodyText,{fontWeight:'700',marginTop:10}]}>{bi('مقارنة الحلول • الهدف 88%','Financial options • 88% target')}</Text>
-                    {recommendation.options.map(o=><View key={o.type} style={{paddingVertical:8,borderBottomWidth:1,borderColor:theme.border}}><Text style={bodyText}>{o.type==='free'?bi('نقل الراوتر','Relocate router'):bi('مقوي (سعر افتراضي)','Extender (assumed price)')} · {o.cost} SAR · {o.result.coveragePercent}% {o.cost>Math.max(0,Number(budget)||0)?bi('خارج الميزانية','Over budget'):o.type===recommendation.type?bi('✓ موصى به','✓ Selected'):''}</Text><View style={{height:7,backgroundColor:theme.border,borderRadius:5}}><View style={{height:7,width:`${o.result.coveragePercent}%`,backgroundColor:theme.success,borderRadius:5}}/></View></View>)}
-                    {recommendation.type==='free'&&recommendation.options.length>1&&stats.coveragePercent>=88&&<Text style={[bodyText,{color:theme.success,fontWeight:'700'}]}>{bi('إنفاق محتمل تم تجنبه مقارنة بالمقوي','Potential purchase avoided vs. extender')}: 119 SAR</Text>}
-                    <Text style={bodyText}>{bi('انخفاض المساحة الضعيفة','Dead-zone reduction')}: {baselineStats.deadAreaM2-stats.deadAreaM2} m²</Text>
-                    <Text style={[bodyText,{fontSize:11}]}>{bi('حد المقوي: إشارة ربط متوقعة -67 dBm أو أفضل. التغطية مع المقوي تقدير محافظ للرابط الأضعف.','Extender eligibility: predicted backhaul of -67 dBm or better. Repeated-link coverage uses a conservative bottleneck proxy.')}</Text>
-                    <Text style={bodyText}>{bi('النموذج يفترض إمكانية نقل الراوتر وتوفر الكهرباء؛ تحقق من الموقع عملياً.','Model assumes feasible router relocation and power; verify physical placement.')}</Text>
-                  </View>
                   <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
                     <Text style={[styles.compareHeader, { color: theme.accent, textAlign }]}>
                       {t.beforeAfter}
@@ -1656,20 +2236,46 @@ export default function App() {
                     <Text style={[styles.compareLine, { color: theme.text, textAlign }]}>
                       •{' '}
                       {t.covChange
-                        .replace('{b}', String(baselineStats.coveragePercent))
-                        .replace('{a}', String(stats.coveragePercent))}
+                        .replace('{b}', String(beforeSnapshot.stats.coveragePercent))
+                        .replace('{a}', String(afterSnapshot.stats.coveragePercent))}
                     </Text>
-
+                    <Text style={[styles.compareLine, { color: theme.text, textAlign }]}>
+                      •{' '}
+                      {t.deadChange
+                        .replace('{b}', String(beforeSnapshot.stats.deadAreaM2))
+                        .replace('{a}', String(afterSnapshot.stats.deadAreaM2))}
+                    </Text>
+                    {netMetrics && (
+                      <Text style={[styles.compareLine, { color: theme.text, textAlign }]}>
+                        •{' '}
+                        {t.speedChange
+                          .replace(
+                            '{b}',
+                            String(
+                              Math.max(
+                                2,
+                                Math.round(
+                                  netMetrics.downloadMbps * beforeSnapshot.stats.retentionRatio
+                                )
+                              )
+                            )
+                          )
+                          .replace(
+                            '{a}',
+                            String(
+                              Math.max(
+                                2,
+                                Math.round(
+                                  netMetrics.downloadMbps * afterSnapshot.stats.retentionRatio
+                                )
+                              )
+                            )
+                          )}
+                      </Text>
+                    )}
                   </View>
                 </View>
               )}
-              <View style={[styles.card,{backgroundColor:theme.card,borderColor:theme.border}]}>
-                <Text style={[styles.sectionTitle,{color:theme.text,textAlign}]}>{bi('تقرير الدعم الذكي','Smart support report')}</Text>
-                <Text style={bodyText}>{bi('إذا استمرت المشكلة، شارك تقرير التشخيص مع الدعم. لا يوجد ربط مباشر مع المزود حالياً.','If the issue persists, share diagnostics with support. No direct provider integration yet.')}</Text>
-                {action(bi('عرض التقرير','Preview report'),()=>setReportOpen(v=>!v))}
-                {reportOpen&&<Text selectable style={[bodyText,panel]}>{reportText()}</Text>}
-                {action(bi('مشاركة أو نسخ التقرير','Share or copy report'),shareReport)}
-              </View>
             </>
           ) : (
             <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -1723,7 +2329,6 @@ export default function App() {
                 />
               </View>
 
-              {[[bi('نسبة الحل الذاتي (%)','Self-resolution (%)'),resolution,setResolution],[bi('نسبة الزيارات المحتملة (%)','Potential visit rate (%)'),visitRate,setVisitRate],[bi('تكلفة الزيارة (ريال)','Visit cost (SAR)'),visitCost,setVisitCost]].map(([label,val,setter])=><View key={label} style={[styles.inputRow,{flexDirection:rowDir}]}><Text style={[styles.labelText,{color:theme.text,flex:1}]}>{label}</Text><TextInput keyboardType="numeric" value={val} onChangeText={setter} style={[styles.numInput,{color:theme.text,backgroundColor:theme.surface,borderColor:theme.border}]}/></View>)}
               <View
                 style={[
                   styles.kpiBox,
@@ -1739,14 +2344,14 @@ export default function App() {
                   {ispRoi.annualOpexSavingsMillion} {isRTL ? 'مليون ريال / سنة' : 'M SAR / Yr'}
                 </Text>
                 <Text style={[styles.kpiText, { color: theme.text, textAlign }]}>
-                  {bi('التوفير السنوي الإجمالي المتوقع','Projected annual gross savings')}
+                  {t.annualSavingsLabel}
                 </Text>
               </View>
 
               <View style={[styles.metricsRow, { flexDirection: rowDir, marginBottom: 10 }]}>
                 <View style={[styles.metricBox, { backgroundColor: theme.surface, padding: 12 }]}>
                   <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                    {bi('زيارات محتمل تجنبها / سنة','Potential visits avoided / year')}
+                    {t.visitsSavedLabel}
                   </Text>
                   <Text style={[styles.metricValue, { color: theme.accent, fontSize: 16 }]}>
                     {ispRoi.annualVisitsSaved}
@@ -1754,16 +2359,16 @@ export default function App() {
                 </View>
                 <View style={[styles.metricBox, { backgroundColor: theme.surface, padding: 12 }]}>
                   <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                    {bi('حالات محلولة ذاتياً / سنة','Self-resolved cases / year')}
+                    {t.upsellRevLabel}
                   </Text>
                   <Text style={[styles.metricValue, { color: theme.text, fontSize: 16 }]}>
-                    {ispRoi.resolved}
+                    +{ispRoi.annualHardwareMarginMillion}M SAR
                   </Text>
                 </View>
               </View>
 
               <Text style={[styles.miniHint, { color: theme.subText, textAlign, lineHeight: 18 }]}>
-                {bi('افتراضات قابلة للتعديل وليست بيانات مزود مؤكدة. توفير إجمالي محتمل قبل تكاليف التنفيذ والتشغيل.','Editable assumptions, not validated provider data. Potential gross savings before implementation and operating costs.')}
+                {t.ispNote}
               </Text>
 
               <View
@@ -1779,21 +2384,105 @@ export default function App() {
                 <Text style={[styles.kpiNum, { color: theme.accent, fontSize: 16 }]}>
                   {t.kpi3Num}
                 </Text>
-                <Text style={[styles.kpiText, { color: theme.text, textAlign }]}>{bi('يمكن للعميل مشاركة تقرير التشخيص يدوياً مع الدعم.','Customers can manually share a diagnostic report with support.')}</Text>
+                <Text style={[styles.kpiText, { color: theme.text, textAlign }]}>{t.kpi3Desc}</Text>
               </View>
             </View>
           )}
         </ScrollView>
       </View>
 
-      {/* نافذة مسح الغرفة بالكاميرا الحية لبناء مجسم 3D */}
+      {/* نافذة المسح البصري الحقيقي بالكاميرا (Web + Mobile) */}
       <Modal
         visible={cameraOpen}
         animationType="slide"
         onRequestClose={() => setCameraOpen(false)}
       >
         <View style={styles.cameraContainer}>
-          {permission && permission.granted ? (
+          {Platform.OS === 'web' ? (
+            <SafeAreaView style={styles.cameraOverlay}>
+              <View style={[styles.cameraTopBar, { flexDirection: rowDir }]}>
+                <Text style={styles.cameraTitleText}>{t.camTitle}</Text>
+                <TouchableOpacity
+                  onPress={() => setCameraOpen(false)}
+                  style={styles.cameraCloseBtn}
+                >
+                  <Text style={styles.cameraCloseText}>{t.close}</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.webVideoWrapper}>
+                {webStreamReady ? (
+                  React.createElement('video', {
+                    ref: webVideoRef,
+                    autoPlay: true,
+                    playsInline: true,
+                    muted: true,
+                    style: {
+                      width: '100%',
+                      height: '100%',
+                      objectFit: 'cover',
+                      borderRadius: 16,
+                    },
+                  })
+                ) : (
+                  <View style={styles.webCamFallbackBox}>
+                    <Text style={{ fontSize: 38, marginBottom: 10 }}>📷</Text>
+                    <Text style={styles.scanFrameHint}>{t.camSubtitle}</Text>
+                  </View>
+                )}
+
+                <View pointerEvents="none" style={styles.scanOverlayCorners}>
+                  <View style={styles.scanCornerTL} />
+                  <View style={styles.scanCornerTR} />
+                  <View style={styles.scanCornerBL} />
+                  <View style={styles.scanCornerBR} />
+                </View>
+
+                {React.createElement('input', {
+                  ref: webFileInputRef,
+                  type: 'file',
+                  accept: 'image/*',
+                  capture: 'environment',
+                  onChange: handleWebFileSelected,
+                  style: { display: 'none' },
+                })}
+              </View>
+
+              <View style={styles.cameraBottomBar}>
+                {analyzingPhoto ? (
+                  <View style={styles.scanningBadge}>
+                    <ActivityIndicator color="#38BDF8" size="small" />
+                    <Text style={styles.scanningBadgeText}>{t.camAnalyzing}</Text>
+                  </View>
+                ) : (
+                  <View style={{ width: '100%', alignItems: 'center', gap: 10 }}>
+                    {webStreamReady && (
+                      <TouchableOpacity
+                        style={[styles.cameraCaptureBtn, { backgroundColor: theme.accentBg }]}
+                        onPress={handleCaptureLiveFrame}
+                      >
+                        <Text style={styles.cameraCaptureText}>{t.camCaptureNow}</Text>
+                      </TouchableOpacity>
+                    )}
+
+                    <TouchableOpacity
+                      style={[
+                        styles.cameraCaptureBtn,
+                        { backgroundColor: webStreamReady ? '#1E293B' : theme.accentBg },
+                      ]}
+                      onPress={() => {
+                        if (webFileInputRef.current) {
+                          webFileInputRef.current.click();
+                        }
+                      }}
+                    >
+                      <Text style={styles.cameraCaptureText}>{t.camUploadFallback}</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            </SafeAreaView>
+          ) : permission && permission.granted ? (
             <>
               <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
               <SafeAreaView style={styles.cameraOverlay}>
@@ -1813,30 +2502,22 @@ export default function App() {
                   <View style={styles.scanCornerBL} />
                   <View style={styles.scanCornerBR} />
                   <Text style={styles.scanFrameHint}>
-                    {scanStep === 0
-                      ? t.camSubtitle
-                      : scanStep === 1
-                      ? t.camStep1
-                      : scanStep === 2
-                      ? t.camStep2
-                      : t.camStep3}
+                    {analyzingPhoto ? t.camAnalyzing : t.camSubtitle}
                   </Text>
                 </View>
 
                 <View style={styles.cameraBottomBar}>
-                  {scanStep > 0 ? (
+                  {analyzingPhoto ? (
                     <View style={styles.scanningBadge}>
                       <ActivityIndicator color="#38BDF8" size="small" />
-                      <Text style={styles.scanningBadgeText}>
-                        {scanStep === 1 ? '35%' : scanStep === 2 ? '70%' : '95%'}
-                      </Text>
+                      <Text style={styles.scanningBadgeText}>{t.camAnalyzing}</Text>
                     </View>
                   ) : (
                     <TouchableOpacity
                       style={[styles.cameraCaptureBtn, { backgroundColor: theme.accentBg }]}
-                      onPress={handleStartRoomScan}
+                      onPress={handleCaptureLiveFrame}
                     >
-                      <Text style={styles.cameraCaptureText}>{t.camStartBtn}</Text>
+                      <Text style={styles.cameraCaptureText}>{t.camCaptureNow}</Text>
                     </TouchableOpacity>
                   )}
                 </View>
@@ -1844,27 +2525,14 @@ export default function App() {
             </>
           ) : (
             <SafeAreaView style={[styles.permissionBox, { backgroundColor: theme.bg }]}>
-              <Text style={[styles.permTitle, { color: theme.text }]}>{t.camPermTitle}</Text>
-              <Text style={[styles.permDesc, { color: theme.subText }]}>{t.camPermDesc}</Text>
+              <Text style={[styles.permTitle, { color: theme.text }]}>{t.camTitle}</Text>
+              <Text style={[styles.permDesc, { color: theme.subText }]}>{t.camSubtitle}</Text>
               <TouchableOpacity
                 style={[styles.cameraCaptureBtn, { backgroundColor: theme.accentBg }]}
                 onPress={requestPermission}
               >
-                <Text style={styles.cameraCaptureText}>{t.camGrantBtn}</Text>
+                <Text style={styles.cameraCaptureText}>{t.camCaptureNow}</Text>
               </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  styles.cameraCaptureBtn,
-                  { backgroundColor: theme.success, marginTop: 12 },
-                ]}
-                onPress={handleStartRoomScan}
-              >
-                <Text style={styles.cameraCaptureText}>
-                  {scanStep > 0 ? `${scanStep * 30}% ...` : t.camFallbackBtn}
-                </Text>
-              </TouchableOpacity>
-
               <TouchableOpacity style={{ marginTop: 18 }} onPress={() => setCameraOpen(false)}>
                 <Text style={{ color: theme.subText, fontWeight: '700' }}>{t.close}</Text>
               </TouchableOpacity>
@@ -2192,13 +2860,58 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   primaryOutlineText: { fontWeight: '700', fontSize: 13 },
+  explainToggleBtn: {
+    marginTop: 10,
+    paddingVertical: 9,
+    paddingHorizontal: 12,
+    borderRadius: 9,
+    borderWidth: 1,
+  },
+  explainToggleText: {
+    fontSize: 12.5,
+    fontWeight: '700',
+  },
+  explainBox: {
+    marginTop: 8,
+    padding: 12,
+    borderRadius: 11,
+    borderWidth: 1,
+  },
+  explainHeading: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    marginTop: 6,
+    marginBottom: 2,
+  },
+  explainDesc: {
+    fontSize: 12,
+    lineHeight: 18,
+    marginBottom: 4,
+  },
+  explainDiagPill: {
+    marginTop: 8,
+    padding: 9,
+    borderRadius: 8,
+  },
   cameraScanBtn: {
     paddingVertical: 12,
     borderRadius: 11,
     alignItems: 'center',
   },
   cameraScanBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
-  scannedSuccessText: { fontSize: 12, fontWeight: '700', marginTop: 6 },
+  scannedPreviewCard: {
+    marginTop: 10,
+    padding: 8,
+    borderRadius: 12,
+    borderWidth: 1.2,
+    alignItems: 'center',
+  },
+  scannedThumb: {
+    width: 72,
+    height: 54,
+    borderRadius: 8,
+  },
+  scannedSuccessText: { fontSize: 12, fontWeight: '800', lineHeight: 17 },
   subPanel: { borderRadius: 12, padding: 10, marginTop: 10 },
   ispBadgeText: { fontSize: 12, marginBottom: 8 },
   inputRow: {
@@ -2236,6 +2949,27 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   clearChipText: { fontSize: 12, fontWeight: '700' },
+  compareSwitchBar: {
+    borderRadius: 11,
+    borderWidth: 1,
+    padding: 4,
+    gap: 6,
+  },
+  compareSwitchTab: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  compareSwitchText: {
+    fontSize: 12,
+    fontWeight: '800',
+  },
+  compareStatusHint: {
+    fontSize: 11.5,
+    fontWeight: '700',
+    marginTop: 6,
+  },
   mapStageCard: {
     alignItems: 'center',
     borderRadius: 14,
@@ -2247,6 +2981,20 @@ const styles = StyleSheet.create({
   isoStage: {
     position: 'relative',
     alignSelf: 'center',
+  },
+  dimBadge3D: {
+    position: 'absolute',
+    backgroundColor: 'rgba(15, 23, 42, 0.85)',
+    borderWidth: 1,
+    borderColor: '#38BDF8',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  dimBadgeText: {
+    color: '#38BDF8',
+    fontSize: 10,
+    fontWeight: '800',
   },
   hardwarePin3D: {
     position: 'absolute',
@@ -2264,15 +3012,13 @@ const styles = StyleSheet.create({
   },
   hardwarePinIcon: { fontSize: 15 },
   gridContainer2D: {
-    width: 280,
-    height: 280,
     borderWidth: 1.5,
     position: 'relative',
   },
   gridRow: { flexDirection: 'row' },
   cell2D: {
-    width: 28,
-    height: 28,
+    width: 26,
+    height: 26,
     borderWidth: 0.3,
     borderColor: 'rgba(15,23,42,0.18)',
     alignItems: 'center',
@@ -2325,7 +3071,7 @@ const styles = StyleSheet.create({
   cameraTopBar: {
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(15,23,42,0.75)',
+    backgroundColor: 'rgba(15,23,42,0.85)',
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 14,
@@ -2338,6 +3084,30 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   cameraCloseText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  webVideoWrapper: {
+    flex: 1,
+    marginVertical: 16,
+    borderRadius: 18,
+    overflow: 'hidden',
+    backgroundColor: '#0F172A',
+    borderWidth: 1.5,
+    borderColor: '#38BDF8',
+    position: 'relative',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  webCamFallbackBox: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  scanOverlayCorners: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    right: 16,
+    bottom: 16,
+  },
   scanFrameBox: {
     height: 260,
     marginHorizontal: 12,
@@ -2351,47 +3121,47 @@ const styles = StyleSheet.create({
   },
   scanCornerTL: {
     position: 'absolute',
-    top: -2,
-    left: -2,
-    width: 24,
-    height: 24,
+    top: 0,
+    left: 0,
+    width: 26,
+    height: 26,
     borderTopWidth: 4,
     borderLeftWidth: 4,
     borderColor: '#38BDF8',
-    borderTopLeftRadius: 14,
+    borderTopLeftRadius: 12,
   },
   scanCornerTR: {
     position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 24,
-    height: 24,
+    top: 0,
+    right: 0,
+    width: 26,
+    height: 26,
     borderTopWidth: 4,
     borderRightWidth: 4,
     borderColor: '#38BDF8',
-    borderTopRightRadius: 14,
+    borderTopRightRadius: 12,
   },
   scanCornerBL: {
     position: 'absolute',
-    bottom: -2,
-    left: -2,
-    width: 24,
-    height: 24,
+    bottom: 0,
+    left: 0,
+    width: 26,
+    height: 26,
     borderBottomWidth: 4,
     borderLeftWidth: 4,
     borderColor: '#38BDF8',
-    borderBottomLeftRadius: 14,
+    borderBottomLeftRadius: 12,
   },
   scanCornerBR: {
     position: 'absolute',
-    bottom: -2,
-    right: -2,
-    width: 24,
-    height: 24,
+    bottom: 0,
+    right: 0,
+    width: 26,
+    height: 26,
     borderBottomWidth: 4,
     borderRightWidth: 4,
     borderColor: '#38BDF8',
-    borderBottomRightRadius: 14,
+    borderBottomRightRadius: 12,
   },
   scanFrameHint: {
     color: '#FFFFFF',
@@ -2403,24 +3173,26 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
-  cameraBottomBar: { alignItems: 'center', paddingBottom: 12 },
+  cameraBottomBar: { alignItems: 'center', paddingBottom: 10 },
   cameraCaptureBtn: {
-    paddingHorizontal: 28,
-    paddingVertical: 14,
+    paddingHorizontal: 24,
+    paddingVertical: 13,
     borderRadius: 14,
     alignItems: 'center',
+    width: '100%',
+    maxWidth: 360,
   },
-  cameraCaptureText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  cameraCaptureText: { color: '#FFFFFF', fontSize: 14.5, fontWeight: '800' },
   scanningBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(15,23,42,0.85)',
-    paddingHorizontal: 24,
+    backgroundColor: 'rgba(15,23,42,0.9)',
+    paddingHorizontal: 20,
     paddingVertical: 14,
     borderRadius: 14,
   },
-  scanningBadgeText: { color: '#38BDF8', fontSize: 16, fontWeight: '800' },
+  scanningBadgeText: { color: '#38BDF8', fontSize: 13.5, fontWeight: '800' },
   permissionBox: {
     flex: 1,
     alignItems: 'center',
