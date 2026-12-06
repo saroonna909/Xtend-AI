@@ -322,6 +322,113 @@ const STRINGS = {
   },
 };
 
+// مكون الشعار الذكي: يزيل الخلفية البيضاء تلقائياً ويكيّف اللوقو مع المظهر الليلي والنهاري بدون أي مربع أبيض
+function SmartBrandLogo({ isDark, width = 124, height = 44 }) {
+  const [transparentUri, setTransparentUri] = useState(null);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
+
+    let rawUri = null;
+    if (typeof LOGO_SOURCE === 'string') {
+      rawUri = LOGO_SOURCE;
+    } else if (LOGO_SOURCE && typeof LOGO_SOURCE === 'object' && LOGO_SOURCE.uri) {
+      rawUri = LOGO_SOURCE.uri;
+    } else if (typeof Image.resolveAssetSource === 'function') {
+      const resolved = Image.resolveAssetSource(LOGO_SOURCE);
+      rawUri = resolved ? resolved.uri : null;
+    }
+    if (!rawUri) return;
+
+    let cancelled = false;
+    const img = new window.Image();
+    img.crossOrigin = 'Anonymous';
+    img.onload = () => {
+      if (cancelled) return;
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) return;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const data = imgData.data;
+
+        const corners = [
+          0,
+          (w - 1) * 4,
+          (h - 1) * w * 4,
+          ((h - 1) * w + (w - 1)) * 4,
+        ];
+        let bgR = 0,
+          bgG = 0,
+          bgB = 0;
+        for (const idx of corners) {
+          bgR += data[idx];
+          bgG += data[idx + 1];
+          bgB += data[idx + 2];
+        }
+        bgR /= 4;
+        bgG /= 4;
+        bgB /= 4;
+
+        const hasWhiteBg = bgR > 210 && bgG > 210 && bgB > 210;
+        if (hasWhiteBg) {
+          for (let i = 0; i < data.length; i += 4) {
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const distFromWhite = Math.hypot(255 - r, 255 - g, 255 - b);
+
+            if (distFromWhite < 30) {
+              data[i + 3] = 0;
+            } else if (distFromWhite < 78) {
+              const alphaRatio = (distFromWhite - 30) / (78 - 30);
+              data[i + 3] = Math.round(data[i + 3] * alphaRatio);
+            }
+
+            if (isDark && data[i + 3] > 0) {
+              const maxCh = Math.max(r, g, b);
+              const minCh = Math.min(r, g, b);
+              const sat = maxCh === 0 ? 0 : (maxCh - minCh) / maxCh;
+              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+
+              if (sat < 0.28 && lum < 115) {
+                const bright = Math.min(255, Math.round(248 - lum * 0.35));
+                data[i] = bright;
+                data[i + 1] = bright;
+                data[i + 2] = 255;
+              }
+            }
+          }
+          ctx.putImageData(imgData, 0, 0);
+          setTransparentUri(canvas.toDataURL('image/png'));
+        }
+      } catch (_) {}
+    };
+    img.src = rawUri;
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isDark]);
+
+  return (
+    <View style={[styles.transparentLogoWrap, { width, height }]}>
+      <Image
+        source={transparentUri ? { uri: transparentUri } : LOGO_SOURCE}
+        style={styles.transparentLogoImg}
+        resizeMode="contain"
+      />
+    </View>
+  );
+}
+
 const WALL_LOSS = { concrete: 15, brick: 10, gypsum: 4 };
 const FLOOR_PENALTY = { ground: 0, apartment: 4, otherFloor: 15 };
 const GLASS_LOSS = { standard: 2, insulated: 8 };
@@ -517,7 +624,6 @@ function getSignalColor(rssi, is3D = false) {
   return '#DC2626';
 }
 
-// خوارزمية الرؤية الحاسوبية لتحليل صورة الغرفة واستخراج أبعادها الفعلية وجدرانها ونوافذها
 function analyzeImagePixelsTo3DRoom(imgElement, fallbackWallType) {
   const w = 160;
   const h = 120;
@@ -544,11 +650,9 @@ function analyzeImagePixelsTo3DRoom(imgElement, fallbackWallType) {
     }
   }
 
-  // 1. حساب التدرج الأفقي والعمودي لتقدير عمق الغرفة ونسبة العرض إلى الطول
   let horizEdgeSum = 0;
   let vertEdgeSum = 0;
   const colEdges = new Float32Array(w);
-  const colBrightness = new Float32Array(w);
 
   for (let y = 12; y < h - 12; y++) {
     for (let x = 8; x < w - 8; x++) {
@@ -558,7 +662,6 @@ function analyzeImagePixelsTo3DRoom(imgElement, fallbackWallType) {
       vertEdgeSum += gx;
       horizEdgeSum += gy;
       colEdges[x] += gx;
-      colBrightness[x] += lum[idx];
     }
   }
 
@@ -573,7 +676,6 @@ function analyzeImagePixelsTo3DRoom(imgElement, fallbackWallType) {
   const cols = Math.max(7, Math.min(12, Math.round(widthM)));
   const rows = Math.max(7, Math.min(12, Math.round(lengthM)));
 
-  // 2. استخراج مواقع الجدران الداخلية من أقوى الحواف المعمارية العمودية في الصورة
   let peakCol = Math.floor(cols * 0.45);
   let maxEdgeVal = 0;
   for (let c = 3; c < cols - 2; c++) {
@@ -590,7 +692,6 @@ function analyzeImagePixelsTo3DRoom(imgElement, fallbackWallType) {
     { id: `cam_w2_${Date.now()}`, x1: peakCol, y1: wallSplitRow, x2: cols - 1, y2: wallSplitRow, kind: fallbackWallType },
   ];
 
-  // إضافة قاطع جبسي ثانوي إذا اكتشفت الصورة تفاصيل إضافية في النصف الأيسر
   if (peakCol >= 4) {
     const leftRow = Math.max(3, Math.floor(rows * 0.5));
     detectedElements.push({
@@ -603,7 +704,6 @@ function analyzeImagePixelsTo3DRoom(imgElement, fallbackWallType) {
     });
   }
 
-  // 3. رصد النوافذ الزجاجية من مناطق الإضاءة الطبيعية الساطعة في الصورة
   const brightRatio = brightPixels / (w * h);
   if (brightRatio > 0.04 && wallSplitRow >= 3) {
     const winStart = Math.max(1, Math.floor(wallSplitRow * 0.3));
@@ -639,7 +739,6 @@ function analyzeImagePixelsTo3DRoom(imgElement, fallbackWallType) {
   };
 }
 
-// مجسم الغرفة ثلاثي الأبعاد (Isometric 3D Room Renderer) بأبعاد ديناميكية
 function IsometricRoom3D({
   stats,
   elements,
@@ -688,7 +787,6 @@ function IsometricRoom3D({
 
   return (
     <View style={[styles.isoStage, { width: canvasW, height: canvasH }]}>
-      {/* القاعدة المعمارية المجسمة أسفل الغرفة */}
       <View
         pointerEvents="none"
         style={{
@@ -716,7 +814,6 @@ function IsometricRoom3D({
         }}
       />
 
-      {/* الجدران الخلفية للغرفة */}
       <View
         pointerEvents="none"
         style={{
@@ -746,7 +843,6 @@ function IsometricRoom3D({
         }}
       />
 
-      {/* أرضية الغرفة بنظام Isometric */}
       {stats.grid.map((rowArr, rIdx) =>
         rowArr.map((cell) => {
           const center = toIso(cell.col + 0.5, cell.row + 0.5);
@@ -771,7 +867,6 @@ function IsometricRoom3D({
         })
       )}
 
-      {/* موجات Wi-Fi ثلاثية الأبعاد حول الراوتر */}
       <View
         pointerEvents="none"
         style={{
@@ -800,7 +895,6 @@ function IsometricRoom3D({
         }}
       />
 
-      {/* الجدران والنوافذ المعمارية بارتفاع 3D */}
       {sorted3DElements.map((el) => {
         const isVertical = el.x1 === el.x2;
         const isWindow = el.kind === 'window';
@@ -876,7 +970,6 @@ function IsometricRoom3D({
         }
       })}
 
-      {/* مؤشرات الأبعاد الفعلية للغرفة على حواف المجسم 3D */}
       <View
         pointerEvents="none"
         style={[styles.dimBadge3D, { left: frontLeftMid.x - 36, top: frontLeftMid.y + 8 }]}
@@ -890,7 +983,6 @@ function IsometricRoom3D({
         <Text style={styles.dimBadgeText}>{lengthM} m</Text>
       </View>
 
-      {/* مجسم الراوتر 3D */}
       <View
         pointerEvents="none"
         style={[
@@ -906,7 +998,6 @@ function IsometricRoom3D({
         <Text style={styles.hardwarePinIcon}>📡</Text>
       </View>
 
-      {/* مجسم المقوي 3D */}
       {extIso && (
         <View
           pointerEvents="none"
@@ -933,7 +1024,6 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsPage, setSettingsPage] = useState('main');
 
-  // حالة الكاميرا والمسح البصري الفعلي
   const [permission, requestPermission] = useCameraPermissions();
   const [cameraOpen, setCameraOpen] = useState(false);
   const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
@@ -965,12 +1055,10 @@ export default function App() {
   const [extenderPos, setExtenderPos] = useState(null);
   const [budget, setBudget] = useState('150');
 
-  // فحص الشبكة + خيار الشرح التفاعلي
   const [netMetrics, setNetMetrics] = useState(null);
   const [netLoading, setNetLoading] = useState(false);
   const [netExplainOpen, setNetExplainOpen] = useState(false);
 
-  // حالة المقارنة قبل التحسين وبعد التحسين داخل المجسم
   const [beforeSnapshot, setBeforeSnapshot] = useState(null);
   const [afterSnapshot, setAfterSnapshot] = useState(null);
   const [compareViewMode, setCompareViewMode] = useState('after');
@@ -981,6 +1069,7 @@ export default function App() {
 
   const t = STRINGS[lang];
   const theme = THEMES[themeMode];
+  const isDark = themeMode === 'dark';
   const isRTL = lang === 'ar';
   const rowDir = isRTL ? 'row-reverse' : 'row';
   const textAlign = isRTL ? 'right' : 'left';
@@ -996,7 +1085,6 @@ export default function App() {
     [elements]
   );
 
-  // تحديد الإحداثيات المعروضة حالياً (قبل التحسين أو بعد التحسين)
   const activeRouterPos =
     beforeSnapshot && afterSnapshot && compareViewMode === 'before'
       ? beforeSnapshot.routerPos
@@ -1050,7 +1138,6 @@ export default function App() {
     };
   }, [monthlyTickets]);
 
-  // تشغيل وإيقاف كاميرا الويب الحقيقية عند فتح وإغلاق نافذة المسح
   useEffect(() => {
     if (Platform.OS !== 'web') return;
 
@@ -1108,7 +1195,6 @@ export default function App() {
     setCameraOpen(true);
   };
 
-  // تطبيق نتيجة تحليل الصورة الحقيقية على مجسم الغرفة 3D
   const applyScannedRoomResult = (result) => {
     setRoomDimensions({
       cols: result.cols,
@@ -1129,7 +1215,6 @@ export default function App() {
     setCameraOpen(false);
   };
 
-  // التقاط إطار حي من الكاميرا وتحليله إلى مجسم 3D
   const handleCaptureLiveFrame = async () => {
     if (analyzingPhoto) return;
     setAnalyzingPhoto(true);
@@ -1143,7 +1228,6 @@ export default function App() {
         }, 500);
         return;
       }
-      // إذا لم يفتح البث المباشر في المتصفح، نفتح كاميرا الجوال مباشرة عبر input
       setAnalyzingPhoto(false);
       if (webFileInputRef.current) {
         webFileInputRef.current.click();
@@ -1151,7 +1235,6 @@ export default function App() {
       return;
     }
 
-    // للأجهزة الأصلية
     if (cameraRef.current && cameraRef.current.takePictureAsync) {
       try {
         const photo = await cameraRef.current.takePictureAsync({ quality: 0.4 });
@@ -1177,7 +1260,6 @@ export default function App() {
     setAnalyzingPhoto(false);
   };
 
-  // معالجة الصورة الملتقطة من كاميرا الجوال أو المعرض على المتصفح
   const handleWebFileSelected = (event) => {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
@@ -1459,7 +1541,7 @@ export default function App() {
       <StatusBar barStyle={theme.statusBar} backgroundColor={theme.bg} />
 
       <View style={styles.appShell}>
-        {/* الهيدر مع الشعار الرسمي */}
+        {/* الهيدر بشعار مفرّغ الخلفية ومتناسق تماماً مع تصميم التطبيق */}
         <View
           style={[
             styles.headerBar,
@@ -1467,12 +1549,11 @@ export default function App() {
           ]}
         >
           <View style={[styles.brandCluster, { flexDirection: rowDir }]}>
-            <View style={[styles.logoFrameHeader, { borderColor: theme.border }]}>
-              <Image source={LOGO_SOURCE} style={styles.logoImgHeader} resizeMode="contain" />
-            </View>
-            <View style={isRTL ? { marginRight: 10 } : { marginLeft: 10 }}>
-              <Text style={[styles.brandSub, { color: theme.subText, textAlign }]}>{t.tagline}</Text>
-            </View>
+            <SmartBrandLogo isDark={isDark} width={126} height={44} />
+            <View style={[styles.taglineDivider, { backgroundColor: theme.border }]} />
+            <Text style={[styles.brandSub, { color: theme.subText, textAlign }]} numberOfLines={1}>
+              {t.tagline}
+            </Text>
           </View>
 
           <TouchableOpacity
@@ -1521,7 +1602,6 @@ export default function App() {
 
           {activeTab === 'customer' ? (
             <>
-              {/* 1. فحص الشبكة + خيار الشرح التفاعلي */}
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secNetwork}
@@ -1591,7 +1671,6 @@ export default function App() {
                   </View>
                 )}
 
-                {/* زر خيار الشرح تحت فحص الشبكة */}
                 <TouchableOpacity
                   style={[
                     styles.explainToggleBtn,
@@ -1665,7 +1744,6 @@ export default function App() {
                 )}
               </View>
 
-              {/* 2. بيانات المكان والمسح البصري الفعلي */}
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secSpace}
@@ -1701,7 +1779,12 @@ export default function App() {
                           .replace('{l}', String(roomDimensions.lengthM))
                           .replace('{area}', String(areaInput))}
                       </Text>
-                      <Text style={[styles.miniHint, { color: theme.subText, textAlign, marginTop: 3, marginBottom: 0 }]}>
+                      <Text
+                        style={[
+                          styles.miniHint,
+                          { color: theme.subText, textAlign, marginTop: 3, marginBottom: 0 },
+                        ]}
+                      >
                         {t.scannedPreviewLabel}
                       </Text>
                     </View>
@@ -1829,7 +1912,6 @@ export default function App() {
                 </View>
               </View>
 
-              {/* 3. مجسم الغرفة التفاعلي 3D مع شريط المقارنة قبل وبعد التحسين */}
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <View
                   style={[
@@ -1877,7 +1959,6 @@ export default function App() {
                   </View>
                 </View>
 
-                {/* شريط التبديل الحي (قبل التحسين / بعد التحسين) داخل الغرفة */}
                 {beforeSnapshot && afterSnapshot && (
                   <View style={{ marginBottom: 10 }}>
                     <View
@@ -2154,7 +2235,6 @@ export default function App() {
                 </View>
               </View>
 
-              {/* 4. التحسين الذكي */}
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secOptimize}
@@ -2391,7 +2471,6 @@ export default function App() {
         </ScrollView>
       </View>
 
-      {/* نافذة المسح البصري الحقيقي بالكاميرا (Web + Mobile) */}
       <Modal
         visible={cameraOpen}
         animationType="slide"
@@ -2541,7 +2620,6 @@ export default function App() {
         </View>
       </Modal>
 
-      {/* نافذة الإعدادات المتكاملة */}
       <Modal
         visible={settingsOpen}
         animationType="slide"
@@ -2744,9 +2822,16 @@ export default function App() {
 
             {settingsPage === 'about' && (
               <ScrollView contentContainerStyle={styles.modalBody}>
-                <View style={styles.aboutLogoCard}>
-                  <Image source={LOGO_SOURCE} style={styles.logoImgAbout} resizeMode="contain" />
-                  <Text style={{ fontSize: 12, color: '#64748B', marginTop: 4 }}>{t.tagline}</Text>
+                <View
+                  style={[
+                    styles.aboutLogoCard,
+                    { backgroundColor: theme.surface, borderColor: theme.border },
+                  ]}
+                >
+                  <SmartBrandLogo isDark={isDark} width={210} height={84} />
+                  <Text style={{ fontSize: 12, color: theme.subText, marginTop: 6 }}>
+                    {t.tagline}
+                  </Text>
                 </View>
                 <Text style={[styles.infoBodyText, { color: theme.text, textAlign }]}>
                   {t.aboutBody}
@@ -2783,35 +2868,33 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderBottomWidth: 1,
   },
-  brandCluster: { alignItems: 'center' },
-  logoFrameHeader: {
-    width: 96,
-    height: 44,
-    borderRadius: 11,
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
+  brandCluster: {
+    alignItems: 'center',
+    flex: 1,
+    gap: 10,
+  },
+  transparentLogoWrap: {
     alignItems: 'center',
     justifyContent: 'center',
+    backgroundColor: 'transparent',
   },
-  logoImgHeader: {
+  transparentLogoImg: {
     width: '100%',
     height: '100%',
+  },
+  taglineDivider: {
+    width: 1,
+    height: 22,
   },
   aboutLogoCard: {
     alignItems: 'center',
     marginBottom: 14,
-    backgroundColor: '#FFFFFF',
-    paddingVertical: 16,
+    paddingVertical: 18,
     paddingHorizontal: 20,
     borderRadius: 16,
+    borderWidth: 1,
   },
-  logoImgAbout: {
-    width: 190,
-    height: 100,
-  },
-  brandSub: { fontSize: 11.5, fontWeight: '600' },
+  brandSub: { fontSize: 11.5, fontWeight: '600', flexShrink: 1 },
   settingsBtn: {
     width: 38,
     height: 38,
