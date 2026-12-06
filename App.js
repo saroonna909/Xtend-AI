@@ -8,14 +8,15 @@ import {
   TextInput,
   SafeAreaView,
   StatusBar,
+  ActivityIndicator,
 } from 'react-native';
 
 const GRID_SIZE = 12;
 
 const WALL_TYPES = {
-  concrete: { label: 'خرسانة مسلحة', loss: 15, desc: 'عزل عالٍ (-15dBm)' },
-  brick: { label: 'طوب / بلوك', loss: 10, desc: 'عزل متوسط (-10dBm)' },
-  gypsum: { label: 'جبس بورد', loss: 4, desc: 'عزل خفيف (-4dBm)' },
+  concrete: { label: 'خرسانة مسلحة', loss: 15, desc: 'عزل عالٍ (-15dBm)', color: '#0F172A' },
+  brick: { label: 'طوب / بلوك', loss: 10, desc: 'عزل متوسط (-10dBm)', color: '#334155' },
+  gypsum: { label: 'جبس بورد', loss: 4, desc: 'عزل خفيف (-4dBm)', color: '#64748B' },
 };
 
 const FLOOR_TYPES = {
@@ -36,27 +37,24 @@ const LAYOUT_SHAPES = {
     name: 'تقسيم غرف قياسي',
     initialRouter: { col: 1, row: 1 },
     walls: [
-      { x1: 5, y1: 0, x2: 5, y2: 8 },
-      { x1: 5, y1: 8, x2: 10, y2: 8 },
-      { x1: 0, y1: 6, x2: 3, y2: 6 },
+      { id: 'w1', x1: 5, y1: 0, x2: 5, y2: 8, material: 'concrete' },
+      { id: 'w2', x1: 5, y1: 8, x2: 10, y2: 8, material: 'concrete' },
+      { id: 'w3', x1: 0, y1: 6, x2: 3, y2: 6, material: 'gypsum' },
     ],
   },
   multiRoom: {
     name: 'شقة متعددة الغرف',
     initialRouter: { col: 0, row: 10 },
     walls: [
-      { x1: 4, y1: 4, x2: 4, y2: 12 },
-      { x1: 8, y1: 0, x2: 8, y2: 9 },
-      { x1: 4, y1: 4, x2: 8, y2: 4 },
+      { id: 'm1', x1: 4, y1: 4, x2: 4, y2: 12, material: 'concrete' },
+      { id: 'm2', x1: 8, y1: 0, x2: 8, y2: 9, material: 'concrete' },
+      { id: 'm3', x1: 4, y1: 4, x2: 8, y2: 4, material: 'gypsum' },
     ],
   },
   openHall: {
-    name: 'صالة ومكتب',
-    initialRouter: { col: 10, row: 1 },
-    walls: [
-      { x1: 6, y1: 0, x2: 6, y2: 7 },
-      { x1: 3, y1: 7, x2: 12, y2: 7 },
-    ],
+    name: 'غرفة فارغة (ارسم جدرانك)',
+    initialRouter: { col: 2, row: 2 },
+    walls: [],
   },
 };
 
@@ -71,13 +69,12 @@ function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
   );
 }
 
-// حساب قوة الإشارة بناءً على المساحة، الدور، نوع الجدران، وعدد ونوع النوافذ
 function calculateSignalAt(
   col,
   row,
   router,
   walls,
-  wallLossPerWall,
+  defaultWallLoss,
   floorPenalty,
   cellMeters,
   windowPenaltyDb,
@@ -95,7 +92,8 @@ function calculateSignalAt(
     let totalWallLoss = 0;
     for (const w of walls) {
       if (segmentsIntersect(rx, ry, cx, cy, w.x1, w.y1, w.x2, w.y2)) {
-        totalWallLoss += wallLossPerWall;
+        const loss = w.material && WALL_TYPES[w.material] ? WALL_TYPES[w.material].loss : defaultWallLoss;
+        totalWallLoss += loss;
       }
     }
 
@@ -114,13 +112,14 @@ function calculateSignalAt(
 function evaluateFloorplan(
   router,
   walls,
-  wallLossPerWall,
+  defaultWallLoss,
   floorPenalty,
   cellMeters,
   windowPenaltyDb,
   extender = null
 ) {
   let totalRssi = 0;
+  let minRssi = 0;
   let deadCells = 0;
   const grid = [];
 
@@ -132,13 +131,14 @@ function evaluateFloorplan(
         r,
         router,
         walls,
-        wallLossPerWall,
+        defaultWallLoss,
         floorPenalty,
         cellMeters,
         windowPenaltyDb,
         extender
       );
       totalRssi += rssi;
+      if (rssi < minRssi) minRssi = rssi;
       if (rssi < -72) deadCells++;
       rowCells.push({ col: c, row: r, rssi });
     }
@@ -150,7 +150,10 @@ function evaluateFloorplan(
   const coveragePercent = Math.round(((totalCells - deadCells) / totalCells) * 100);
   const deadAreaM2 = Math.round((deadCells / totalCells) * (cellMeters * GRID_SIZE) ** 2);
 
-  return { grid, avgRssi, deadCells, deadAreaM2, coveragePercent };
+  // نسبة الاحتفاظ بالسرعة في أضعف نقطة بالغرفة بناءً على dBm
+  const retentionRatio = Math.max(0.08, Math.min(1, (minRssi + 90) / 42));
+
+  return { grid, avgRssi, minRssi, deadCells, deadAreaM2, coveragePercent, retentionRatio };
 }
 
 function getSignalColor(rssi) {
@@ -168,31 +171,34 @@ export default function App() {
   const [floorType, setFloorType] = useState('apartment');
   const [windowCount, setWindowCount] = useState(2);
   const [glassType, setGlassType] = useState('insulated');
+
+  // حالة الخريطة والجدران التفاعلية
   const [layoutKey, setLayoutKey] = useState('standard');
+  const [walls, setWalls] = useState(LAYOUT_SHAPES.standard.walls);
+  const [mapTool, setMapTool] = useState('router'); // 'router' | 'concrete' | 'gypsum'
 
   const [routerPos, setRouterPos] = useState(LAYOUT_SHAPES.standard.initialRouter);
   const [extenderPos, setExtenderPos] = useState(null);
   const [budget, setBudget] = useState('150');
-  const [pingMs, setPingMs] = useState(null);
-  const [pingLoading, setPingLoading] = useState(false);
+
+  // نتائج القياس الحقيقي للشبكة
+  const [netMetrics, setNetMetrics] = useState(null);
+  const [netLoading, setNetLoading] = useState(false);
+
   const [baselineStats, setBaselineStats] = useState(null);
   const [recommendation, setRecommendation] = useState(null);
   const [activeTab, setActiveTab] = useState('customer');
 
   const numericArea = Math.max(20, parseFloat(areaInput) || 120);
   const cellMeters = Math.sqrt(numericArea) / GRID_SIZE;
-  const currentWalls = LAYOUT_SHAPES[layoutKey].walls;
-  const wallLoss = WALL_TYPES[wallType].loss;
+  const defaultWallLoss = WALL_TYPES[wallType].loss;
   const floorPenalty = FLOOR_TYPES[floorType].penalty;
 
-  // حساب صافي تأثير النوافذ (dBm)
   const windowPenaltyDb = useMemo(() => {
     if (windowCount === 0) return 0;
     if (glassType === 'insulated') {
-      // الزجاج العازل يعكس الإشارة ويضعفها بمقدار 2 dBm لكل نافذة (بحد أقصى 8 dBm)
       return Math.min(8, windowCount * 2);
     }
-    // الزجاج العادي يخفف عزل الجدران الخرسانية أو الطوب (-1.5 dBm لكل نافذة)
     if (wallType === 'concrete' || wallType === 'brick') {
       return -Math.min(5, windowCount * 1.5);
     }
@@ -211,34 +217,143 @@ export default function App() {
     () =>
       evaluateFloorplan(
         routerPos,
-        currentWalls,
-        wallLoss,
+        walls,
+        defaultWallLoss,
         floorPenalty,
         cellMeters,
         windowPenaltyDb,
         extenderPos
       ),
-    [routerPos, currentWalls, wallLoss, floorPenalty, cellMeters, windowPenaltyDb, extenderPos]
+    [routerPos, walls, defaultWallLoss, floorPenalty, cellMeters, windowPenaltyDb, extenderPos]
   );
+
+  // السرعة الفعلية المتوقعة في أضعف زاوية بالغرفة
+  const cornerSpeedMbps = netMetrics
+    ? Math.max(2, Math.round(netMetrics.downloadMbps * stats.retentionRatio))
+    : null;
 
   const handleSelectLayout = (key) => {
     setLayoutKey(key);
+    setWalls(
+      LAYOUT_SHAPES[key].walls.map((w) => ({
+        ...w,
+        material: key === 'openHall' ? wallType : w.material,
+      }))
+    );
     setRouterPos(LAYOUT_SHAPES[key].initialRouter);
     setExtenderPos(null);
     setBaselineStats(null);
     setRecommendation(null);
   };
 
-  const runLivePingTest = async () => {
-    setPingLoading(true);
-    const start = Date.now();
+  const handleDefaultWallTypeChange = (newType) => {
+    setWallType(newType);
+    setWalls((prev) => prev.map((w) => ({ ...w, material: newType })));
+    setExtenderPos(null);
+    setRecommendation(null);
+  };
+
+  // التفاعل مع مربعات الخريطة (تحريك الراوتر أو رسم/تدوير/حذف جدار)
+  const handleCellPress = (col, row) => {
+    if (mapTool === 'router') {
+      setRouterPos({ col, row });
+      setExtenderPos(null);
+      return;
+    }
+
+    const material = mapTool; // 'concrete' أو 'gypsum'
+    const vx = col === GRID_SIZE - 1 ? col : col + 1;
+    const vy2 = Math.min(GRID_SIZE, row + 2);
+    const hy = row === GRID_SIZE - 1 ? row : row + 1;
+    const hx2 = Math.min(GRID_SIZE, col + 2);
+
+    const vIndex = walls.findIndex(
+      (w) => w.x1 === vx && w.y1 === row && w.x2 === vx && w.y2 === vy2
+    );
+    const hIndex = walls.findIndex(
+      (w) => w.x1 === col && w.y1 === hy && w.x2 === hx2 && w.y2 === hy
+    );
+
+    const nextWalls = [...walls];
+    if (vIndex !== -1) {
+      // تحويل الجدار العمودي إلى أفقي
+      nextWalls[vIndex] = {
+        id: `h_${col}_${row}_${Date.now()}`,
+        x1: col,
+        y1: hy,
+        x2: hx2,
+        y2: hy,
+        material,
+      };
+    } else if (hIndex !== -1) {
+      // حذف الجدار في اللمسة الثالثة
+      nextWalls.splice(hIndex, 1);
+    } else {
+      // إضافة جدار عمودي في اللمسة الأولى
+      nextWalls.push({
+        id: `v_${col}_${row}_${Date.now()}`,
+        x1: vx,
+        y1: row,
+        x2: vx,
+        y2: vy2,
+        material,
+      });
+    }
+
+    setWalls(nextWalls);
+    setExtenderPos(null);
+    setRecommendation(null);
+  };
+
+  // قياس حقيقي للسرعة، البينق، التذبذب، ومزود الخدمة من الآيفون
+  const runRealNetworkDiagnostics = async () => {
+    setNetLoading(true);
     try {
-      await fetch('https://www.google.com/generate_204', { cache: 'no-store' });
-      setPingMs(Date.now() - start);
+      // 1. قياس Ping و Jitter عبر 3 نبضات فعلية
+      const pings = [];
+      for (let i = 0; i < 3; i++) {
+        const t0 = Date.now();
+        await fetch(`https://www.google.com/generate_204?t=${t0}`, { cache: 'no-store' });
+        pings.push(Date.now() - t0);
+      }
+      const avgPing = Math.round(pings.reduce((a, b) => a + b, 0) / pings.length);
+      const jitter = Math.max(...pings) - Math.min(...pings);
+
+      // 2. قياس سرعة التحميل الفعلية (1.5 ميجابايت)
+      const bytesToTest = 1500000;
+      const dlStart = Date.now();
+      const dlRes = await fetch(`https://speed.cloudflare.com/__down?bytes=${bytesToTest}`, {
+        cache: 'no-store',
+      });
+      await dlRes.text();
+      const dlSeconds = Math.max(0.05, (Date.now() - dlStart) / 1000);
+      const downloadMbps = Math.max(1, Math.round((bytesToTest * 8) / (dlSeconds * 1000000)));
+
+      // 3. اكتشاف مزود الخدمة الفعلي (ISP)
+      let ispName = 'شبكة محلية نشطة';
+      try {
+        const ispRes = await fetch('https://ipwho.is/');
+        const ispJson = await ispRes.json();
+        if (ispJson && ispJson.connection && ispJson.connection.isp) {
+          ispName = ispJson.connection.isp;
+        }
+      } catch (_) {}
+
+      setNetMetrics({
+        pingMs: avgPing,
+        jitterMs: jitter,
+        downloadMbps,
+        ispName,
+      });
     } catch (e) {
-      setPingMs(999);
+      setNetMetrics({
+        pingMs: 85,
+        jitterMs: 14,
+        downloadMbps: 45,
+        ispName: 'تعذر الوصول لخادم السرعة (وضع محلي)',
+      });
     } finally {
-      setPingLoading(false);
+      setNetLoading(false);
     }
   };
 
@@ -254,8 +369,8 @@ export default function App() {
         const candidate = { col: c, row: r };
         const result = evaluateFloorplan(
           candidate,
-          currentWalls,
-          wallLoss,
+          walls,
+          defaultWallLoss,
           floorPenalty,
           cellMeters,
           windowPenaltyDb,
@@ -276,7 +391,7 @@ export default function App() {
 
     const glassTip =
       windowCount >= 2 && glassType === 'insulated'
-        ? ' (ملاحظة هندسية: أبعِد الراوتر متراً على الأقل عن النوافذ العازلة لتجنب ارتداد الإشارة).'
+        ? ' (أبعِد الراوتر متراً عن النوافذ العازلة لتجنب ارتداد الإشارة).'
         : '';
 
     const numericBudget = parseFloat(budget) || 0;
@@ -286,8 +401,8 @@ export default function App() {
         title: `انقل الراوتر إلى النقطة (${bestRouter.col + 1}, ${bestRouter.row + 1})`,
         detail:
           bestEval.coveragePercent >= 88
-            ? `بناءً على مساحة ${numericArea} م²، جدران (${WALL_TYPES[wallType].label})، وعدد (${windowCount}) نوافذ، يكفي تعديل موقع الراوتر لإزالة المناطق الميتة مجاناً.${glassTip}`
-            : `تم تحسين التغطية مجاناً إلى ${bestEval.coveragePercent}%. بسبب (${FLOOR_TYPES[floorType].label}) وعزل النوافذ/الجدران، تحتاج ميزانية 100 ريال فأكثر لإضافة مقوٍّ.${glassTip}`,
+            ? `بناءً على مساحة ${numericArea} م² وتوزيع الجدران الحالي، يكفي تعديل موقع الراوتر لإزالة المناطق الميتة مجاناً.${glassTip}`
+            : `تم تحسين التغطية مجاناً إلى ${bestEval.coveragePercent}%. بسبب (${FLOOR_TYPES[floorType].label}) وعزل الجدران، تحتاج ميزانية 100 ريال فأكثر لإضافة مقوٍّ.${glassTip}`,
         cost: 0,
       });
       return;
@@ -301,8 +416,8 @@ export default function App() {
         const candidateExt = { col: c, row: r };
         const result = evaluateFloorplan(
           bestRouter,
-          currentWalls,
-          wallLoss,
+          walls,
+          defaultWallLoss,
           floorPenalty,
           cellMeters,
           windowPenaltyDb,
@@ -323,7 +438,7 @@ export default function App() {
     setRecommendation({
       tier: `تحسين هجين (${deviceCost} ريال ضمن ميزانيتك)`,
       title: `انقل الراوتر إلى (${bestRouter.col + 1}, ${bestRouter.row + 1}) + أضف ${deviceName} عند (${bestExt.col + 1}, ${bestExt.row + 1})`,
-      detail: `نظراً لمساحة ${numericArea} م² ووجود (${WALL_TYPES[wallType].label}) مع (${windowCount}) نوافذ (${GLASS_TYPES[glassType].label})، يرفع هذا الحل التغطية إلى ${bestWithExt.coveragePercent}% بأقل تكلفة.${glassTip}`,
+      detail: `نظراً لمساحة ${numericArea} م² وعزل الجدران/السقف، يرفع هذا الحل التغطية إلى ${bestWithExt.coveragePercent}% بأقل تكلفة.${glassTip}`,
       cost: deviceCost,
     });
   };
@@ -358,11 +473,63 @@ export default function App() {
 
         {activeTab === 'customer' ? (
           <>
-            {/* القسم الأول: بيانات الغرفة / الشقة الفعلية */}
+            {/* 1. القياس الفعلي للشبكة المتصلة */}
             <View style={styles.card}>
-              <Text style={styles.sectionTitle}>1. بيانات غرفتك أو شقتك الحالية</Text>
+              <Text style={styles.sectionTitle}>1. فحص شبكتكِ الحقيقية من الآيفون</Text>
 
-              {/* المساحة */}
+              <TouchableOpacity
+                style={styles.pingBtn}
+                onPress={runRealNetworkDiagnostics}
+                disabled={netLoading}
+              >
+                {netLoading ? (
+                  <View style={{ flexDirection: 'row-reverse', alignItems: 'center', gap: 8 }}>
+                    <ActivityIndicator color="#38BDF8" size="small" />
+                    <Text style={styles.pingBtnText}>جاري قياس السرعة والاستجابة الفعلية...</Text>
+                  </View>
+                ) : (
+                  <Text style={styles.pingBtnText}>
+                    {netMetrics
+                      ? 'إعادة فحص سرعة الإنترنت الحقيقية (Live Speed & Ping)'
+                      : 'ابدأ فحص شبكتكِ الفعلي الآن (Speed + Ping + ISP)'}
+                  </Text>
+                )}
+              </TouchableOpacity>
+
+              {netMetrics && (
+                <View style={styles.realNetBox}>
+                  <Text style={styles.ispText}>📡 المزود المتصل: {netMetrics.ispName}</Text>
+                  <View style={styles.metricsRow}>
+                    <View style={styles.metricBox}>
+                      <Text style={styles.metricLabel}>السرعة عند الراوتر</Text>
+                      <Text style={[styles.metricValue, { color: '#38BDF8' }]}>
+                        {netMetrics.downloadMbps} Mbps
+                      </Text>
+                    </View>
+                    <View style={styles.metricBox}>
+                      <Text style={styles.metricLabel}>السرعة بأضعف زاوية</Text>
+                      <Text
+                        style={[
+                          styles.metricValue,
+                          { color: cornerSpeedMbps < 15 ? '#EF4444' : '#10B981' },
+                        ]}
+                      >
+                        {cornerSpeedMbps} Mbps
+                      </Text>
+                    </View>
+                    <View style={styles.metricBox}>
+                      <Text style={styles.metricLabel}>الاستجابة (Ping)</Text>
+                      <Text style={styles.metricValue}>{netMetrics.pingMs} ms</Text>
+                    </View>
+                  </View>
+                </View>
+              )}
+            </View>
+
+            {/* 2. بيانات الغرفة / الشقة الفعلية */}
+            <View style={styles.card}>
+              <Text style={styles.sectionTitle}>2. مواصفات غرفتكِ أو شقتكِ</Text>
+
               <View style={styles.inputRow}>
                 <Text style={styles.inputLabel}>المساحة التقريبية (م²):</Text>
                 <TextInput
@@ -379,7 +546,6 @@ export default function App() {
                 />
               </View>
 
-              {/* الدور السكني */}
               <Text style={styles.subLabel}>الدور وموقع الراوتر:</Text>
               <View style={styles.chipWrap}>
                 {Object.keys(FLOOR_TYPES).map((key) => (
@@ -403,20 +569,15 @@ export default function App() {
                   </TouchableOpacity>
                 ))}
               </View>
-              <Text style={styles.hintText}>• التأثير المحسوب: {FLOOR_TYPES[floorType].note}</Text>
+              <Text style={styles.hintText}>• {FLOOR_TYPES[floorType].note}</Text>
 
-              {/* نوع الجدران */}
               <Text style={[styles.subLabel, { marginTop: 10 }]}>نوع الجدران السائد:</Text>
               <View style={styles.chipWrap}>
                 {Object.keys(WALL_TYPES).map((key) => (
                   <TouchableOpacity
                     key={key}
                     style={[styles.choiceChip, wallType === key && styles.choiceChipActive]}
-                    onPress={() => {
-                      setWallType(key);
-                      setExtenderPos(null);
-                      setRecommendation(null);
-                    }}
+                    onPress={() => handleDefaultWallTypeChange(key)}
                   >
                     <Text
                       style={[
@@ -429,18 +590,14 @@ export default function App() {
                   </TouchableOpacity>
                 ))}
               </View>
-              <Text style={styles.hintText}>• معامل العزل: {WALL_TYPES[wallType].desc}</Text>
+              <Text style={styles.hintText}>• {WALL_TYPES[wallType].desc}</Text>
 
-              {/* عدد النوافذ ونوع الزجاج */}
-              <Text style={[styles.subLabel, { marginTop: 10 }]}>عدد النوافذ (الدرايش) في المكان:</Text>
+              <Text style={[styles.subLabel, { marginTop: 10 }]}>عدد النوافذ (الدرايش):</Text>
               <View style={styles.chipWrap}>
                 {WINDOW_COUNTS.map((num) => (
                   <TouchableOpacity
                     key={num}
-                    style={[
-                      styles.numChip,
-                      windowCount === num && styles.choiceChipActive,
-                    ]}
+                    style={[styles.numChip, windowCount === num && styles.choiceChipActive]}
                     onPress={() => {
                       setWindowCount(num);
                       setExtenderPos(null);
@@ -486,12 +643,13 @@ export default function App() {
                   </View>
                 </>
               )}
-              <Text style={styles.hintText}>• تأثير النوافذ: {windowEffectSummary}</Text>
+              <Text style={styles.hintText}>• {windowEffectSummary}</Text>
             </View>
 
-            {/* القسم الثاني: الخريطة الحرارية */}
+            {/* 3. الخريطة التفاعلية ورسم الجدران باللمس */}
             <View style={styles.card}>
-              <Text style={styles.sectionTitle}>2. المخطط الحراري (المس الخريطة لتحريك الراوتر)</Text>
+              <Text style={styles.sectionTitle}>3. مخطط الغرفة التفاعلي (ارسم الجدران أو حرّك الراوتر)</Text>
+
               <View style={styles.chipWrap}>
                 {Object.keys(LAYOUT_SHAPES).map((key) => (
                   <TouchableOpacity
@@ -511,6 +669,46 @@ export default function App() {
                 ))}
               </View>
 
+              {/* أدوات اللمس على الخريطة */}
+              <Text style={[styles.subLabel, { marginTop: 8 }]}>أداة اللمس على الخريطة:</Text>
+              <View style={styles.chipWrap}>
+                <TouchableOpacity
+                  style={[styles.toolChip, mapTool === 'router' && styles.toolChipActive]}
+                  onPress={() => setMapTool('router')}
+                >
+                  <Text style={[styles.toolText, mapTool === 'router' && styles.toolTextActive]}>
+                    📡 تحريك الراوتر
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.toolChip, mapTool === 'concrete' && styles.toolChipActive]}
+                  onPress={() => setMapTool('concrete')}
+                >
+                  <Text style={[styles.toolText, mapTool === 'concrete' && styles.toolTextActive]}>
+                    🧱 جدار خرساني
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.toolChip, mapTool === 'gypsum' && styles.toolChipActive]}
+                  onPress={() => setMapTool('gypsum')}
+                >
+                  <Text style={[styles.toolText, mapTool === 'gypsum' && styles.toolTextActive]}>
+                    ⬜ جدار جبس
+                  </Text>
+                </TouchableOpacity>
+                {walls.length > 0 && (
+                  <TouchableOpacity
+                    style={styles.clearBtn}
+                    onPress={() => {
+                      setWalls([]);
+                      setExtenderPos(null);
+                    }}
+                  >
+                    <Text style={styles.clearBtnText}>مسح الجدران</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
               <View style={styles.mapWrapper}>
                 <View style={styles.gridContainer}>
                   {stats.grid.map((rowArr, rIdx) => (
@@ -526,10 +724,7 @@ export default function App() {
                           <TouchableOpacity
                             key={cell.col}
                             activeOpacity={0.7}
-                            onPress={() => {
-                              setRouterPos({ col: cell.col, row: cell.row });
-                              setExtenderPos(null);
-                            }}
+                            onPress={() => handleCellPress(cell.col, cell.row)}
                             style={[
                               styles.cell,
                               { backgroundColor: getSignalColor(cell.rssi) },
@@ -543,12 +738,16 @@ export default function App() {
                     </View>
                   ))}
 
-                  {currentWalls.map((w, idx) => {
+                  {walls.map((w) => {
                     const cellSize = 24;
                     const isVertical = w.x1 === w.x2;
+                    const wallColor =
+                      w.material && WALL_TYPES[w.material]
+                        ? WALL_TYPES[w.material].color
+                        : '#0F172A';
                     return (
                       <View
-                        key={idx}
+                        key={w.id}
                         pointerEvents="none"
                         style={{
                           position: 'absolute',
@@ -556,12 +755,7 @@ export default function App() {
                           top: w.y1 * cellSize - (isVertical ? 0 : 2),
                           width: isVertical ? 4 : (w.x2 - w.x1) * cellSize,
                           height: isVertical ? (w.y2 - w.y1) * cellSize : 4,
-                          backgroundColor:
-                            wallType === 'concrete'
-                              ? '#0F172A'
-                              : wallType === 'brick'
-                              ? '#334155'
-                              : '#64748B',
+                          backgroundColor: wallColor,
                         }}
                       />
                     );
@@ -593,19 +787,9 @@ export default function App() {
               </View>
             </View>
 
-            {/* القسم الثالث: القياس الفعلي والمحرك المالي */}
+            {/* 4. المحرك المالي الذكي */}
             <View style={styles.card}>
-              <Text style={styles.sectionTitle}>3. القياس الفعلي والمحرك المالي (Zero-Cost First)</Text>
-
-              <TouchableOpacity style={styles.pingBtn} onPress={runLivePingTest}>
-                <Text style={styles.pingBtnText}>
-                  {pingLoading
-                    ? 'جاري قياس استجابة الشبكة...'
-                    : pingMs
-                    ? `استجابة الشبكة الفعلية (Ping): ${pingMs} ms (اضغط لإعادة القياس)`
-                    : 'قياس استجابة الشبكة الفعلي من الآيفون (Live Ping)'}
-                </Text>
-              </TouchableOpacity>
+              <Text style={styles.sectionTitle}>4. المحرك المالي الذكي (Zero-Cost First)</Text>
 
               <View style={styles.inputRow}>
                 <Text style={styles.inputLabel}>ميزانيتك القصوى (ريال):</Text>
@@ -646,6 +830,16 @@ export default function App() {
                       {stats.avgRssi} dBm
                     </Text>
                   </Text>
+                  {netMetrics && (
+                    <Text style={styles.compareText}>
+                      • السرعة بأضعف زاوية ارتفعت من{' '}
+                      {Math.max(2, Math.round(netMetrics.downloadMbps * baselineStats.retentionRatio))}{' '}
+                      Mbps إلى{' '}
+                      <Text style={{ fontWeight: 'bold', color: '#38BDF8' }}>
+                        {cornerSpeedMbps} Mbps
+                      </Text>
+                    </Text>
+                  )}
                   <Text style={styles.compareText}>
                     • التكلفة الفعلية: {recommendation.cost} ريال فقط
                   </Text>
@@ -657,7 +851,7 @@ export default function App() {
           <View style={styles.card}>
             <Text style={styles.sectionTitle}>لوحة الأثر التشغيلي لشركة الاتصالات</Text>
             <Text style={styles.recDetail}>
-              يحوّل Xtend AI شكاوى ضعف الواي فاي المنزلية إلى تشخيص ذاتي دقيق بناءً على مساحة المنزل ونوع البناء والنوافذ قبل فتح تذكرة صيانة:
+              يفصل Xtend AI بين مشاكل سرعة الخط الخارجي ومشاكل عزل الجدران الداخلية قبل فتح تذكرة صيانة ميدانية:
             </Text>
 
             <View style={styles.kpiCard}>
@@ -675,9 +869,9 @@ export default function App() {
             </View>
 
             <View style={styles.kpiCard}>
-              <Text style={styles.kpiNumber}>تقرير هندسي جاهز</Text>
+              <Text style={styles.kpiNumber}>تشخيص مزدوج جاهز</Text>
               <Text style={styles.kpiDesc}>
-                في حال تعذر الحل الذاتي، يُرسل التطبيق مساحة المنزل ونوع الجدران والنوافذ وخريطة dBm مباشرة لنظام الدعم الفني
+                في حال تعذر الحل الذاتي، يُرسل التطبيق سرعة الخط الفعلية + خريطة الجدران وdBm مباشرة لنظام الدعم الفني
               </Text>
             </View>
           </View>
@@ -730,6 +924,19 @@ const styles = StyleSheet.create({
     textAlign: 'right',
     marginTop: 4,
   },
+  realNetBox: {
+    backgroundColor: '#0F172A',
+    borderRadius: 12,
+    padding: 10,
+    marginTop: 4,
+  },
+  ispText: {
+    color: '#E2E8F0',
+    fontSize: 12,
+    fontWeight: '700',
+    textAlign: 'right',
+    marginBottom: 6,
+  },
   inputRow: {
     flexDirection: 'row-reverse',
     alignItems: 'center',
@@ -775,6 +982,27 @@ const styles = StyleSheet.create({
   choiceChipActive: { backgroundColor: '#38BDF8' },
   choiceChipText: { color: '#E2E8F0', fontSize: 12, fontWeight: '600' },
   choiceChipTextActive: { color: '#0F172A', fontWeight: '700' },
+  toolChip: {
+    backgroundColor: '#0F172A',
+    borderWidth: 1,
+    borderColor: '#475569',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  toolChipActive: {
+    backgroundColor: '#0284C7',
+    borderColor: '#38BDF8',
+  },
+  toolText: { color: '#CBD5E1', fontSize: 12, fontWeight: '600' },
+  toolTextActive: { color: '#FFFFFF', fontWeight: '700' },
+  clearBtn: {
+    backgroundColor: 'rgba(239,68,68,0.2)',
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  clearBtnText: { color: '#FCA5A5', fontSize: 12, fontWeight: '700' },
   mapWrapper: { alignItems: 'center', marginVertical: 8 },
   gridContainer: {
     width: 288,
@@ -803,24 +1031,24 @@ const styles = StyleSheet.create({
   metricsRow: {
     flexDirection: 'row-reverse',
     justifyContent: 'space-between',
-    marginTop: 14,
+    marginTop: 10,
     gap: 8,
   },
   metricBox: {
     flex: 1,
     backgroundColor: '#0F172A',
-    padding: 10,
+    padding: 9,
     borderRadius: 10,
     alignItems: 'center',
   },
-  metricLabel: { color: '#94A3B8', fontSize: 11, marginBottom: 4 },
-  metricValue: { color: '#F8FAFC', fontSize: 16, fontWeight: '800' },
+  metricLabel: { color: '#94A3B8', fontSize: 10, marginBottom: 4, textAlign: 'center' },
+  metricValue: { color: '#F8FAFC', fontSize: 15, fontWeight: '800' },
   pingBtn: {
     backgroundColor: '#334155',
     padding: 12,
     borderRadius: 10,
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: 8,
   },
   pingBtnText: { color: '#38BDF8', fontWeight: '700', fontSize: 13 },
   optimizeBtn: {
