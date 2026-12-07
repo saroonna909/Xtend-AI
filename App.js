@@ -64,12 +64,12 @@ const STRINGS = {
     tagline: 'تغطية أقوى.. وإنفاق أذكى',
     tabCustomer: 'العميل',
     tabIsp: 'مزود الخدمة',
-    // أسماء صفحات الخدمات المنفصلة
+    // صفحات الخدمات المنفصلة
     pageNavNetwork: '1. الشبكة',
     pageNavSpace: '2. المكان',
     pageNavMap: '3. مجسم 3D',
     pageNavOptimize: '4. التحسين',
-    nextToSpace: 'التالي: بيانات المكان والمسح البصري ←',
+    nextToSpace: 'التالي: بيانات المكان والمسح ←',
     nextToMap: 'التالي: مجسم الغرفة التفاعلي 3D ←',
     nextToOptimize: 'التالي: التحسين الذكي ←',
     viewOnMapBtn: 'معاينة التوزيع على مجسم 3D',
@@ -97,9 +97,20 @@ const STRINGS = {
     routerSpeed: 'عند الراوتر',
     cornerSpeed: 'أضعف زاوية',
     pingLabel: 'الاستجابة',
-    // 2. بيانات المكان والمسح البصري
-    secSpace: '2. بيانات المكان والمسح البصري',
+    // 2. بيانات المكان والمسح
+    secSpace: '2. بيانات المكان والمسح',
+    btnWalkScan: '🚶‍♀️ امشِ في الغرفة لالتقاط أفضل مكان للشبكة',
     btnCameraScan: '📷 تصوير الغرفة وتحويلها إلى مجسم 3D',
+    walkScannedNote: '✓ تم مسح الغرفة بالمشي ({steps} خطوات) • أفضل مكان للشبكة: {bestPlace}',
+    walkTitle: 'مسح الغرفة بالمشي والتقاط الإشارة',
+    walkSubtitle: 'امشِ في أرجاء الغرفة؛ يلتقط الجوال خطواتك واتجاهك ويحدد أقوى نقطة للشبكة',
+    walkStepsLabel: 'الخطوات',
+    walkHeadingLabel: 'الاتجاه',
+    walkSignalLabel: 'قوة الشبكة الآن',
+    walkBestSpotLabel: 'أقوى نقطة التُقطت حتى الآن',
+    walkStepBtn: '+ خطوة للأمام',
+    walkTurnBtn: '↻ انعطاف 90°',
+    walkFinishBtn: '✓ اعتماد المسح وبناء المجسم 3D',
     cameraScannedNote:
       '✓ تم تحليل الصورة وبناء مجسم 3D بأبعاد الغرفة ({w}م × {l}م = {area} م²)',
     scannedPreviewLabel: 'صورة الغرفة الملتقطة ← التحويل ثلاثي الأبعاد',
@@ -216,7 +227,7 @@ const STRINGS = {
     pageNavSpace: '2. Space',
     pageNavMap: '3. 3D Room',
     pageNavOptimize: '4. Optimize',
-    nextToSpace: 'Next: Space & Vision Scan →',
+    nextToSpace: 'Next: Space & Room Scan →',
     nextToMap: 'Next: Interactive 3D Room →',
     nextToOptimize: 'Next: Smart Optimizer →',
     viewOnMapBtn: 'Preview Placement on 3D Room',
@@ -245,8 +256,19 @@ const STRINGS = {
     cornerSpeed: 'Weakest Corner',
     pingLabel: 'Ping',
     // 2. Space
-    secSpace: '2. Space & Vision Scan',
+    secSpace: '2. Space & Room Scan',
+    btnWalkScan: '🚶‍♀️ Walk Room to Capture Best Wi-Fi Spot',
     btnCameraScan: '📷 Capture Room & Build 3D Model',
+    walkScannedNote: '✓ Walk scan complete ({steps} steps) • Best Wi-Fi spot: {bestPlace}',
+    walkTitle: 'Walk-Through Signal & Room Scanner',
+    walkSubtitle: 'Walk around your room; sensors track steps & heading to pinpoint the best signal spot',
+    walkStepsLabel: 'Steps',
+    walkHeadingLabel: 'Heading',
+    walkSignalLabel: 'Live Signal',
+    walkBestSpotLabel: 'Best Spot Captured So Far',
+    walkStepBtn: '+ Step Forward',
+    walkTurnBtn: '↻ Turn 90°',
+    walkFinishBtn: '✓ Apply Scan & Build 3D Room',
     cameraScannedNote:
       '✓ Photo analyzed: 3D room generated ({w}m × {l}m = {area} m²)',
     scannedPreviewLabel: 'Captured Room Photo → 3D Spatial Model',
@@ -870,6 +892,7 @@ function IsometricRoom3D({
   elements,
   routerPos,
   extenderPos,
+  walkPath,
   cols,
   rows,
   widthM,
@@ -992,6 +1015,31 @@ function IsometricRoom3D({
           );
         })
       )}
+
+      {/* مسار المشي داخل الغرفة على الأرضية */}
+      {walkPath &&
+        walkPath.map((pt, idx) => {
+          const c = Math.min(cols - 1, Math.max(0, pt.col));
+          const r = Math.min(rows - 1, Math.max(0, pt.row));
+          const isoPt = toIso(c + 0.5, r + 0.5);
+          return (
+            <View
+              key={`wk_${idx}`}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: isoPt.x - 3.5,
+                top: isoPt.y - 3.5,
+                width: 7,
+                height: 7,
+                borderRadius: 3.5,
+                backgroundColor: '#38BDF8',
+                borderWidth: 1,
+                borderColor: '#FFFFFF',
+              }}
+            />
+          );
+        })}
 
       <View
         pointerEvents="none"
@@ -1150,8 +1198,18 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsPage, setSettingsPage] = useState('main');
 
-  // التنقل بين صفحات الخدمات الأربع في واجهة العميل
+  // التنقل بين صفحات الخدمات الأربع
   const [servicePage, setServicePage] = useState('network'); // 'network' | 'space' | 'map' | 'optimize'
+
+  // حالات المسح بالمشي في الغرفة (حساسات الحركة + قياس الإشارة الحي)
+  const [walkModalOpen, setWalkModalOpen] = useState(false);
+  const [walkSteps, setWalkSteps] = useState(0);
+  const [walkHeading, setWalkHeading] = useState(0);
+  const [walkCursor, setWalkCursor] = useState({ col: 1, row: 1 });
+  const [walkPath, setWalkPath] = useState([{ col: 1, row: 1, score: 88, pingMs: 22 }]);
+  const [bestWalkPoint, setBestWalkPoint] = useState({ col: 1, row: 1, score: 88, pingMs: 22 });
+  const [walkSummaryInfo, setWalkSummaryInfo] = useState(null);
+  const lastStepTimestampRef = useRef(0);
 
   const [permission, requestPermission] = useCameraPermissions();
   const [cameraOpen, setCameraOpen] = useState(false);
@@ -1266,6 +1324,131 @@ export default function App() {
       annualHardwareMarginMillion,
     };
   }, [monthlyTickets]);
+
+  // تشغيل حساسات المشي والاتجاه في الجوال أثناء فتح نافذة المسح بالمشي
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !walkModalOpen) return;
+
+    const handleOrientation = (event) => {
+      if (typeof event.alpha === 'number') {
+        setWalkHeading(Math.round(event.alpha));
+      }
+    };
+
+    const handleMotion = (event) => {
+      const acc = event.accelerationIncludingGravity;
+      if (!acc) return;
+      const magnitude = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+      const now = Date.now();
+      if (magnitude > 12.8 && now - lastStepTimestampRef.current > 650) {
+        lastStepTimestampRef.current = now;
+        recordWalkStep();
+      }
+    };
+
+    window.addEventListener('deviceorientation', handleOrientation);
+    window.addEventListener('devicemotion', handleMotion);
+
+    return () => {
+      window.removeEventListener('deviceorientation', handleOrientation);
+      window.removeEventListener('devicemotion', handleMotion);
+    };
+  }, [walkModalOpen, walkHeading]);
+
+  const recordWalkStep = async (overrideHeading = null) => {
+    const headingDeg = overrideHeading !== null ? overrideHeading : walkHeading;
+    const rad = (headingDeg * Math.PI) / 180;
+    const dx = Math.round(Math.cos(rad));
+    const dy = Math.round(Math.sin(rad));
+
+    const nextCol = Math.min(
+      roomDimensions.cols - 1,
+      Math.max(0, walkCursor.col + (dx === 0 && dy === 0 ? 1 : dx))
+    );
+    const nextRow = Math.min(roomDimensions.rows - 1, Math.max(0, walkCursor.row + dy));
+
+    setWalkSteps((prev) => prev + 1);
+    setWalkCursor({ col: nextCol, row: nextRow });
+
+    // قياس زمن الاستجابة الفعلي في هذه النقطة + حساب جودة التغطية
+    let livePing = 24;
+    try {
+      const t0 = Date.now();
+      await fetch(`https://speed.cloudflare.com/__down?bytes=100&t=${t0}`, { cache: 'no-store' });
+      livePing = Math.max(8, Date.now() - t0);
+    } catch (_) {}
+
+    const rssiAtSpot = calculateSignalAt(
+      nextCol,
+      nextRow,
+      routerPos,
+      elements,
+      defaultWallLoss,
+      floorPenalty,
+      cellMeters,
+      glassType
+    );
+    const spatialScore = Math.max(15, Math.min(99, Math.round(((rssiAtSpot + 90) / 52) * 100)));
+    const pingBonus = livePing < 35 ? 4 : livePing > 90 ? -8 : 0;
+    const totalScore = Math.max(12, Math.min(99, spatialScore + pingBonus));
+
+    const pointData = { col: nextCol, row: nextRow, score: totalScore, pingMs: livePing };
+    setWalkPath((prev) => [...prev.slice(-30), pointData]);
+
+    setBestWalkPoint((prevBest) => (totalScore >= prevBest.score ? pointData : prevBest));
+  };
+
+  const handleOpenWalkScan = async () => {
+    if (Platform.OS === 'web') {
+      try {
+        if (
+          typeof DeviceMotionEvent !== 'undefined' &&
+          typeof DeviceMotionEvent.requestPermission === 'function'
+        ) {
+          await DeviceMotionEvent.requestPermission();
+        }
+        if (
+          typeof DeviceOrientationEvent !== 'undefined' &&
+          typeof DeviceOrientationEvent.requestPermission === 'function'
+        ) {
+          await DeviceOrientationEvent.requestPermission();
+        }
+      } catch (_) {}
+    }
+
+    const startPt = { col: routerPos.col, row: routerPos.row, score: 86, pingMs: 22 };
+    setWalkSteps(0);
+    setWalkHeading(0);
+    setWalkCursor({ col: startPt.col, row: startPt.row });
+    setWalkPath([startPt]);
+    setBestWalkPoint(startPt);
+    setWalkModalOpen(true);
+  };
+
+  const handleFinishWalkScan = () => {
+    const newRouterPos = { col: bestWalkPoint.col, row: bestWalkPoint.row };
+    setRouterPos(newRouterPos);
+    setExtenderPos(null);
+    resetOptimizationComparison();
+
+    const bestLoc = describeGridLocation(
+      bestWalkPoint.col,
+      bestWalkPoint.row,
+      roomDimensions.cols,
+      roomDimensions.rows,
+      elements,
+      lang
+    );
+
+    setWalkSummaryInfo({
+      steps: Math.max(1, walkSteps),
+      bestPlace: bestLoc.placeName,
+      score: bestWalkPoint.score,
+    });
+    setWalkModalOpen(false);
+    setViewMode('3d');
+    setServicePage('map');
+  };
 
   useEffect(() => {
     if (Platform.OS !== 'web') return;
@@ -1426,6 +1609,7 @@ export default function App() {
     setRouterPos(shape.initialRouter);
     setExtenderPos(null);
     setScannedPhotoUri(null);
+    setWalkSummaryInfo(null);
     resetOptimizationComparison();
   };
 
@@ -1672,6 +1856,20 @@ export default function App() {
     return [...wallsOnly, ...windowsOnly];
   }, [elements]);
 
+  const bestWalkLocText = useMemo(() => {
+    return describeGridLocation(
+      bestWalkPoint.col,
+      bestWalkPoint.row,
+      roomDimensions.cols,
+      roomDimensions.rows,
+      elements,
+      lang
+    ).placeName;
+  }, [bestWalkPoint, roomDimensions.cols, roomDimensions.rows, elements, lang]);
+
+  const currentWalkScore =
+    walkPath.length > 0 ? walkPath[walkPath.length - 1].score : 86;
+
   const openSettings = () => {
     setSettingsPage('main');
     setSettingsOpen(true);
@@ -1717,7 +1915,6 @@ export default function App() {
         </View>
 
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          {/* التبديل بين العميل ومزود الخدمة */}
           <View
             style={[
               styles.tabRow,
@@ -1943,19 +2140,52 @@ export default function App() {
                 </View>
               )}
 
-              {/* الصفحة 2: بيانات المكان والمسح البصري */}
+              {/* الصفحة 2: بيانات المكان والمسح بالمشي أو التصوير */}
               {servicePage === 'space' && (
                 <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                   <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                     {t.secSpace}
                   </Text>
 
+                  {/* زر المشي في الغرفة لالتقاط أفضل مكان للشبكة */}
                   <TouchableOpacity
-                    style={[styles.cameraScanBtn, { backgroundColor: theme.accentBg }]}
+                    style={[styles.cameraScanBtn, { backgroundColor: theme.accentBg, marginBottom: 8 }]}
+                    onPress={handleOpenWalkScan}
+                  >
+                    <Text style={styles.cameraScanBtnText}>{t.btnWalkScan}</Text>
+                  </TouchableOpacity>
+
+                  {/* زر تصوير الغرفة وتحويلها إلى مجسم 3D */}
+                  <TouchableOpacity
+                    style={[
+                      styles.primaryOutlineBtn,
+                      { borderColor: theme.accent, backgroundColor: theme.surface },
+                    ]}
                     onPress={handleOpenCamera}
                   >
-                    <Text style={styles.cameraScanBtnText}>{t.btnCameraScan}</Text>
+                    <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
+                      {t.btnCameraScan}
+                    </Text>
                   </TouchableOpacity>
+
+                  {walkSummaryInfo && (
+                    <View
+                      style={[
+                        styles.scannedPreviewCard,
+                        {
+                          flexDirection: rowDir,
+                          backgroundColor: theme.surface,
+                          borderColor: theme.success,
+                        },
+                      ]}
+                    >
+                      <Text style={[styles.scannedSuccessText, { color: theme.success, textAlign }]}>
+                        {t.walkScannedNote
+                          .replace('{steps}', String(walkSummaryInfo.steps))
+                          .replace('{bestPlace}', walkSummaryInfo.bestPlace)}
+                      </Text>
+                    </View>
+                  )}
 
                   {scannedPhotoUri && (
                     <View
@@ -2324,6 +2554,7 @@ export default function App() {
                         elements={elements}
                         routerPos={activeRouterPos}
                         extenderPos={activeExtenderPos}
+                        walkPath={walkSummaryInfo ? walkPath : null}
                         cols={roomDimensions.cols}
                         rows={roomDimensions.rows}
                         widthM={roomDimensions.widthM}
@@ -2743,6 +2974,116 @@ export default function App() {
           )}
         </ScrollView>
       </View>
+
+      {/* نافذة المسح بالمشي والتقاط أفضل مكان للشبكة في الغرفة */}
+      <Modal
+        visible={walkModalOpen}
+        animationType="slide"
+        onRequestClose={() => setWalkModalOpen(false)}
+      >
+        <View style={[styles.cameraContainer, { backgroundColor: '#090E1A' }]}>
+          <SafeAreaView style={styles.cameraOverlay}>
+            <View style={[styles.cameraTopBar, { flexDirection: rowDir }]}>
+              <Text style={styles.cameraTitleText}>{t.walkTitle}</Text>
+              <TouchableOpacity
+                onPress={() => setWalkModalOpen(false)}
+                style={styles.cameraCloseBtn}
+              >
+                <Text style={styles.cameraCloseText}>{t.close}</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.walkRadarWrapper}>
+              {/* شبكة رادار الغرفة الحية */}
+              <View style={styles.walkRadarBox}>
+                {walkPath.map((pt, index) => {
+                  const isCurrent = index === walkPath.length - 1;
+                  const isBest =
+                    pt.col === bestWalkPoint.col && pt.row === bestWalkPoint.row;
+                  return (
+                    <View
+                      key={index}
+                      style={{
+                        position: 'absolute',
+                        left: 16 + pt.col * 18,
+                        top: 16 + pt.row * 18,
+                        width: isCurrent || isBest ? 14 : 8,
+                        height: isCurrent || isBest ? 14 : 8,
+                        borderRadius: 7,
+                        backgroundColor: isBest
+                          ? '#10B981'
+                          : isCurrent
+                          ? '#38BDF8'
+                          : pt.score >= 70
+                          ? '#34D399'
+                          : '#F59E0B',
+                        borderWidth: isCurrent || isBest ? 2 : 0,
+                        borderColor: '#FFFFFF',
+                      }}
+                    />
+                  );
+                })}
+              </View>
+
+              {/* مؤشرات الحساسات المباشرة */}
+              <View style={[styles.walkStatsRow, { flexDirection: rowDir }]}>
+                <View style={styles.walkStatCard}>
+                  <Text style={styles.walkStatLabel}>{t.walkStepsLabel}</Text>
+                  <Text style={styles.walkStatVal}>{walkSteps}</Text>
+                </View>
+                <View style={styles.walkStatCard}>
+                  <Text style={styles.walkStatLabel}>{t.walkHeadingLabel}</Text>
+                  <Text style={styles.walkStatVal}>{walkHeading}°</Text>
+                </View>
+                <View style={styles.walkStatCard}>
+                  <Text style={styles.walkStatLabel}>{t.walkSignalLabel}</Text>
+                  <Text style={[styles.walkStatVal, { color: '#10B981' }]}>
+                    {currentWalkScore}%
+                  </Text>
+                </View>
+              </View>
+
+              {/* بطاقة أقوى نقطة التقطها الجوال أثناء المشي */}
+              <View style={styles.walkBestCard}>
+                <Text style={styles.walkBestLabel}>📡 {t.walkBestSpotLabel}</Text>
+                <Text style={styles.walkBestValue}>
+                  {bestWalkLocText} ({bestWalkPoint.score}%)
+                </Text>
+              </View>
+
+              <Text style={styles.scanFrameHint}>{t.walkSubtitle}</Text>
+            </View>
+
+            <View style={styles.cameraBottomBar}>
+              <View style={[styles.walkCtrlRow, { flexDirection: rowDir }]}>
+                <TouchableOpacity
+                  style={styles.walkCtrlBtn}
+                  onPress={() => recordWalkStep()}
+                >
+                  <Text style={styles.walkCtrlText}>{t.walkStepBtn}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.walkCtrlBtn}
+                  onPress={() => {
+                    const nextDeg = (walkHeading + 90) % 360;
+                    setWalkHeading(nextDeg);
+                    recordWalkStep(nextDeg);
+                  }}
+                >
+                  <Text style={styles.walkCtrlText}>{t.walkTurnBtn}</Text>
+                </TouchableOpacity>
+              </View>
+
+              <TouchableOpacity
+                style={[styles.cameraCaptureBtn, { backgroundColor: '#10B981', marginTop: 10 }]}
+                onPress={handleFinishWalkScan}
+              >
+                <Text style={styles.cameraCaptureText}>{t.walkFinishBtn}</Text>
+              </TouchableOpacity>
+            </View>
+          </SafeAreaView>
+        </View>
+      </Modal>
 
       {/* شاشة المسح البصري بالكاميرا 3D */}
       <Modal
@@ -3288,7 +3629,7 @@ const styles = StyleSheet.create({
   cameraScanBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
   scannedPreviewCard: {
     marginTop: 10,
-    padding: 8,
+    padding: 10,
     borderRadius: 12,
     borderWidth: 1.2,
     alignItems: 'center',
@@ -3472,6 +3813,65 @@ const styles = StyleSheet.create({
   kpiBox: { padding: 14, borderRadius: 12, marginBottom: 10 },
   kpiNum: { fontSize: 21, fontWeight: '800', marginBottom: 4 },
   kpiText: { fontSize: 13 },
+  // أنماط نافذة المسح بالمشي
+  walkRadarWrapper: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+  },
+  walkRadarBox: {
+    width: 212,
+    height: 212,
+    borderRadius: 20,
+    borderWidth: 2,
+    borderColor: '#38BDF8',
+    backgroundColor: '#131C2E',
+    position: 'relative',
+  },
+  walkStatsRow: {
+    gap: 10,
+    width: '100%',
+    maxWidth: 360,
+  },
+  walkStatCard: {
+    flex: 1,
+    backgroundColor: '#131C2E',
+    borderWidth: 1,
+    borderColor: '#22304A',
+    paddingVertical: 10,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  walkStatLabel: { color: '#94A3B8', fontSize: 11, marginBottom: 2 },
+  walkStatVal: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+  walkBestCard: {
+    width: '100%',
+    maxWidth: 360,
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+    borderWidth: 1,
+    borderColor: '#10B981',
+    padding: 12,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  walkBestLabel: { color: '#10B981', fontSize: 12, fontWeight: '800', marginBottom: 3 },
+  walkBestValue: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '800', textAlign: 'center' },
+  walkCtrlRow: {
+    width: '100%',
+    maxWidth: 360,
+    gap: 10,
+  },
+  walkCtrlBtn: {
+    flex: 1,
+    backgroundColor: '#1E293B',
+    borderWidth: 1,
+    borderColor: '#38BDF8',
+    paddingVertical: 11,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  walkCtrlText: { color: '#38BDF8', fontSize: 13, fontWeight: '800' },
+  // أنماط الكاميرا
   cameraContainer: { flex: 1, backgroundColor: '#000000' },
   cameraOverlay: {
     flex: 1,
@@ -3575,7 +3975,7 @@ const styles = StyleSheet.create({
   },
   scanFrameHint: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 13.5,
     fontWeight: '700',
     textAlign: 'center',
     backgroundColor: 'rgba(15,23,42,0.75)',
