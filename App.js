@@ -62,359 +62,191 @@ const THEMES = {
 const STRINGS = {
   ar: {
     tagline: 'تغطية أقوى.. وإنفاق أذكى',
-    tabCustomer: 'العميل',
-    tabIsp: 'مزود الخدمة',
-    secNetwork: '1. فحص الشبكة',
-    btnScan: 'فحص سرعة الإنترنت الآن',
+    modeCustomer: 'العميل',
+    modeIsp: 'المشغّل',
+    navScan: '1. الفحص',
+    navAr: '2. مسح AR',
+    navOptimize: '3. الحل',
+    scanTitle: 'فحص الشبكة',
+    btnScan: 'ابدأ الفحص',
     btnRescan: 'إعادة الفحص',
     scanning: 'جاري القياس...',
-    explainToggleOpen: 'ℹ️ شرح مؤشرات فحص الشبكة',
-    explainToggleClose: '▲ إخفاء شرح المؤشرات',
-    explainRouterTitle: '• السرعة عند الراوتر (Mbps):',
-    explainRouterDesc:
-      'تقيس السرعة الفعلية الواصلة من مزود الخدمة إلى جهازك مباشرة بدون عوائق.',
-    explainCornerTitle: '• السرعة في أضعف زاوية (Mbps):',
-    explainCornerDesc:
-      'تحسب السرعة المتبقية في أبعد زاوية بالغرفة بعد اختراق الإشارة للجدران والزجاج والمسافة.',
-    explainPingTitle: '• الاستجابة / البنق (ms):',
-    explainPingDesc:
-      'سرعة استجابة الشبكة بالملي ثانية؛ أقل من 30 ms ممتاز للألعاب والاجتماعات، وأعلى من 80 ms يسبب تقطيعاً.',
-    explainDiagGood:
-      'التشخيص: إشارة الغرفة متوازنة وتستفيد من معظم سرعة خط الإنترنت.',
-    explainDiagWallLoss:
-      'التشخيص: خط الإنترنت سريع عند الراوتر، لكن العوازل تستهلك جزءاً كبيراً من السرعة في الزوايا — استخدم التحسين الذكي بالأسفل.',
-    ispLabel: 'المزود',
     routerSpeed: 'عند الراوتر',
     cornerSpeed: 'أضعف زاوية',
     pingLabel: 'الاستجابة',
-    secSpace: '2. بيانات المكان والمسح البصري',
-    btnCameraScan: '📷 تصوير الغرفة وتحويلها إلى مجسم 3D',
-    cameraScannedNote:
-      '✓ تم تحليل الصورة وبناء مجسم 3D بأبعاد الغرفة ({w}م × {l}م = {area} م²)',
-    scannedPreviewLabel: 'صورة الغرفة الملتقطة ← التحويل ثلاثي الأبعاد',
-    camTitle: 'ماسح الغرفة البصري 3D',
-    camSubtitle: 'وجّه الكاميرا نحو الغرفة والجدران ثم التقط الصورة لبناء المجسم 3D',
-    camCaptureNow: '📸 التقاط الصورة وبناء المجسم 3D',
-    camUploadFallback: '🖼️ التقاط بكاميرا الجوال / اختيار صورة',
-    camAnalyzing: 'جاري تحليل أبعاد الغرفة والجدران من الصورة...',
-    areaLabel: 'المساحة (م²)',
-    floorLabel: 'موقع الراوتر',
-    floors: {
-      ground: 'نفس الدور',
-      apartment: 'شقة (تداخل جيران)',
-      otherFloor: 'بدور آخر',
-    },
+    nextToAr: 'التالي: مسح الغرفة AR ←',
+    arTitle: 'المسح المكاني AR',
+    btnOpenAr: '🚶‍♂️ امشِ لمسح الغرفة (AR)',
+    btnDemoWalk: '⚡ محاكاة المشي (Demo)',
+    arScannedBadge: '✓ تم المسح ({w}م × {l}م • {area} م²)',
+    arCamHeader: 'رادار المشي AR',
+    arStepLabel: 'الخطوات',
+    arHeadingLabel: 'الاتجاه',
+    arSignalLabel: 'الإشارة',
+    arInstruction: 'تحرّك في أرجاء الغرفة لقياس الإشارة واكتشاف الجدران تلقائياً',
+    arStepBtn: '+ خطوة للأمام',
+    arTurnBtn: '↻ انعطاف 90°',
+    arFinishBtn: '✓ إنشاء المجسم 3D',
     wallLabel: 'نوع الجدران',
-    walls: {
-      concrete: 'خرسانة',
-      brick: 'طوب',
-      gypsum: 'جبس',
-    },
-    glassLabel: 'زجاج النوافذ',
-    glasses: {
-      standard: 'عادي',
-      insulated: 'دبل جلاس عازل',
-    },
-    secMap: '3. مجسم الغرفة التفاعلي 3D',
-    view3D: '🏠 مجسم 3D',
-    view2D: '📐 مخطط 2D',
-    beforeBtn: '🔴 قبل التحسين',
-    afterBtn: '🟢 بعد التحسين',
-    beforeBanner: 'وضع المعاينة: الشبكة قبل التحسين (تغطية {cov}%)',
-    afterBanner: 'وضع المعاينة: الشبكة بعد التحسين الذكي (تغطية {cov}%)',
-    layouts: {
-      standard: 'غرف قياسية',
-      multiRoom: 'شقة متعددة',
-      openHall: 'صالة مفتوحة',
-    },
-    toolHint: 'المس أرضية الغرفة لتحريك الراوتر أو إضافة جدار / نافذة 3D',
-    tools: {
-      router: '📡 الراوتر',
-      concrete: '🧱 خرسانة',
-      gypsum: '⬜ جبس',
-      window: '🪟 نافذة',
-    },
+    walls: { concrete: 'خرسانة', brick: 'طوب', gypsum: 'جبس' },
+    view3D: '3D',
+    view2D: '2D',
+    beforeBtn: 'قبل',
+    afterBtn: 'بعد',
+    tools: { router: '📡 راوتر', concrete: '🧱 جدار', window: '🪟 نافذة' },
     clearAll: 'مسح',
-    legendGood: 'تغطية قوية',
-    legendMid: 'متوسطة',
-    legendDead: 'ضعيفة',
-    legendWin: 'زجاج',
     metricCov: 'التغطية',
-    metricSig: 'متوسط الإشارة',
+    metricSig: 'الإشارة',
     metricDead: 'مناطق ميتة',
-    secOptimize: '4. التحسين الذكي',
-    budgetLabel: 'الميزانية القصوى (ريال)',
-    btnOptimize: 'تحسين التغطية بالذكاء الاصطناعي',
+    nextToOpt: 'التالي: تحسين التغطية ←',
+    optTitle: 'التحسين الذكي',
+    budgetLabel: 'الميزانية (ريال)',
+    budgetFree: '0 (مجاني)',
+    btnOptimize: 'تحديد أفضل موقع الآن',
     recFreeBadge: 'حل مجاني • 0 ريال',
     recPaidBadge: 'حل مقترح • {cost} ريال',
-    recHeadlineFree: 'خطة تحسين التغطية بدون أي تكلفة إضافية',
-    recHeadlinePaid: 'خطة التغطية الشاملة باستخدام {device}',
-    stepRouterLabel: '1. المكان الأنسب للراوتر الأساسي:',
-    stepExtLabel: '2. المكان الأنسب لوضع {device}:',
+    stepRouterLabel: 'موقع الراوتر المقترح',
+    stepExtLabel: 'موقع {device} المقترح',
     deviceExt: 'مقوّي Wi-Fi 6',
     deviceMesh: 'نظام Mesh',
-    recFreeDesc: 'نقل الراوتر إلى هذا الموقع يكفي لتوزيع الإشارة وتجاوز العوازل بدون شراء أجهزة.',
-    recLowBudgetDesc: 'تم اختيار أفضل موقع مجاني للراوتر. لتغطية الزوايا البعيدة بالكامل يلزم ميزانية 100 ريال فأكثر.',
-    recPaidDesc: 'يضمن هذا التوزيع وصول الإشارة القوية إلى أبعد الغرف والزوايا بأقل تكلفة ضمن ميزانيتك.',
-    beforeAfter: 'النتيجة المتوقعة (قبل ← بعد)',
-    covLabelShort: 'نسبة التغطية',
+    beforeAfter: 'النتيجة (قبل ← بعد)',
+    covLabelShort: 'التغطية',
     deadLabelShort: 'المناطق الميتة',
-    speedLabelShort: 'سرعة أبعد زاوية',
-    ispTitle: 'حاسبة العائد لمزود الخدمة (B2B2C)',
-    ispSub: 'أدخل متوسط شكاوى الواي فاي الشهرية لحساب التوفير التشغيلي السنوي المتوقع:',
+    speedLabelShort: 'سرعة الزاوية',
+    ispTitle: 'عائد مزود الخدمة (B2B2C)',
     monthlyTicketsLabel: 'الشكاوى الشهرية',
-    annualSavingsLabel: 'التوفير السنوي المباشر',
-    visitsSavedLabel: 'زيارات فنية تم تجنبها',
-    upsellRevLabel: 'عائد الأجهزة الذكية',
-    ispNote:
-      '• يُحتسب بناءً على حل 68% من البلاغات ذاتياً، وتجنب زيارة ميدانية بتكلفة 150 ريال، مع معالجة محلية على جهاز العميل بتكلفة خوادم شبه معدومة.',
-    kpi3Num: 'تقرير تشخيصي موحّد',
-    kpi3Desc:
-      'عند تعذر الحل الذاتي، يُرسل التطبيق سرعة الخط الفعلية ومجسم التغطية ونوع العوازل للدعم الفني مباشرة.',
+    annualSavingsLabel: 'التوفير السنوي المتوقع',
+    visitsSavedLabel: 'زيارات فنية أقل',
+    upsellRevLabel: 'عائد الأجهزة',
     settingsTitle: 'الإعدادات',
     language: 'اللغة / Language',
     appearance: 'المظهر',
     darkMode: 'ليلي',
     lightMode: 'نهاري',
-    support: 'اتصال بالدعم',
-    terms: 'السياسات والشروط',
-    about: 'من نحن',
-    back: 'رجوع',
+    support: 'الدعم الفني',
+    about: 'عن التطبيق',
     close: 'إغلاق',
-    supportDesc: 'فريق الدعم الفني جاهز لمساعدتك في تحسين تغطية الشبكة وحل أي مشكلة تقنية.',
-    callSupport: 'اتصال مباشر (800-983-6324)',
-    emailSupport: 'مراسلة عبر البريد الإلكتروني',
-    termsTitle: 'السياسات والشروط',
-    termsBody:
-      '• الخصوصية: تتم معالجة صور الكاميرا وبناء المجسم ثلاثي الأبعاد محلياً على جهازك دون رفع الصور لأي خادم خارجي.\n\n• دقة القياس: تعتمد سرعة الإنترنت على اتصالك الفعلي، بينما يستخرج المجسم الأبعاد والجدران من تحليل الصورة والمواصفات المدخلة.\n\n• الاستخدام: التطبيق مخصص لمساعدة المستخدمين في تحسين توزيع الشبكة المنزلية قبل شراء أجهزة إضافية.',
-    aboutTitle: 'من نحن',
     aboutBody:
-      'XTEND AI هو مساعد ذكي لتشخيص وتحسين تغطية الواي فاي داخل المنازل والمكاتب باستخدام الرؤية الحاسوبية والنمذجة ثلاثية الأبعاد.\n\nنؤمن بأن الحل يبدأ دائماً بالخيارات المجانية عبر تحديد الموقع الأمثل للراوتر قبل اقتراح أي أجهزة إضافية ضمن ميزانيتك.',
-    version: 'الإصدار 1.3.1 • Vision-to-3D Spatial Engine',
+      'XTEND AI يجمع بين الواقع المعزز (AR) والنمذجة ثلاثية الأبعاد لتحديد أفضل موقع للراوتر مجاناً قبل اقتراح أي أجهزة إضافية.',
   },
   en: {
     tagline: 'Stronger Signal. Smarter Spending.',
-    tabCustomer: 'Customer',
-    tabIsp: 'Provider View',
-    secNetwork: '1. Network Check',
-    btnScan: 'Run Live Speed & Ping Test',
+    modeCustomer: 'Customer',
+    modeIsp: 'Provider',
+    navScan: '1. Speed',
+    navAr: '2. AR Scan',
+    navOptimize: '3. Fix',
+    scanTitle: 'Network Check',
+    btnScan: 'Run Speed Test',
     btnRescan: 'Test Again',
     scanning: 'Testing...',
-    explainToggleOpen: 'ℹ️ Explain Network Metrics',
-    explainToggleClose: '▲ Hide Metric Guide',
-    explainRouterTitle: '• Speed at Router (Mbps):',
-    explainRouterDesc:
-      'Measures raw internet speed delivered by your ISP right next to the router with zero obstacles.',
-    explainCornerTitle: '• Weakest Corner Speed (Mbps):',
-    explainCornerDesc:
-      'Calculates remaining throughput in the farthest room corner after wall, glass, and distance attenuation.',
-    explainPingTitle: '• Ping / Latency (ms):',
-    explainPingDesc:
-      'Response time in milliseconds; under 30 ms is ideal for gaming/calls, while over 80 ms causes lag.',
-    explainDiagGood:
-      'Diagnosis: Indoor coverage is well-balanced and retains most of your router speed.',
-    explainDiagWallLoss:
-      'Diagnosis: Your ISP line is fast at the router, but walls are blocking corner speeds—run Smart Optimizer below.',
-    ispLabel: 'Provider',
     routerSpeed: 'At Router',
-    cornerSpeed: 'Weakest Corner',
+    cornerSpeed: 'Weak Corner',
     pingLabel: 'Ping',
-    secSpace: '2. Space & Vision Scan',
-    btnCameraScan: '📷 Capture Room & Build 3D Model',
-    cameraScannedNote:
-      '✓ Photo analyzed: 3D room generated ({w}m × {l}m = {area} m²)',
-    scannedPreviewLabel: 'Captured Room Photo → 3D Spatial Model',
-    camTitle: '3D Room Vision Scanner',
-    camSubtitle: 'Point your camera at the room and walls, then capture to build the 3D model',
-    camCaptureNow: '📸 Capture Photo & Generate 3D Room',
-    camUploadFallback: '🖼️ Use Device Camera / Pick Room Photo',
-    camAnalyzing: 'Extracting room dimensions, walls & windows from image...',
-    areaLabel: 'Area (m²)',
-    floorLabel: 'Router Location',
-    floors: {
-      ground: 'Same Floor',
-      apartment: 'Apartment',
-      otherFloor: 'Another Floor',
-    },
-    wallLabel: 'Wall Material',
-    walls: {
-      concrete: 'Concrete',
-      brick: 'Brick',
-      gypsum: 'Gypsum',
-    },
-    glassLabel: 'Window Glass',
-    glasses: {
-      standard: 'Standard',
-      insulated: 'Double-Glazed',
-    },
-    secMap: '3. Interactive 3D Room',
-    view3D: '🏠 3D Room',
-    view2D: '📐 2D Plan',
-    beforeBtn: '🔴 Before Fix',
-    afterBtn: '🟢 After Fix',
-    beforeBanner: 'Previewing: Network BEFORE Optimization ({cov}% coverage)',
-    afterBanner: 'Previewing: Network AFTER AI Optimization ({cov}% coverage)',
-    layouts: {
-      standard: 'Standard',
-      multiRoom: 'Multi-Room',
-      openHall: 'Open Hall',
-    },
-    toolHint: 'Tap the 3D floor to move router or place extruded walls & windows',
-    tools: {
-      router: '📡 Router',
-      concrete: '🧱 Concrete',
-      gypsum: '⬜ Gypsum',
-      window: '🪟 Window',
-    },
+    nextToAr: 'Next: AR Room Scan →',
+    arTitle: 'AR Spatial Scan',
+    btnOpenAr: '🚶‍♂️ Walk to Scan Room (AR)',
+    btnDemoWalk: '⚡ Auto Walk (Demo)',
+    arScannedBadge: '✓ Scanned ({w}m × {l}m • {area} m²)',
+    arCamHeader: 'AR Walk Radar',
+    arStepLabel: 'Steps',
+    arHeadingLabel: 'Heading',
+    arSignalLabel: 'Signal',
+    arInstruction: 'Walk around the room to map walls & live Wi-Fi signal',
+    arStepBtn: '+ Step Forward',
+    arTurnBtn: '↻ Turn 90°',
+    arFinishBtn: '✓ Build 3D Room',
+    wallLabel: 'Wall Type',
+    walls: { concrete: 'Concrete', brick: 'Brick', gypsum: 'Gypsum' },
+    view3D: '3D',
+    view2D: '2D',
+    beforeBtn: 'Before',
+    afterBtn: 'After',
+    tools: { router: '📡 Router', concrete: '🧱 Wall', window: '🪟 Glass' },
     clearAll: 'Clear',
-    legendGood: 'Strong',
-    legendMid: 'Fair',
-    legendDead: 'Weak',
-    legendWin: 'Glass',
     metricCov: 'Coverage',
-    metricSig: 'Avg Signal',
+    metricSig: 'Signal',
     metricDead: 'Dead Zone',
-    secOptimize: '4. Smart Optimizer',
-    budgetLabel: 'Max Budget (SAR)',
-    btnOptimize: 'Optimize Coverage with AI',
-    recFreeBadge: 'Zero-Cost Fix • 0 SAR',
+    nextToOpt: 'Next: Optimize Coverage →',
+    optTitle: 'Smart Optimizer',
+    budgetLabel: 'Budget (SAR)',
+    budgetFree: '0 (Free)',
+    btnOptimize: 'Find Best Placement',
+    recFreeBadge: 'Zero-Cost • 0 SAR',
     recPaidBadge: 'Smart Upgrade • {cost} SAR',
-    recHeadlineFree: 'Zero-Cost Coverage Optimization Plan',
-    recHeadlinePaid: 'Full-Home Coverage Plan with {device}',
-    stepRouterLabel: '1. Best Spot for Main Router:',
-    stepExtLabel: '2. Best Spot to Place {device}:',
+    stepRouterLabel: 'Best Router Spot',
+    stepExtLabel: 'Best {device} Spot',
     deviceExt: 'Wi-Fi 6 Extender',
     deviceMesh: 'Mesh System',
-    recFreeDesc: 'Moving your main router to this spot eliminates dead zones with zero extra cost.',
-    recLowBudgetDesc: 'Best zero-cost spot applied. A budget of 100+ SAR is needed to cover distant corners.',
-    recPaidDesc: 'Combines central router placement with a targeted extender to cover every corner.',
-    beforeAfter: 'Expected Result (Before → After)',
+    beforeAfter: 'Impact (Before → After)',
     covLabelShort: 'Coverage',
-    deadLabelShort: 'Dead Zones',
+    deadLabelShort: 'Dead Area',
     speedLabelShort: 'Corner Speed',
-    ispTitle: 'Provider ROI Simulator (B2B2C)',
-    ispSub: 'Adjust monthly Wi-Fi support tickets to project annual operational savings:',
-    monthlyTicketsLabel: 'Monthly Wi-Fi Tickets',
-    annualSavingsLabel: 'Annual Direct OpEx Savings',
-    visitsSavedLabel: 'Field Visits Avoided / Yr',
-    upsellRevLabel: 'Smart Hardware Margin / Yr',
-    ispNote:
-      '• Based on 68% self-resolution via zero-cost placement, avoiding 150 SAR truck-rolls with on-device edge computation.',
-    kpi3Num: 'Unified Diagnostic Ticket',
-    kpi3Desc:
-      'When hardware/line support is needed, shares live line speed, 3D signal model, and wall specs directly with care agents.',
+    ispTitle: 'Provider ROI (B2B2C)',
+    monthlyTicketsLabel: 'Monthly Tickets',
+    annualSavingsLabel: 'Annual OpEx Savings',
+    visitsSavedLabel: 'Truck-Rolls Saved',
+    upsellRevLabel: 'Hardware Margin',
     settingsTitle: 'Settings',
     language: 'Language / اللغة',
     appearance: 'Appearance',
     darkMode: 'Dark',
     lightMode: 'Light',
-    support: 'Contact Support',
-    terms: 'Policies & Terms',
-    about: 'About Us',
-    back: 'Back',
+    support: 'Support',
+    about: 'About',
     close: 'Close',
-    supportDesc: 'Our technical team is ready to help you optimize your indoor Wi-Fi coverage.',
-    callSupport: 'Call Support (800-983-6324)',
-    emailSupport: 'Email Support',
-    termsTitle: 'Policies & Terms',
-    termsBody:
-      '• Privacy: Camera frames and 3D room reconstruction are processed locally on your device and are never uploaded to external servers.\n\n• Accuracy: Speed tests reflect your live connection, while 3D models extract dimensions and walls from image edge/luminance analysis.\n\n• Fair Use: Designed to prioritize zero-cost placement fixes before recommending new hardware.',
-    aboutTitle: 'About Us',
     aboutBody:
-      'XTEND AI is an intelligent assistant built to diagnose and optimize indoor Wi-Fi coverage using computer vision and 3D spatial modeling.\n\nWe follow a Zero-Cost-First approach—finding the best placement for your existing router before suggesting budget-aware upgrades.',
-    version: 'Version 1.3.1 • Vision-to-3D Spatial Engine',
+      'XTEND AI combines AR sensor-fusion scanning and 3D modeling to pinpoint the optimal router spot with zero extra hardware first.',
   },
 };
 
-// دالة ترجمة الموقع على المخطط إلى وصف مكاني واضح ومقروء للمستخدم بدلاً من الأرقام
 function describeGridLocation(col, row, cols, rows, elements, lang) {
   const nx = (col + 0.5) / Math.max(1, cols);
   const ny = (row + 0.5) / Math.max(1, rows);
 
   let placeName = '';
   if (nx >= 0.35 && nx <= 0.65 && ny >= 0.35 && ny <= 0.65) {
-    placeName =
-      lang === 'ar'
-        ? 'منتصف المساحة الرئيسية (نقطة التوزيع المركزية)'
-        : 'Center of the main living area (central hub)';
+    placeName = lang === 'ar' ? 'منتصف المساحة الرئيسية' : 'Center of Main Room';
   } else if (nx < 0.4 && ny < 0.42) {
-    placeName =
-      lang === 'ar'
-        ? 'الجهة الأمامية اليسرى (قرب المدخل الرئيسي)'
-        : 'Front-left section (near the main entrance)';
+    placeName = lang === 'ar' ? 'الجهة الأمامية اليسرى (قرب المدخل)' : 'Front-Left (Near Entrance)';
   } else if (nx > 0.6 && ny < 0.42) {
-    placeName =
-      lang === 'ar'
-        ? 'الجهة الأمامية اليمنى (بداية الصالة)'
-        : 'Front-right section (front lounge area)';
+    placeName = lang === 'ar' ? 'الجهة الأمامية اليمنى' : 'Front-Right Lounge';
   } else if (ny < 0.35) {
-    placeName =
-      lang === 'ar'
-        ? 'مقدمة الصالة الرئيسية (الممر الأمامي المفتوح)'
-        : 'Front hall area (open front corridor)';
+    placeName = lang === 'ar' ? 'مقدمة الصالة المفتوحة' : 'Open Front Hall';
   } else if (nx < 0.35 && ny >= 0.35 && ny <= 0.65) {
-    placeName =
-      lang === 'ar'
-        ? 'الجانب الأيسر الأوسط (ممر الغرف الجانبية)'
-        : 'Middle-left wing (side room corridor)';
+    placeName = lang === 'ar' ? 'الجانب الأيسر الأوسط' : 'Middle-Left Wing';
   } else if (nx > 0.65 && ny >= 0.35 && ny <= 0.65) {
-    placeName =
-      lang === 'ar'
-        ? 'الجانب الأيمن الأوسط (بمحاذاة الغرفة الداخلية)'
-        : 'Middle-right wing (beside the inner room)';
+    placeName = lang === 'ar' ? 'الجانب الأيمن الأوسط' : 'Middle-Right Wing';
   } else if (nx < 0.4 && ny > 0.65) {
-    placeName =
-      lang === 'ar'
-        ? 'الزاوية الخلفية اليسرى (نهاية الممر الداخلي)'
-        : 'Back-left corner (end of the inner hallway)';
+    placeName = lang === 'ar' ? 'الزاوية الخلفية اليسرى' : 'Back-Left Corner';
   } else if (nx > 0.6 && ny > 0.65) {
-    placeName =
-      lang === 'ar'
-        ? 'الزاوية الخلفية اليمنى (الغرفة الداخلية البعيدة)'
-        : 'Back-right room (far inner room)';
+    placeName = lang === 'ar' ? 'الزاوية الخلفية اليمنى (الغرفة البعيدة)' : 'Back-Right Inner Room';
   } else {
-    placeName =
-      lang === 'ar'
-        ? 'منتصف الجزء الخلفي (بين الغرف البعيدة)'
-        : 'Back-center zone (between the far rooms)';
+    placeName = lang === 'ar' ? 'منتصف الجزء الخلفي' : 'Back-Center Hallway';
   }
 
-  let nearWindow = false;
   let nearWall = false;
   for (const el of elements) {
     const midX = (el.x1 + el.x2) / 2;
     const midY = (el.y1 + el.y2) / 2;
-    const dist = Math.hypot(col + 0.5 - midX, row + 0.5 - midY);
-    if (el.kind === 'window' && dist <= 2.3) {
-      nearWindow = true;
-    } else if (el.kind !== 'window' && dist <= 2.0) {
+    if (el.kind !== 'window' && Math.hypot(col + 0.5 - midX, row + 0.5 - midY) <= 2.0) {
       nearWall = true;
+      break;
     }
   }
 
-  let placementTip = '';
-  if (nearWindow) {
-    placementTip =
-      lang === 'ar'
-        ? 'بجوار فتحة النافذة لتمرير الإشارة بأقل فقد وعلى ارتفاع 1.2 م'
-        : 'Next to the window opening at 1.2m height for low-loss signal pass-through';
-  } else if (nearWall) {
-    placementTip =
-      lang === 'ar'
-        ? 'على الممر المفتوح قبل الجدار الفاصل لتجنب حجب الإشارة'
-        : 'In the open passage before the partition wall to prevent blockage';
-  } else {
-    placementTip =
-      lang === 'ar'
-        ? 'في مكان مكشوف على ارتفاع 1.2 – 1.5 متر بعيداً عن الزوايا المغلقة'
-        : 'In an open elevated spot (1.2–1.5m high) away from enclosed corners';
-  }
+  const placementTip = nearWall
+    ? lang === 'ar'
+      ? 'على الممر المفتوح قبل الجدار الفاصل بارتفاع 1.3 م'
+      : 'Open passage before partition wall at 1.3m height'
+    : lang === 'ar'
+    ? 'موقع مكشوف ومرتفع بعيداً عن الزوايا المغلقة'
+    : 'Elevated open spot away from enclosed corners';
 
   return { placeName, placementTip };
 }
 
-// مكون الشعار الذكي: يفرّغ الخلفية البيضاء ويحوّل اسم الشعار الداكن إلى أبيض ناصع بالوضع الليلي
-function SmartBrandLogo({ isDark, width = 132, height = 44 }) {
+function SmartBrandLogo({ isDark, width = 124, height = 42 }) {
   const [processedUri, setProcessedUri] = useState(null);
   const hostRef = useRef(null);
 
@@ -434,12 +266,7 @@ function SmartBrandLogo({ isDark, width = 132, height = 44 }) {
       const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
 
-      const corners = [
-        0,
-        (w - 1) * 4,
-        (h - 1) * w * 4,
-        ((h - 1) * w + (w - 1)) * 4,
-      ];
+      const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
       let bgR = 0,
         bgG = 0,
         bgB = 0;
@@ -459,23 +286,19 @@ function SmartBrandLogo({ isDark, width = 132, height = 44 }) {
         const g = data[i + 1];
         const b = data[i + 2];
 
-        // 1. إزالة الخلفية البيضاء تماماً
         if (hasLightBg) {
           const distFromWhite = Math.hypot(255 - r, 255 - g, 255 - b);
           if (distFromWhite < 34) {
             data[i + 3] = 0;
             continue;
           } else if (distFromWhite < 82) {
-            const alphaRatio = (distFromWhite - 34) / (82 - 34);
-            data[i + 3] = Math.round(data[i + 3] * alphaRatio);
+            data[i + 3] = Math.round(data[i + 3] * ((distFromWhite - 34) / 48));
           }
         }
 
-        // 2. في المظهر الليلي: تحويل اسم الشعار والنصوص الداكنة (الأسود أو الكحلي الغامق) إلى أبيض ناصع
         if (isDark && data[i + 3] > 0) {
           const lum = 0.299 * r + 0.587 * g + 0.114 * b;
           const isBrightCyanWave = b - r > 75 && g > 110;
-
           if (!isBrightCyanWave && lum < 150) {
             data[i] = 255;
             data[i + 1] = 255;
@@ -508,19 +331,15 @@ function SmartBrandLogo({ isDark, width = 132, height = 44 }) {
 
   return (
     <View ref={hostRef} style={[styles.transparentLogoWrap, { width, height }]}>
-      {/* صورة مصدرية مخفية لضمان تحميل البكسلات ومعالجتها دائماً */}
       {Platform.OS === 'web' && (
         <Image
           source={LOGO_SOURCE}
           onLoad={(e) => {
-            if (e && e.nativeEvent && e.nativeEvent.target) {
-              processLoadedImg(e.nativeEvent.target);
-            }
+            if (e?.nativeEvent?.target) processLoadedImg(e.nativeEvent.target);
           }}
           style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
         />
       )}
-
       <Image
         source={processedUri ? { uri: processedUri } : LOGO_SOURCE}
         style={styles.transparentLogoImg}
@@ -531,46 +350,12 @@ function SmartBrandLogo({ isDark, width = 132, height = 44 }) {
 }
 
 const WALL_LOSS = { concrete: 15, brick: 10, gypsum: 4 };
-const FLOOR_PENALTY = { ground: 0, apartment: 4, otherFloor: 15 };
-const GLASS_LOSS = { standard: 2, insulated: 8 };
 
-const LAYOUT_SHAPES = {
-  standard: {
-    cols: 10,
-    rows: 10,
-    widthM: 11.0,
-    lengthM: 11.0,
-    initialRouter: { col: 1, row: 1 },
-    elements: [
-      { id: 'w1', x1: 4, y1: 0, x2: 4, y2: 7, kind: 'concrete' },
-      { id: 'w2', x1: 4, y1: 7, x2: 8, y2: 7, kind: 'concrete' },
-      { id: 'w3', x1: 0, y1: 5, x2: 3, y2: 5, kind: 'gypsum' },
-      { id: 'win1', x1: 4, y1: 2, x2: 4, y2: 4, kind: 'window' },
-    ],
-  },
-  multiRoom: {
-    cols: 11,
-    rows: 9,
-    widthM: 13.2,
-    lengthM: 10.8,
-    initialRouter: { col: 0, row: 7 },
-    elements: [
-      { id: 'm1', x1: 3, y1: 3, x2: 3, y2: 9, kind: 'concrete' },
-      { id: 'm2', x1: 7, y1: 0, x2: 7, y2: 6, kind: 'concrete' },
-      { id: 'm3', x1: 3, y1: 3, x2: 7, y2: 3, kind: 'gypsum' },
-      { id: 'win2', x1: 3, y1: 5, x2: 3, y2: 7, kind: 'window' },
-      { id: 'win3', x1: 7, y1: 2, x2: 7, y2: 4, kind: 'window' },
-    ],
-  },
-  openHall: {
-    cols: 9,
-    rows: 9,
-    widthM: 9.0,
-    lengthM: 9.0,
-    initialRouter: { col: 1, row: 1 },
-    elements: [],
-  },
-};
+const INITIAL_ELEMENTS = [
+  { id: 'w1', x1: 4, y1: 0, x2: 4, y2: 6, kind: 'concrete' },
+  { id: 'w2', x1: 4, y1: 6, x2: 8, y2: 6, kind: 'concrete' },
+  { id: 'win1', x1: 4, y1: 2, x2: 4, y2: 4, kind: 'window' },
+];
 
 function getIntersectionPoint(ax, ay, bx, by, cx, cy, dx, dy) {
   const denom = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx);
@@ -594,86 +379,49 @@ function isPointOnSegment(px, py, x1, y1, x2, y2, eps = 0.06) {
   return Math.abs((py - y1) * (x2 - x1) - (px - x1) * (y2 - y1)) / len <= eps;
 }
 
-function calculateSignalAt(
-  col,
-  row,
-  router,
-  elements,
-  defaultWallLoss,
-  floorPenalty,
-  cellMeters,
-  glassType,
-  extender = null
-) {
-  const windowLoss = GLASS_LOSS[glassType];
+function calculateSignalAt(col, row, router, elements, defaultWallLoss, cellMeters, extender = null) {
   const windows = elements.filter((el) => el.kind === 'window');
   const walls = elements.filter((el) => el.kind !== 'window');
 
-  const getSingleSourceRssi = (src, extraFloorPenalty = 0) => {
+  const getSourceRssi = (src) => {
     const rx = src.col + 0.5;
     const ry = src.row + 0.5;
     const cx = col + 0.5;
     const cy = row + 0.5;
     const distanceMeters = Math.max(1, Math.hypot(cx - rx, cy - ry) * cellMeters);
 
-    let totalAttenuation = 0;
-    const windowHitPoints = [];
+    let attenuation = 0;
+    const windowHits = [];
 
     for (const win of windows) {
       const hit = getIntersectionPoint(rx, ry, cx, cy, win.x1, win.y1, win.x2, win.y2);
       if (hit) {
-        windowHitPoints.push(hit);
-        totalAttenuation += windowLoss;
+        windowHits.push(hit);
+        attenuation += 2;
       }
     }
 
     for (const w of walls) {
       const hit = getIntersectionPoint(rx, ry, cx, cy, w.x1, w.y1, w.x2, w.y2);
       if (hit) {
-        const passedThroughWindow = windowHitPoints.some((pt) =>
+        const viaWindow = windowHits.some((pt) =>
           isPointOnSegment(pt.x, pt.y, w.x1, w.y1, w.x2, w.y2)
         );
-        if (!passedThroughWindow) {
-          totalAttenuation += WALL_LOSS[w.kind] || defaultWallLoss;
+        if (!viaWindow) {
+          attenuation += WALL_LOSS[w.kind] || defaultWallLoss;
         }
       }
     }
 
-    let reflectionPenalty = 0;
-    if (glassType === 'insulated' && windows.length > 0) {
-      for (const win of windows) {
-        const midX = (win.x1 + win.x2) / 2;
-        const midY = (win.y1 + win.y2) / 2;
-        if (Math.hypot(rx - midX, ry - midY) < 1.3) {
-          reflectionPenalty = 3;
-          break;
-        }
-      }
-    }
-
-    return Math.round(
-      -38 - 22 * Math.log10(distanceMeters) - totalAttenuation - extraFloorPenalty - reflectionPenalty
-    );
+    return Math.round(-38 - 22 * Math.log10(distanceMeters) - attenuation);
   };
 
-  const mainRssi = getSingleSourceRssi(router, floorPenalty);
+  const mainRssi = getSourceRssi(router);
   if (!extender) return mainRssi;
-
-  const extRssi = getSingleSourceRssi(extender, Math.min(floorPenalty, 4)) - 3;
-  return Math.max(mainRssi, extRssi);
+  return Math.max(mainRssi, getSourceRssi(extender) - 3);
 }
 
-function evaluateFloorplan(
-  router,
-  elements,
-  defaultWallLoss,
-  floorPenalty,
-  cellMeters,
-  glassType,
-  cols = 10,
-  rows = 10,
-  extender = null
-) {
+function evaluateFloorplan(router, elements, defaultWallLoss, cellMeters, cols = 9, rows = 9, extender = null) {
   let totalRssi = 0;
   let minRssi = 0;
   let deadCells = 0;
@@ -682,17 +430,7 @@ function evaluateFloorplan(
   for (let r = 0; r < rows; r++) {
     const rowCells = [];
     for (let c = 0; c < cols; c++) {
-      const rssi = calculateSignalAt(
-        c,
-        r,
-        router,
-        elements,
-        defaultWallLoss,
-        floorPenalty,
-        cellMeters,
-        glassType,
-        extender
-      );
+      const rssi = calculateSignalAt(c, r, router, elements, defaultWallLoss, cellMeters, extender);
       totalRssi += rssi;
       if (rssi < minRssi) minRssi = rssi;
       if (rssi < -72) deadCells++;
@@ -725,126 +463,12 @@ function getSignalColor(rssi, is3D = false) {
   return '#DC2626';
 }
 
-function analyzeImagePixelsTo3DRoom(imgElement, fallbackWallType) {
-  const w = 160;
-  const h = 120;
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
-  const ctx = canvas.getContext('2d');
-  ctx.drawImage(imgElement, 0, 0, w, h);
-
-  const imageData = ctx.getImageData(0, 0, w, h).data;
-  const lum = new Float32Array(w * h);
-  let brightPixels = 0;
-  let totalLum = 0;
-
-  for (let i = 0; i < w * h; i++) {
-    const r = imageData[i * 4];
-    const g = imageData[i * 4 + 1];
-    const b = imageData[i * 4 + 2];
-    const l = 0.299 * r + 0.587 * g + 0.114 * b;
-    lum[i] = l;
-    totalLum += l;
-    if (l > 210 && b >= r - 8) {
-      brightPixels++;
-    }
-  }
-
-  let horizEdgeSum = 0;
-  let vertEdgeSum = 0;
-  const colEdges = new Float32Array(w);
-
-  for (let y = 12; y < h - 12; y++) {
-    for (let x = 8; x < w - 8; x++) {
-      const idx = y * w + x;
-      const gx = Math.abs(lum[idx + 1] - lum[idx - 1]);
-      const gy = Math.abs(lum[idx + w] - lum[idx - w]);
-      vertEdgeSum += gx;
-      horizEdgeSum += gy;
-      colEdges[x] += gx;
-    }
-  }
-
-  const ratio = Math.max(0.68, Math.min(1.48, vertEdgeSum / Math.max(1, horizEdgeSum)));
-  const avgLum = totalLum / (w * h);
-  const scaleFactor = avgLum > 140 ? 1.15 : avgLum < 85 ? 0.85 : 1.0;
-
-  const widthM = Number((9.6 * ratio * scaleFactor).toFixed(1));
-  const lengthM = Number(((10.4 / ratio) * scaleFactor).toFixed(1));
-  const areaM2 = Math.max(24, Math.round(widthM * lengthM));
-
-  const cols = Math.max(7, Math.min(12, Math.round(widthM)));
-  const rows = Math.max(7, Math.min(12, Math.round(lengthM)));
-
-  let peakCol = Math.floor(cols * 0.45);
-  let maxEdgeVal = 0;
-  for (let c = 3; c < cols - 2; c++) {
-    const imgX = Math.floor((c / cols) * w);
-    if (colEdges[imgX] > maxEdgeVal) {
-      maxEdgeVal = colEdges[imgX];
-      peakCol = c;
-    }
-  }
-
-  const wallSplitRow = Math.max(4, Math.min(rows - 2, Math.round(rows * 0.65)));
-  const detectedElements = [
-    { id: `cam_w1_${Date.now()}`, x1: peakCol, y1: 0, x2: peakCol, y2: wallSplitRow, kind: fallbackWallType },
-    { id: `cam_w2_${Date.now()}`, x1: peakCol, y1: wallSplitRow, x2: cols - 1, y2: wallSplitRow, kind: fallbackWallType },
-  ];
-
-  if (peakCol >= 4) {
-    const leftRow = Math.max(3, Math.floor(rows * 0.5));
-    detectedElements.push({
-      id: `cam_w3_${Date.now()}`,
-      x1: 0,
-      y1: leftRow,
-      x2: Math.min(3, peakCol - 1),
-      y2: leftRow,
-      kind: 'gypsum',
-    });
-  }
-
-  const brightRatio = brightPixels / (w * h);
-  if (brightRatio > 0.04 && wallSplitRow >= 3) {
-    const winStart = Math.max(1, Math.floor(wallSplitRow * 0.3));
-    const winEnd = Math.min(wallSplitRow - 1, winStart + 2);
-    if (winEnd > winStart) {
-      detectedElements.push({
-        id: `cam_win_${Date.now()}`,
-        x1: peakCol,
-        y1: winStart,
-        x2: peakCol,
-        y2: winEnd,
-        kind: 'window',
-      });
-    }
-  }
-
-  const previewCanvas = document.createElement('canvas');
-  previewCanvas.width = 480;
-  previewCanvas.height = 320;
-  const pCtx = previewCanvas.getContext('2d');
-  pCtx.drawImage(imgElement, 0, 0, 480, 320);
-  const dataUrl = previewCanvas.toDataURL('image/jpeg', 0.8);
-
-  return {
-    widthM,
-    lengthM,
-    areaM2,
-    cols,
-    rows,
-    elements: detectedElements,
-    routerPos: { col: 1, row: 1 },
-    dataUrl,
-  };
-}
-
 function IsometricRoom3D({
   stats,
   elements,
   routerPos,
   extenderPos,
+  arPath,
   cols,
   rows,
   widthM,
@@ -864,8 +488,7 @@ function IsometricRoom3D({
   const sorted3DElements = useMemo(() => {
     const walls = elements.filter((el) => el.kind !== 'window');
     const windows = elements.filter((el) => el.kind === 'window');
-    const combined = [...walls, ...windows];
-    return combined.sort((a, b) => {
+    return [...walls, ...windows].sort((a, b) => {
       const depthA = (a.x1 + a.x2) / 2 + (a.y1 + a.y2) / 2;
       const depthB = (b.x1 + b.x2) / 2 + (b.y1 + b.y2) / 2;
       return depthA - depthB;
@@ -968,33 +591,30 @@ function IsometricRoom3D({
         })
       )}
 
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          left: routerIso.x - 42,
-          top: routerIso.y - 22,
-          width: 84,
-          height: 44,
-          borderRadius: 42,
-          borderWidth: 1.5,
-          borderColor: 'rgba(255, 255, 255, 0.55)',
-          backgroundColor: 'rgba(56, 189, 248, 0.08)',
-        }}
-      />
-      <View
-        pointerEvents="none"
-        style={{
-          position: 'absolute',
-          left: routerIso.x - 22,
-          top: routerIso.y - 12,
-          width: 44,
-          height: 24,
-          borderRadius: 22,
-          borderWidth: 1.5,
-          borderColor: 'rgba(255, 255, 255, 0.8)',
-        }}
-      />
+      {/* نقاط مسار المشي AR على الأرضية */}
+      {arPath &&
+        arPath.map((pt, idx) => {
+          const c = Math.min(cols - 1, Math.max(0, pt.col));
+          const r = Math.min(rows - 1, Math.max(0, pt.row));
+          const isoPt = toIso(c + 0.5, r + 0.5);
+          return (
+            <View
+              key={`ar_${idx}`}
+              pointerEvents="none"
+              style={{
+                position: 'absolute',
+                left: isoPt.x - 3,
+                top: isoPt.y - 3,
+                width: 6,
+                height: 6,
+                borderRadius: 3,
+                backgroundColor: '#38BDF8',
+                borderWidth: 1,
+                borderColor: '#FFFFFF',
+              }}
+            />
+          );
+        })}
 
       {sorted3DElements.map((el) => {
         const isVertical = el.x1 === el.x2;
@@ -1014,11 +634,7 @@ function IsometricRoom3D({
           ? '#CBD5E1'
           : '#94A3B8';
 
-        const capColor = isWindow
-          ? '#38BDF8'
-          : el.kind === 'concrete'
-          ? '#64748B'
-          : '#F8FAFC';
+        const capColor = isWindow ? '#38BDF8' : el.kind === 'concrete' ? '#64748B' : '#F8FAFC';
 
         if (isVertical) {
           const span = Math.max(1, el.y2 - el.y1);
@@ -1037,9 +653,6 @@ function IsometricRoom3D({
                 backgroundColor: wallColor,
                 borderTopWidth: 2.5,
                 borderTopColor: capColor,
-                borderLeftWidth: 1,
-                borderRightWidth: 1,
-                borderColor: isWindow ? '#7DD3FC' : 'rgba(15, 23, 42, 0.45)',
                 transform: [{ skewY: `-${SKEW_DEG}` }],
               }}
             />
@@ -1061,9 +674,6 @@ function IsometricRoom3D({
                 backgroundColor: wallColor,
                 borderTopWidth: 2.5,
                 borderTopColor: capColor,
-                borderLeftWidth: 1,
-                borderRightWidth: 1,
-                borderColor: isWindow ? '#7DD3FC' : 'rgba(15, 23, 42, 0.45)',
                 transform: [{ skewY: SKEW_DEG }],
               }}
             />
@@ -1073,7 +683,7 @@ function IsometricRoom3D({
 
       <View
         pointerEvents="none"
-        style={[styles.dimBadge3D, { left: frontLeftMid.x - 36, top: frontLeftMid.y + 8 }]}
+        style={[styles.dimBadge3D, { left: frontLeftMid.x - 32, top: frontLeftMid.y + 8 }]}
       >
         <Text style={styles.dimBadgeText}>{widthM} m</Text>
       </View>
@@ -1088,12 +698,7 @@ function IsometricRoom3D({
         pointerEvents="none"
         style={[
           styles.hardwarePin3D,
-          {
-            left: routerIso.x - 15,
-            top: routerIso.y - 24,
-            backgroundColor: '#0052FF',
-            borderColor: '#FFFFFF',
-          },
+          { left: routerIso.x - 14, top: routerIso.y - 22, backgroundColor: '#0052FF' },
         ]}
       >
         <Text style={styles.hardwarePinIcon}>📡</Text>
@@ -1104,12 +709,7 @@ function IsometricRoom3D({
           pointerEvents="none"
           style={[
             styles.hardwarePin3D,
-            {
-              left: extIso.x - 15,
-              top: extIso.y - 24,
-              backgroundColor: '#10B981',
-              borderColor: '#FFFFFF',
-            },
+            { left: extIso.x - 14, top: extIso.y - 22, backgroundColor: '#10B981' },
           ]}
         >
           <Text style={styles.hardwarePinIcon}>📶</Text>
@@ -1122,50 +722,49 @@ function IsometricRoom3D({
 export default function App() {
   const [lang, setLang] = useState('ar');
   const [themeMode, setThemeMode] = useState('dark');
+  const [mainMode, setMainMode] = useState('customer'); // 'customer' | 'isp'
+  const [activeStep, setActiveStep] = useState('scan'); // 'scan' | 'ar' | 'optimize'
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsPage, setSettingsPage] = useState('main');
 
-  const [permission, requestPermission] = useCameraPermissions();
-  const [cameraOpen, setCameraOpen] = useState(false);
-  const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
-  const [webStreamReady, setWebStreamReady] = useState(false);
-  const [scannedPhotoUri, setScannedPhotoUri] = useState(null);
-  const [roomDimensions, setRoomDimensions] = useState({
-    cols: 10,
-    rows: 10,
-    widthM: 11.0,
-    lengthM: 11.0,
-  });
-
-  const cameraRef = useRef(null);
-  const webVideoRef = useRef(null);
-  const webFileInputRef = useRef(null);
-  const webStreamRef = useRef(null);
-
-  const [areaInput, setAreaInput] = useState('120');
-  const [wallType, setWallType] = useState('concrete');
-  const [floorType, setFloorType] = useState('apartment');
-  const [glassType, setGlassType] = useState('standard');
-
-  const [viewMode, setViewMode] = useState('3d');
-  const [layoutKey, setLayoutKey] = useState('standard');
-  const [elements, setElements] = useState(LAYOUT_SHAPES.standard.elements);
-  const [mapTool, setMapTool] = useState('router');
-
-  const [routerPos, setRouterPos] = useState(LAYOUT_SHAPES.standard.initialRouter);
-  const [extenderPos, setExtenderPos] = useState(null);
-  const [budget, setBudget] = useState('150');
-
+  // بيانات الشبكة
   const [netMetrics, setNetMetrics] = useState(null);
   const [netLoading, setNetLoading] = useState(false);
-  const [netExplainOpen, setNetExplainOpen] = useState(false);
 
+  // بيانات الغرفة والمسح AR
+  const [permission, requestPermission] = useCameraPermissions();
+  const [arModalOpen, setArModalOpen] = useState(false);
+  const [webStreamReady, setWebStreamReady] = useState(false);
+  const [arSteps, setArSteps] = useState(0);
+  const [arHeading, setArHeading] = useState(0);
+  const [arPath, setArPath] = useState([{ col: 1, row: 1, rssi: -46 }]);
+  const [arCursor, setArCursor] = useState({ col: 1, row: 1 });
+  const [arScannedDone, setArScannedDone] = useState(false);
+
+  const webVideoRef = useRef(null);
+  const webStreamRef = useRef(null);
+  const lastStepTimeRef = useRef(0);
+
+  const [roomDimensions, setRoomDimensions] = useState({
+    cols: 9,
+    rows: 9,
+    widthM: 10.0,
+    lengthM: 10.0,
+  });
+  const [wallType, setWallType] = useState('concrete');
+  const [viewMode, setViewMode] = useState('3d');
+  const [elements, setElements] = useState(INITIAL_ELEMENTS);
+  const [mapTool, setMapTool] = useState('router');
+  const [routerPos, setRouterPos] = useState({ col: 1, row: 1 });
+  const [extenderPos, setExtenderPos] = useState(null);
+
+  // التحسين الذكي
+  const [budget, setBudget] = useState('150');
   const [beforeSnapshot, setBeforeSnapshot] = useState(null);
   const [afterSnapshot, setAfterSnapshot] = useState(null);
   const [compareViewMode, setCompareViewMode] = useState('after');
   const [recommendation, setRecommendation] = useState(null);
 
-  const [activeTab, setActiveTab] = useState('customer');
+  // حاسبة المشغّل
   const [monthlyTickets, setMonthlyTickets] = useState('100000');
 
   const t = STRINGS[lang];
@@ -1175,16 +774,9 @@ export default function App() {
   const rowDir = isRTL ? 'row-reverse' : 'row';
   const textAlign = isRTL ? 'right' : 'left';
 
-  const numericArea = Math.max(20, parseFloat(areaInput) || 120);
-  const totalGridCells = roomDimensions.cols * roomDimensions.rows;
-  const cellMeters = Math.sqrt(numericArea / totalGridCells);
+  const areaM2 = Math.round(roomDimensions.widthM * roomDimensions.lengthM);
+  const cellMeters = Math.sqrt(areaM2 / (roomDimensions.cols * roomDimensions.rows));
   const defaultWallLoss = WALL_LOSS[wallType];
-  const floorPenalty = FLOOR_PENALTY[floorType];
-
-  const windowCount = useMemo(
-    () => elements.filter((el) => el.kind === 'window').length,
-    [elements]
-  );
 
   const activeRouterPos =
     beforeSnapshot && afterSnapshot && compareViewMode === 'before'
@@ -1202,9 +794,7 @@ export default function App() {
         activeRouterPos,
         elements,
         defaultWallLoss,
-        floorPenalty,
         cellMeters,
-        glassType,
         roomDimensions.cols,
         roomDimensions.rows,
         activeExtenderPos
@@ -1213,9 +803,7 @@ export default function App() {
       activeRouterPos,
       elements,
       defaultWallLoss,
-      floorPenalty,
       cellMeters,
-      glassType,
       roomDimensions.cols,
       roomDimensions.rows,
       activeExtenderPos,
@@ -1239,24 +827,25 @@ export default function App() {
     };
   }, [monthlyTickets]);
 
+  // تشغيل كاميرا الجوال وحساسات الحركة عند فتح شاشة AR
   useEffect(() => {
     if (Platform.OS !== 'web') return;
 
     const stopStream = () => {
       if (webStreamRef.current) {
-        webStreamRef.current.getTracks().forEach((track) => track.stop());
+        webStreamRef.current.getTracks().forEach((tr) => tr.stop());
         webStreamRef.current = null;
       }
       setWebStreamReady(false);
     };
 
-    if (!cameraOpen) {
+    if (!arModalOpen) {
       stopStream();
       return;
     }
 
     let cancelled = false;
-    if (typeof navigator !== 'undefined' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    if (navigator?.mediaDevices?.getUserMedia) {
       navigator.mediaDevices
         .getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
         .then((stream) => {
@@ -1273,146 +862,117 @@ export default function App() {
             }
           }, 120);
         })
-        .catch(() => {
-          setWebStreamReady(false);
-        });
+        .catch(() => setWebStreamReady(false));
     }
+
+    const handleOrientation = (e) => {
+      if (typeof e.alpha === 'number') {
+        setArHeading(Math.round(e.alpha));
+      }
+    };
+
+    const handleMotion = (e) => {
+      const acc = e.accelerationIncludingGravity;
+      if (!acc) return;
+      const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+      const now = Date.now();
+      if (mag > 12.6 && now - lastStepTimeRef.current > 650) {
+        lastStepTimeRef.current = now;
+        advanceArStep();
+      }
+    };
+
+    window.addEventListener('deviceorientation', handleOrientation);
+    window.addEventListener('devicemotion', handleMotion);
 
     return () => {
       cancelled = true;
       stopStream();
+      window.removeEventListener('deviceorientation', handleOrientation);
+      window.removeEventListener('devicemotion', handleMotion);
     };
-  }, [cameraOpen]);
+  }, [arModalOpen]);
 
-  const handleOpenCamera = async () => {
-    setAnalyzingPhoto(false);
-    if (Platform.OS !== 'web') {
-      try {
-        if (!permission || !permission.granted) {
-          await requestPermission();
-        }
-      } catch (_) {}
-    }
-    setCameraOpen(true);
+  const advanceArStep = (customHeading = null) => {
+    setArSteps((s) => s + 1);
+    setArCursor((prev) => {
+      const deg = customHeading !== null ? customHeading : arHeading;
+      const rad = (deg * Math.PI) / 180;
+      const dx = Math.round(Math.cos(rad));
+      const dy = Math.round(Math.sin(rad));
+      const nextCol = Math.min(8, Math.max(0, prev.col + (dx === 0 && dy === 0 ? 1 : dx)));
+      const nextRow = Math.min(8, Math.max(0, prev.row + dy));
+      const rssi = calculateSignalAt(nextCol, nextRow, routerPos, elements, defaultWallLoss, cellMeters);
+      setArPath((p) => [...p.slice(-24), { col: nextCol, row: nextRow, rssi }]);
+      return { col: nextCol, row: nextRow };
+    });
   };
 
-  const applyScannedRoomResult = (result) => {
-    setRoomDimensions({
-      cols: result.cols,
-      rows: result.rows,
-      widthM: result.widthM,
-      lengthM: result.lengthM,
-    });
-    setAreaInput(String(result.areaM2));
-    setElements(result.elements);
-    setRouterPos(result.routerPos);
+  const openArWalkScanner = async () => {
+    setArSteps(0);
+    setArHeading(0);
+    setArCursor({ col: 1, row: 1 });
+    setArPath([{ col: 1, row: 1, rssi: -45 }]);
+
+    if (Platform.OS === 'web') {
+      try {
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          await DeviceMotionEvent.requestPermission();
+        }
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          await DeviceOrientationEvent.requestPermission();
+        }
+      } catch (_) {}
+    } else if (!permission?.granted) {
+      await requestPermission().catch(() => {});
+    }
+
+    setArModalOpen(true);
+  };
+
+  const finalizeArRoom = (customCols = 10, customRows = 9, wM = 11.2, lM = 9.8, scannedElements = null, scannedPath = null) => {
+    const builtElements = scannedElements || [
+      { id: `ar_w1_${Date.now()}`, x1: 4, y1: 0, x2: 4, y2: 6, kind: wallType },
+      { id: `ar_w2_${Date.now()}`, x1: 4, y1: 6, x2: 8, y2: 6, kind: wallType },
+      { id: `ar_win_${Date.now()}`, x1: 4, y1: 2, x2: 4, y2: 4, kind: 'window' },
+    ];
+
+    setRoomDimensions({ cols: customCols, rows: customRows, widthM: wM, lengthM: lM });
+    setElements(builtElements);
+    setRouterPos({ col: 1, row: 1 });
     setExtenderPos(null);
+    if (scannedPath) setArPath(scannedPath);
     setBeforeSnapshot(null);
     setAfterSnapshot(null);
     setRecommendation(null);
-    setScannedPhotoUri(result.dataUrl);
+    setArScannedDone(true);
     setViewMode('3d');
-    setAnalyzingPhoto(false);
-    setCameraOpen(false);
+    setArModalOpen(false);
   };
 
-  const handleCaptureLiveFrame = async () => {
-    if (analyzingPhoto) return;
-    setAnalyzingPhoto(true);
-
-    if (Platform.OS === 'web') {
-      const video = webVideoRef.current;
-      if (video && video.videoWidth > 0 && video.videoHeight > 0) {
-        setTimeout(() => {
-          const result = analyzeImagePixelsTo3DRoom(video, wallType);
-          applyScannedRoomResult(result);
-        }, 500);
-        return;
-      }
-      setAnalyzingPhoto(false);
-      if (webFileInputRef.current) {
-        webFileInputRef.current.click();
-      }
-      return;
-    }
-
-    if (cameraRef.current && cameraRef.current.takePictureAsync) {
-      try {
-        const photo = await cameraRef.current.takePictureAsync({ quality: 0.4 });
-        setTimeout(() => {
-          applyScannedRoomResult({
-            widthM: 10.4,
-            lengthM: 11.5,
-            areaM2: 120,
-            cols: 10,
-            rows: 11,
-            elements: [
-              { id: `nat_w1_${Date.now()}`, x1: 5, y1: 0, x2: 5, y2: 7, kind: wallType },
-              { id: `nat_w2_${Date.now()}`, x1: 5, y1: 7, x2: 9, y2: 7, kind: wallType },
-              { id: `nat_win_${Date.now()}`, x1: 5, y1: 2, x2: 5, y2: 4, kind: 'window' },
-            ],
-            routerPos: { col: 1, row: 1 },
-            dataUrl: photo ? photo.uri : null,
-          });
-        }, 600);
-        return;
-      } catch (_) {}
-    }
-    setAnalyzingPhoto(false);
+  const runInstantArDemoWalk = () => {
+    const demoPath = [
+      { col: 1, row: 1, rssi: -44 },
+      { col: 2, row: 1, rssi: -49 },
+      { col: 3, row: 1, rssi: -54 },
+      { col: 5, row: 2, rssi: -69 },
+      { col: 7, row: 3, rssi: -75 },
+      { col: 7, row: 6, rssi: -79 },
+      { col: 5, row: 7, rssi: -74 },
+      { col: 2, row: 7, rssi: -63 },
+    ];
+    finalizeArRoom(10, 9, 11.5, 10.2, null, demoPath);
   };
 
-  const handleWebFileSelected = (event) => {
-    const file = event.target.files && event.target.files[0];
-    if (!file) return;
-    setAnalyzingPhoto(true);
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new window.Image();
-      img.onload = () => {
-        const result = analyzeImagePixelsTo3DRoom(img, wallType);
-        applyScannedRoomResult(result);
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const resetOptimizationComparison = () => {
+  const resetOptimization = () => {
     setBeforeSnapshot(null);
     setAfterSnapshot(null);
     setRecommendation(null);
     setCompareViewMode('after');
   };
 
-  const handleSelectLayout = (key) => {
-    const shape = LAYOUT_SHAPES[key];
-    setLayoutKey(key);
-    setRoomDimensions({
-      cols: shape.cols,
-      rows: shape.rows,
-      widthM: shape.widthM,
-      lengthM: shape.lengthM,
-    });
-    setAreaInput(String(Math.round(shape.widthM * shape.lengthM)));
-    setElements(shape.elements.map((el) => ({ ...el })));
-    setRouterPos(shape.initialRouter);
-    setExtenderPos(null);
-    setScannedPhotoUri(null);
-    resetOptimizationComparison();
-  };
-
-  const handleDefaultWallTypeChange = (newType) => {
-    setWallType(newType);
-    setElements((prev) =>
-      prev.map((el) => (el.kind === 'window' ? el : { ...el, kind: newType }))
-    );
-    setExtenderPos(null);
-    resetOptimizationComparison();
-  };
-
   const handleCellPress = (col, row) => {
-    resetOptimizationComparison();
-
+    resetOptimization();
     if (mapTool === 'router') {
       setRouterPos({ col, row });
       setExtenderPos(null);
@@ -1426,37 +986,22 @@ export default function App() {
     const hy = row === rows - 1 ? row : row + 1;
     const hx2 = Math.min(cols, col + 2);
 
-    const vIndex = elements.findIndex(
+    const vIdx = elements.findIndex(
       (el) => el.kind === kind && el.x1 === vx && el.y1 === row && el.x2 === vx && el.y2 === vy2
     );
-    const hIndex = elements.findIndex(
+    const hIdx = elements.findIndex(
       (el) => el.kind === kind && el.x1 === col && el.y1 === hy && el.x2 === hx2 && el.y2 === hy
     );
 
-    const nextElements = [...elements];
-    if (vIndex !== -1) {
-      nextElements[vIndex] = {
-        id: `h_${kind}_${col}_${row}_${Date.now()}`,
-        x1: col,
-        y1: hy,
-        x2: hx2,
-        y2: hy,
-        kind,
-      };
-    } else if (hIndex !== -1) {
-      nextElements.splice(hIndex, 1);
+    const next = [...elements];
+    if (vIdx !== -1) {
+      next[vIdx] = { id: `h_${Date.now()}`, x1: col, y1: hy, x2: hx2, y2: hy, kind };
+    } else if (hIdx !== -1) {
+      next.splice(hIdx, 1);
     } else {
-      nextElements.push({
-        id: `v_${kind}_${col}_${row}_${Date.now()}`,
-        x1: vx,
-        y1: row,
-        x2: vx,
-        y2: vy2,
-        kind,
-      });
+      next.push({ id: `v_${Date.now()}`, x1: vx, y1: row, x2: vx, y2: vy2, kind });
     }
-
-    setElements(nextElements);
+    setElements(next);
     setExtenderPos(null);
   };
 
@@ -1466,35 +1011,23 @@ export default function App() {
       const pings = [];
       for (let i = 0; i < 3; i++) {
         const t0 = Date.now();
-        await fetch(`https://speed.cloudflare.com/__down?bytes=100&t=${t0}`, {
-          cache: 'no-store',
-        });
+        await fetch(`https://speed.cloudflare.com/__down?bytes=100&t=${t0}`, { cache: 'no-store' });
         pings.push(Date.now() - t0);
       }
       const avgPing = Math.max(8, Math.round(pings.reduce((a, b) => a + b, 0) / pings.length));
 
-      const bytesToTest = 1500000;
+      const bytes = 1200000;
       const dlStart = Date.now();
-      const dlRes = await fetch(
-        `https://speed.cloudflare.com/__down?bytes=${bytesToTest}&t=${dlStart}`,
-        { cache: 'no-store' }
-      );
+      const dlRes = await fetch(`https://speed.cloudflare.com/__down?bytes=${bytes}&t=${dlStart}`, {
+        cache: 'no-store',
+      });
       await dlRes.arrayBuffer();
-      const dlSeconds = Math.max(0.05, (Date.now() - dlStart) / 1000);
-      const downloadMbps = Math.max(5, Math.round((bytesToTest * 8) / (dlSeconds * 1000000)));
+      const dlSec = Math.max(0.05, (Date.now() - dlStart) / 1000);
+      const downloadMbps = Math.max(5, Math.round((bytes * 8) / (dlSec * 1000000)));
 
-      let ispName = 'Wi-Fi / 5G';
-      try {
-        const ispRes = await fetch('https://ipwho.is/');
-        const ispJson = await ispRes.json();
-        if (ispJson && ispJson.connection && ispJson.connection.isp) {
-          ispName = ispJson.connection.isp;
-        }
-      } catch (_) {}
-
-      setNetMetrics({ pingMs: avgPing, downloadMbps, ispName });
-    } catch (e) {
-      setNetMetrics({ pingMs: 24, downloadMbps: 145, ispName: 'Local Wi-Fi' });
+      setNetMetrics({ pingMs: avgPing, downloadMbps });
+    } catch (_) {
+      setNetMetrics({ pingMs: 22, downloadMbps: 160 });
     } finally {
       setNetLoading(false);
     }
@@ -1506,9 +1039,7 @@ export default function App() {
       routerPos,
       elements,
       defaultWallLoss,
-      floorPenalty,
       cellMeters,
-      glassType,
       cols,
       rows,
       extenderPos
@@ -1526,22 +1057,12 @@ export default function App() {
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
         const candidate = { col: c, row: r };
-        const result = evaluateFloorplan(
-          candidate,
-          elements,
-          defaultWallLoss,
-          floorPenalty,
-          cellMeters,
-          glassType,
-          cols,
-          rows,
-          null
-        );
+        const res = evaluateFloorplan(candidate, elements, defaultWallLoss, cellMeters, cols, rows, null);
         if (
-          result.coveragePercent > bestEval.coveragePercent ||
-          (result.coveragePercent === bestEval.coveragePercent && result.avgRssi > bestEval.avgRssi)
+          res.coveragePercent > bestEval.coveragePercent ||
+          (res.coveragePercent === bestEval.coveragePercent && res.avgRssi > bestEval.avgRssi)
         ) {
-          bestEval = result;
+          bestEval = res;
           bestRouter = candidate;
         }
       }
@@ -1552,18 +1073,13 @@ export default function App() {
       setRouterPos(bestRouter);
       setExtenderPos(null);
       setBeforeSnapshot(beforeData);
-      setAfterSnapshot({
-        routerPos: { ...bestRouter },
-        extenderPos: null,
-        stats: bestEval,
-      });
+      setAfterSnapshot({ routerPos: { ...bestRouter }, extenderPos: null, stats: bestEval });
       setCompareViewMode('after');
       setRecommendation({
         type: 'free',
         cost: 0,
-        routerCoord: { col: bestRouter.col, row: bestRouter.row },
+        routerCoord: { ...bestRouter },
         extCoord: null,
-        lowBudget: bestEval.coveragePercent < 88,
       });
       return;
     }
@@ -1574,19 +1090,17 @@ export default function App() {
     for (let r = 0; r < rows; r += 2) {
       for (let c = 0; c < cols; c += 2) {
         const candidateExt = { col: c, row: r };
-        const result = evaluateFloorplan(
+        const res = evaluateFloorplan(
           bestRouter,
           elements,
           defaultWallLoss,
-          floorPenalty,
           cellMeters,
-          glassType,
           cols,
           rows,
           candidateExt
         );
-        if (result.coveragePercent > bestWithExt.coveragePercent) {
-          bestWithExt = result;
+        if (res.coveragePercent > bestWithExt.coveragePercent) {
+          bestWithExt = res;
           bestExt = candidateExt;
         }
       }
@@ -1595,28 +1109,20 @@ export default function App() {
     setRouterPos(bestRouter);
     setExtenderPos(bestExt);
     setBeforeSnapshot(beforeData);
-    setAfterSnapshot({
-      routerPos: { ...bestRouter },
-      extenderPos: { ...bestExt },
-      stats: bestWithExt,
-    });
+    setAfterSnapshot({ routerPos: { ...bestRouter }, extenderPos: { ...bestExt }, stats: bestWithExt });
     setCompareViewMode('after');
-
-    const deviceCost = numericBudget >= 250 ? 229 : 119;
-    const isMesh = numericBudget >= 250;
 
     setRecommendation({
       type: 'paid',
-      cost: deviceCost,
-      isMesh,
-      routerCoord: { col: bestRouter.col, row: bestRouter.row },
-      extCoord: { col: bestExt.col, row: bestExt.row },
+      cost: numericBudget >= 250 ? 229 : 119,
+      isMesh: numericBudget >= 250,
+      routerCoord: { ...bestRouter },
+      extCoord: { ...bestExt },
     });
   };
 
-  // وصف مكاني واضح يتحدّث تلقائياً عند تغيير اللغة
   const routerLocationInfo = useMemo(() => {
-    if (!recommendation || !recommendation.routerCoord) return null;
+    if (!recommendation?.routerCoord) return null;
     return describeGridLocation(
       recommendation.routerCoord.col,
       recommendation.routerCoord.row,
@@ -1625,10 +1131,10 @@ export default function App() {
       elements,
       lang
     );
-  }, [recommendation, roomDimensions.cols, roomDimensions.rows, elements, lang]);
+  }, [recommendation, roomDimensions, elements, lang]);
 
   const extenderLocationInfo = useMemo(() => {
-    if (!recommendation || !recommendation.extCoord) return null;
+    if (!recommendation?.extCoord) return null;
     return describeGridLocation(
       recommendation.extCoord.col,
       recommendation.extCoord.row,
@@ -1637,34 +1143,17 @@ export default function App() {
       elements,
       lang
     );
-  }, [recommendation, roomDimensions.cols, roomDimensions.rows, elements, lang]);
+  }, [recommendation, roomDimensions, elements, lang]);
 
-  const sorted2DElements = useMemo(() => {
-    const wallsOnly = elements.filter((el) => el.kind !== 'window');
-    const windowsOnly = elements.filter((el) => el.kind === 'window');
-    return [...wallsOnly, ...windowsOnly];
-  }, [elements]);
-
-  const openSettings = () => {
-    setSettingsPage('main');
-    setSettingsOpen(true);
-  };
-
-  const handleCallSupport = () => {
-    Linking.openURL('tel:8009836324').catch(() => Alert.alert(t.support, '800-983-6324'));
-  };
-
-  const handleEmailSupport = () => {
-    Linking.openURL('mailto:support@xtendai.sa').catch(() =>
-      Alert.alert(t.support, 'support@xtendai.sa')
-    );
-  };
+  const currentCursorRssi =
+    arPath.length > 0 ? arPath[arPath.length - 1].rssi : -45;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.bg }]}>
       <StatusBar barStyle={theme.statusBar} backgroundColor={theme.bg} />
 
       <View style={styles.appShell}>
+        {/* شريط علوي مختصر */}
         <View
           style={[
             styles.headerBar,
@@ -1672,724 +1161,498 @@ export default function App() {
           ]}
         >
           <View style={[styles.brandCluster, { flexDirection: rowDir }]}>
-            <SmartBrandLogo isDark={isDark} width={132} height={46} />
-            <View style={[styles.taglineDivider, { backgroundColor: theme.border }]} />
-            <Text style={[styles.brandSub, { color: theme.subText, textAlign }]} numberOfLines={1}>
-              {t.tagline}
-            </Text>
+            <SmartBrandLogo isDark={isDark} width={118} height={38} />
           </View>
 
-          <TouchableOpacity
-            onPress={openSettings}
-            style={[styles.settingsBtn, { backgroundColor: theme.card, borderColor: theme.border }]}
-            accessibilityLabel={t.settingsTitle}
-          >
-            <Text style={[styles.settingsIcon, { color: theme.text }]}>⚙️</Text>
-          </TouchableOpacity>
+          <View style={[styles.headerControls, { flexDirection: rowDir }]}>
+            <TouchableOpacity
+              onPress={() => setMainMode(mainMode === 'customer' ? 'isp' : 'customer')}
+              style={[
+                styles.modePill,
+                {
+                  backgroundColor: mainMode === 'isp' ? theme.accentBg : theme.card,
+                  borderColor: theme.border,
+                },
+              ]}
+            >
+              <Text
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: '800',
+                  color: mainMode === 'isp' ? '#FFFFFF' : theme.text,
+                }}
+              >
+                {mainMode === 'customer' ? t.modeIsp : t.modeCustomer}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setLang(lang === 'ar' ? 'en' : 'ar')}
+              style={[styles.iconPill, { backgroundColor: theme.card, borderColor: theme.border }]}
+            >
+              <Text style={{ fontSize: 11.5, fontWeight: '800', color: theme.accent }}>
+                {lang === 'ar' ? 'EN' : 'عربي'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setThemeMode(isDark ? 'light' : 'dark')}
+              style={[styles.iconPill, { backgroundColor: theme.card, borderColor: theme.border }]}
+            >
+              <Text style={{ fontSize: 14 }}>{isDark ? '☀️' : '🌙'}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              onPress={() => setSettingsOpen(true)}
+              style={[styles.iconPill, { backgroundColor: theme.card, borderColor: theme.border }]}
+            >
+              <Text style={{ fontSize: 14 }}>⚙️</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
+        {/* محتوى الصفحات */}
         <ScrollView contentContainerStyle={styles.scrollContent}>
-          <View
-            style={[
-              styles.tabRow,
-              { flexDirection: rowDir, backgroundColor: theme.card, borderColor: theme.border },
-            ]}
-          >
-            <TouchableOpacity
-              style={[styles.tabBtn, activeTab === 'customer' && { backgroundColor: theme.accentBg }]}
-              onPress={() => setActiveTab('customer')}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  { color: activeTab === 'customer' ? '#FFFFFF' : theme.subText },
-                ]}
-              >
-                {t.tabCustomer}
+          {mainMode === 'isp' ? (
+            <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
+                {t.ispTitle}
               </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.tabBtn, activeTab === 'isp' && { backgroundColor: theme.accentBg }]}
-              onPress={() => setActiveTab('isp')}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  { color: activeTab === 'isp' ? '#FFFFFF' : theme.subText },
-                ]}
-              >
-                {t.tabIsp}
-              </Text>
-            </TouchableOpacity>
-          </View>
 
-          {activeTab === 'customer' ? (
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
+                {['50000', '100000', '250000'].map((preset) => {
+                  const active = monthlyTickets === preset;
+                  return (
+                    <TouchableOpacity
+                      key={preset}
+                      style={[
+                        styles.chip,
+                        { backgroundColor: active ? theme.accentBg : theme.chipBg },
+                      ]}
+                      onPress={() => setMonthlyTickets(preset)}
+                    >
+                      <Text
+                        style={[styles.chipText, { color: active ? '#FFFFFF' : theme.chipText }]}
+                      >
+                        {Number(preset).toLocaleString('en-US')}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <View
+                style={[
+                  styles.kpiHeroBox,
+                  { backgroundColor: theme.surface, borderColor: theme.success },
+                ]}
+              >
+                <Text style={[styles.kpiHeroNum, { color: theme.success }]}>
+                  {ispRoi.annualOpexSavingsMillion} {isRTL ? 'مليون ريال / سنة' : 'M SAR / Yr'}
+                </Text>
+                <Text style={{ fontSize: 13, color: theme.text, fontWeight: '700' }}>
+                  {t.annualSavingsLabel}
+                </Text>
+              </View>
+
+              <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
+                <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                    {t.visitsSavedLabel}
+                  </Text>
+                  <Text style={[styles.metricValue, { color: theme.accent }]}>
+                    {ispRoi.annualVisitsSaved}
+                  </Text>
+                </View>
+                <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                    {t.upsellRevLabel}
+                  </Text>
+                  <Text style={[styles.metricValue, { color: theme.text }]}>
+                    +{ispRoi.annualHardwareMarginMillion}M
+                  </Text>
+                </View>
+              </View>
+            </View>
+          ) : activeStep === 'scan' ? (
+            /* ==================== الصفحة 1: الفحص ==================== */
+            <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
+                {t.scanTitle}
+              </Text>
+
+              {/* عدّاد السرعة الدائري */}
+              <View style={styles.gaugeWrapper}>
+                <View
+                  style={[
+                    styles.gaugeCircle,
+                    {
+                      borderColor: netMetrics ? theme.accent : theme.border,
+                      backgroundColor: theme.surface,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.gaugeBigNum, { color: theme.text }]}>
+                    {netMetrics ? netMetrics.downloadMbps : '--'}
+                  </Text>
+                  <Text style={[styles.gaugeUnit, { color: theme.accent }]}>Mbps</Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={[styles.primaryBtn, { backgroundColor: theme.accentBg }]}
+                onPress={runRealNetworkDiagnostics}
+                disabled={netLoading}
+              >
+                {netLoading ? (
+                  <View style={{ flexDirection: rowDir, alignItems: 'center', gap: 8 }}>
+                    <ActivityIndicator color="#FFFFFF" size="small" />
+                    <Text style={styles.primaryBtnText}>{t.scanning}</Text>
+                  </View>
+                ) : (
+                  <Text style={styles.primaryBtnText}>
+                    {netMetrics ? t.btnRescan : t.btnScan}
+                  </Text>
+                )}
+              </TouchableOpacity>
+
+              {netMetrics && (
+                <View style={[styles.metricsRow, { flexDirection: rowDir, marginTop: 14 }]}>
+                  <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                    <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                      {t.routerSpeed}
+                    </Text>
+                    <Text style={[styles.metricValue, { color: theme.accent }]}>
+                      {netMetrics.downloadMbps} Mbps
+                    </Text>
+                  </View>
+                  <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                    <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                      {t.cornerSpeed}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.metricValue,
+                        { color: cornerSpeedMbps < 15 ? theme.danger : theme.success },
+                      ]}
+                    >
+                      {cornerSpeedMbps} Mbps
+                    </Text>
+                  </View>
+                  <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                    <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                      {t.pingLabel}
+                    </Text>
+                    <Text style={[styles.metricValue, { color: theme.text }]}>
+                      {netMetrics.pingMs} ms
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+              <TouchableOpacity
+                style={[
+                  styles.nextStepBtn,
+                  { borderColor: theme.accent, backgroundColor: theme.surface },
+                ]}
+                onPress={() => setActiveStep('ar')}
+              >
+                <Text style={[styles.nextStepText, { color: theme.accent }]}>{t.nextToAr}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : activeStep === 'ar' ? (
+            /* ==================== الصفحة 2: مسح AR والمجسم 3D ==================== */
+            <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <View style={[styles.sectionHeaderRow, { flexDirection: rowDir, marginBottom: 10 }]}>
+                <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 0 }]}>
+                  {t.arTitle}
+                </Text>
+
+                <View style={[styles.viewSwitchBox, { backgroundColor: theme.surface }]}>
+                  <TouchableOpacity
+                    style={[
+                      styles.viewSwitchBtn,
+                      viewMode === '3d' && { backgroundColor: theme.accentBg },
+                    ]}
+                    onPress={() => setViewMode('3d')}
+                  >
+                    <Text
+                      style={[
+                        styles.viewSwitchText,
+                        { color: viewMode === '3d' ? '#FFFFFF' : theme.subText },
+                      ]}
+                    >
+                      {t.view3D}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[
+                      styles.viewSwitchBtn,
+                      viewMode === '2d' && { backgroundColor: theme.accentBg },
+                    ]}
+                    onPress={() => setViewMode('2d')}
+                  >
+                    <Text
+                      style={[
+                        styles.viewSwitchText,
+                        { color: viewMode === '2d' ? '#FFFFFF' : theme.subText },
+                      ]}
+                    >
+                      {t.view2D}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* أزرار المسح بالواقع المعزز AR */}
+              <View style={[styles.arActionRow, { flexDirection: rowDir }]}>
+                <TouchableOpacity
+                  style={[styles.primaryBtn, { flex: 1.4, backgroundColor: theme.accentBg }]}
+                  onPress={openArWalkScanner}
+                >
+                  <Text style={styles.primaryBtnText}>{t.btnOpenAr}</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[
+                    styles.demoWalkBtn,
+                    { flex: 1, backgroundColor: theme.surface, borderColor: theme.accent },
+                  ]}
+                  onPress={runInstantArDemoWalk}
+                >
+                  <Text style={[styles.demoWalkText, { color: theme.accent }]}>
+                    {t.btnDemoWalk}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {arScannedDone && (
+                <View
+                  style={[
+                    styles.scannedPill,
+                    { backgroundColor: 'rgba(16,185,129,0.14)', borderColor: theme.success },
+                  ]}
+                >
+                  <Text style={{ color: theme.success, fontSize: 12, fontWeight: '800' }}>
+                    {t.arScannedBadge
+                      .replace('{w}', String(roomDimensions.widthM))
+                      .replace('{l}', String(roomDimensions.lengthM))
+                      .replace('{area}', String(areaM2))}
+                  </Text>
+                </View>
+              )}
+
+              {/* اختيار نوع الجدران */}
+              <View style={[styles.chipRow, { flexDirection: rowDir, marginTop: 8 }]}>
+                {Object.keys(WALL_LOSS).map((key) => {
+                  const active = wallType === key;
+                  return (
+                    <TouchableOpacity
+                      key={key}
+                      style={[
+                        styles.chip,
+                        { backgroundColor: active ? theme.accentBg : theme.chipBg },
+                      ]}
+                      onPress={() => {
+                        setWallType(key);
+                        setElements((prev) =>
+                          prev.map((el) => (el.kind === 'window' ? el : { ...el, kind: key }))
+                        );
+                        resetOptimization();
+                      }}
+                    >
+                      <Text
+                        style={[styles.chipText, { color: active ? '#FFFFFF' : theme.chipText }]}
+                      >
+                        {t.walls[key]}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* أدوات التعديل السريع على المجسم */}
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
+                {['router', 'concrete', 'window'].map((tool) => {
+                  const active = mapTool === tool;
+                  return (
+                    <TouchableOpacity
+                      key={tool}
+                      style={[
+                        styles.toolChip,
+                        {
+                          backgroundColor: active ? theme.accentBg : theme.surface,
+                          borderColor: active ? theme.accent : theme.border,
+                        },
+                      ]}
+                      onPress={() => setMapTool(tool)}
+                    >
+                      <Text
+                        style={[styles.toolChipText, { color: active ? '#FFFFFF' : theme.text }]}
+                      >
+                        {t.tools[tool]}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+                {elements.length > 0 && (
+                  <TouchableOpacity
+                    style={[styles.clearChip, { borderColor: theme.danger }]}
+                    onPress={() => {
+                      setElements([]);
+                      setExtenderPos(null);
+                      resetOptimization();
+                    }}
+                  >
+                    <Text style={[styles.clearChipText, { color: theme.danger }]}>
+                      {t.clearAll}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              {/* مسرح العرض ثلاثي الأبعاد */}
+              <View
+                style={[
+                  styles.mapStageCard,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                ]}
+              >
+                {viewMode === '3d' ? (
+                  <IsometricRoom3D
+                    stats={stats}
+                    elements={elements}
+                    routerPos={activeRouterPos}
+                    extenderPos={activeExtenderPos}
+                    arPath={arScannedDone ? arPath : null}
+                    cols={roomDimensions.cols}
+                    rows={roomDimensions.rows}
+                    widthM={roomDimensions.widthM}
+                    lengthM={roomDimensions.lengthM}
+                    onCellPress={handleCellPress}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.gridContainer2D,
+                      {
+                        width: roomDimensions.cols * 26,
+                        height: roomDimensions.rows * 26,
+                        borderColor: theme.border,
+                      },
+                    ]}
+                  >
+                    {stats.grid.map((rowArr, rIdx) => (
+                      <View key={rIdx} style={styles.gridRow}>
+                        {rowArr.map((cell) => {
+                          const isRouter =
+                            activeRouterPos.col === cell.col && activeRouterPos.row === cell.row;
+                          const isExt =
+                            activeExtenderPos &&
+                            activeExtenderPos.col === cell.col &&
+                            activeExtenderPos.row === cell.row;
+                          return (
+                            <TouchableOpacity
+                              key={cell.col}
+                              activeOpacity={0.7}
+                              onPress={() => handleCellPress(cell.col, cell.row)}
+                              style={[
+                                styles.cell2D,
+                                { backgroundColor: getSignalColor(cell.rssi, false) },
+                              ]}
+                            >
+                              {isRouter && <Text style={{ fontSize: 13 }}>📡</Text>}
+                              {isExt && <Text style={{ fontSize: 13 }}>📶</Text>}
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    ))}
+                  </View>
+                )}
+              </View>
+
+              {/* مؤشرات مختصرة */}
+              <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
+                <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                    {t.metricCov}
+                  </Text>
+                  <Text style={[styles.metricValue, { color: theme.text }]}>
+                    {stats.coveragePercent}%
+                  </Text>
+                </View>
+                <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                    {t.metricSig}
+                  </Text>
+                  <Text style={[styles.metricValue, { color: theme.text }]}>
+                    {stats.avgRssi} dBm
+                  </Text>
+                </View>
+                <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                    {t.metricDead}
+                  </Text>
+                  <Text style={[styles.metricValue, { color: theme.danger }]}>
+                    {stats.deadAreaM2} m²
+                  </Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={[
+                  styles.nextStepBtn,
+                  { borderColor: theme.accent, backgroundColor: theme.surface },
+                ]}
+                onPress={() => setActiveStep('optimize')}
+              >
+                <Text style={[styles.nextStepText, { color: theme.accent }]}>{t.nextToOpt}</Text>
+              </TouchableOpacity>
+            </View>
+          ) : (
+            /* ==================== الصفحة 3: التحسين الذكي ==================== */
             <>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
-                  {t.secNetwork}
+                  {t.optTitle}
                 </Text>
 
-                <TouchableOpacity
-                  style={[
-                    styles.primaryOutlineBtn,
-                    { borderColor: theme.accent, backgroundColor: theme.surface },
-                  ]}
-                  onPress={runRealNetworkDiagnostics}
-                  disabled={netLoading}
-                >
-                  {netLoading ? (
-                    <View style={{ flexDirection: rowDir, alignItems: 'center', gap: 8 }}>
-                      <ActivityIndicator color={theme.accent} size="small" />
-                      <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
-                        {t.scanning}
-                      </Text>
-                    </View>
-                  ) : (
-                    <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
-                      {netMetrics ? t.btnRescan : t.btnScan}
-                    </Text>
-                  )}
-                </TouchableOpacity>
-
-                {netMetrics && (
-                  <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
-                    <Text style={[styles.ispBadgeText, { color: theme.subText, textAlign }]}>
-                      {t.ispLabel}:{' '}
-                      <Text style={{ color: theme.text, fontWeight: '700' }}>
-                        {netMetrics.ispName}
-                      </Text>
-                    </Text>
-                    <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
-                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                          {t.routerSpeed}
-                        </Text>
-                        <Text style={[styles.metricValue, { color: theme.accent }]}>
-                          {netMetrics.downloadMbps} Mbps
-                        </Text>
-                      </View>
-                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                          {t.cornerSpeed}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.metricValue,
-                            { color: cornerSpeedMbps < 15 ? theme.danger : theme.success },
-                          ]}
-                        >
-                          {cornerSpeedMbps} Mbps
-                        </Text>
-                      </View>
-                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                          {t.pingLabel}
-                        </Text>
-                        <Text style={[styles.metricValue, { color: theme.text }]}>
-                          {netMetrics.pingMs} ms
-                        </Text>
-                      </View>
-                    </View>
-                  </View>
-                )}
-
-                <TouchableOpacity
-                  style={[
-                    styles.explainToggleBtn,
-                    { backgroundColor: theme.surface, borderColor: theme.border },
-                  ]}
-                  onPress={() => setNetExplainOpen((prev) => !prev)}
-                >
-                  <Text style={[styles.explainToggleText, { color: theme.accent, textAlign }]}>
-                    {netExplainOpen ? t.explainToggleClose : t.explainToggleOpen}
-                  </Text>
-                </TouchableOpacity>
-
-                {netExplainOpen && (
-                  <View
-                    style={[
-                      styles.explainBox,
-                      { backgroundColor: theme.surface, borderColor: theme.border },
-                    ]}
-                  >
-                    <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
-                      {t.explainRouterTitle}
-                    </Text>
-                    <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
-                      {t.explainRouterDesc}
-                    </Text>
-
-                    <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
-                      {t.explainCornerTitle}
-                    </Text>
-                    <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
-                      {t.explainCornerDesc}
-                    </Text>
-
-                    <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
-                      {t.explainPingTitle}
-                    </Text>
-                    <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
-                      {t.explainPingDesc}
-                    </Text>
-
-                    {netMetrics && (
-                      <View
-                        style={[
-                          styles.explainDiagPill,
-                          {
-                            backgroundColor:
-                              cornerSpeedMbps < netMetrics.downloadMbps * 0.45
-                                ? 'rgba(239,68,68,0.14)'
-                                : 'rgba(16,185,129,0.14)',
-                          },
-                        ]}
-                      >
-                        <Text
-                          style={{
-                            fontSize: 12,
-                            fontWeight: '700',
-                            color:
-                              cornerSpeedMbps < netMetrics.downloadMbps * 0.45
-                                ? theme.danger
-                                : theme.success,
-                            textAlign,
-                          }}
-                        >
-                          {cornerSpeedMbps < netMetrics.downloadMbps * 0.45
-                            ? t.explainDiagWallLoss
-                            : t.explainDiagGood}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-                )}
-              </View>
-
-              <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
-                  {t.secSpace}
-                </Text>
-
-                <TouchableOpacity
-                  style={[styles.cameraScanBtn, { backgroundColor: theme.accentBg }]}
-                  onPress={handleOpenCamera}
-                >
-                  <Text style={styles.cameraScanBtnText}>{t.btnCameraScan}</Text>
-                </TouchableOpacity>
-
-                {scannedPhotoUri && (
-                  <View
-                    style={[
-                      styles.scannedPreviewCard,
-                      {
-                        flexDirection: rowDir,
-                        backgroundColor: theme.surface,
-                        borderColor: theme.success,
-                      },
-                    ]}
-                  >
-                    <Image
-                      source={{ uri: scannedPhotoUri }}
-                      style={styles.scannedThumb}
-                      resizeMode="cover"
-                    />
-                    <View style={{ flex: 1, paddingHorizontal: 10 }}>
-                      <Text style={[styles.scannedSuccessText, { color: theme.success, textAlign }]}>
-                        {t.cameraScannedNote
-                          .replace('{w}', String(roomDimensions.widthM))
-                          .replace('{l}', String(roomDimensions.lengthM))
-                          .replace('{area}', String(areaInput))}
-                      </Text>
-                      <Text
-                        style={[
-                          styles.miniHint,
-                          { color: theme.subText, textAlign, marginTop: 3, marginBottom: 0 },
-                        ]}
-                      >
-                        {t.scannedPreviewLabel}
-                      </Text>
-                    </View>
-                  </View>
-                )}
-
-                <View style={[styles.inputRow, { flexDirection: rowDir, marginTop: 10 }]}>
-                  <Text style={[styles.labelText, { color: theme.text }]}>{t.areaLabel}</Text>
-                  <TextInput
-                    style={[
-                      styles.numInput,
-                      {
-                        backgroundColor: theme.surface,
-                        color: theme.text,
-                        borderColor: theme.border,
-                      },
-                    ]}
-                    keyboardType="numeric"
-                    value={areaInput}
-                    onChangeText={(val) => {
-                      setAreaInput(val);
-                      const num = Math.max(20, parseFloat(val) || 120);
-                      const side = Number(Math.sqrt(num).toFixed(1));
-                      setRoomDimensions((prev) => ({
-                        ...prev,
-                        widthM: side,
-                        lengthM: side,
-                      }));
-                      setExtenderPos(null);
-                      resetOptimizationComparison();
-                    }}
-                  />
-                </View>
-
-                <Text style={[styles.groupLabel, { color: theme.subText, textAlign }]}>
-                  {t.floorLabel}
-                </Text>
+                {/* شرائح ميزانية سريعة */}
                 <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                  {Object.keys(FLOOR_PENALTY).map((key) => {
-                    const active = floorType === key;
+                  {[
+                    { val: '0', label: t.budgetFree },
+                    { val: '150', label: '150 SAR' },
+                    { val: '300', label: '300 SAR' },
+                  ].map((item) => {
+                    const active = budget === item.val;
                     return (
                       <TouchableOpacity
-                        key={key}
+                        key={item.val}
                         style={[
                           styles.chip,
-                          { backgroundColor: active ? theme.accentBg : theme.chipBg },
+                          { flex: 1, alignItems: 'center', backgroundColor: active ? theme.accentBg : theme.chipBg },
                         ]}
-                        onPress={() => {
-                          setFloorType(key);
-                          setExtenderPos(null);
-                          resetOptimizationComparison();
-                        }}
+                        onPress={() => setBudget(item.val)}
                       >
                         <Text
-                          style={[
-                            styles.chipText,
-                            { color: active ? '#FFFFFF' : theme.chipText },
-                          ]}
+                          style={[styles.chipText, { color: active ? '#FFFFFF' : theme.chipText }]}
                         >
-                          {t.floors[key]}
+                          {item.label}
                         </Text>
                       </TouchableOpacity>
                     );
                   })}
-                </View>
-
-                <Text style={[styles.groupLabel, { color: theme.subText, textAlign }]}>
-                  {t.wallLabel}
-                </Text>
-                <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                  {Object.keys(WALL_LOSS).map((key) => {
-                    const active = wallType === key;
-                    return (
-                      <TouchableOpacity
-                        key={key}
-                        style={[
-                          styles.chip,
-                          { backgroundColor: active ? theme.accentBg : theme.chipBg },
-                        ]}
-                        onPress={() => handleDefaultWallTypeChange(key)}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            { color: active ? '#FFFFFF' : theme.chipText },
-                          ]}
-                        >
-                          {t.walls[key]}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-
-                <Text style={[styles.groupLabel, { color: theme.subText, textAlign }]}>
-                  {t.glassLabel}
-                </Text>
-                <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                  {Object.keys(GLASS_LOSS).map((key) => {
-                    const active = glassType === key;
-                    return (
-                      <TouchableOpacity
-                        key={key}
-                        style={[
-                          styles.chip,
-                          { backgroundColor: active ? theme.accentBg : theme.chipBg },
-                        ]}
-                        onPress={() => {
-                          setGlassType(key);
-                          setExtenderPos(null);
-                          resetOptimizationComparison();
-                        }}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            { color: active ? '#FFFFFF' : theme.chipText },
-                          ]}
-                        >
-                          {t.glasses[key]}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </View>
-
-              <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                <View
-                  style={[
-                    styles.sectionHeaderRow,
-                    { flexDirection: rowDir, marginBottom: 10 },
-                  ]}
-                >
-                  <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 0 }]}>
-                    {t.secMap}
-                  </Text>
-
-                  <View style={[styles.viewSwitchBox, { backgroundColor: theme.surface }]}>
-                    <TouchableOpacity
-                      style={[
-                        styles.viewSwitchBtn,
-                        viewMode === '3d' && { backgroundColor: theme.accentBg },
-                      ]}
-                      onPress={() => setViewMode('3d')}
-                    >
-                      <Text
-                        style={[
-                          styles.viewSwitchText,
-                          { color: viewMode === '3d' ? '#FFFFFF' : theme.subText },
-                        ]}
-                      >
-                        {t.view3D}
-                      </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.viewSwitchBtn,
-                        viewMode === '2d' && { backgroundColor: theme.accentBg },
-                      ]}
-                      onPress={() => setViewMode('2d')}
-                    >
-                      <Text
-                        style={[
-                          styles.viewSwitchText,
-                          { color: viewMode === '2d' ? '#FFFFFF' : theme.subText },
-                        ]}
-                      >
-                        {t.view2D}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                {beforeSnapshot && afterSnapshot && (
-                  <View style={{ marginBottom: 10 }}>
-                    <View
-                      style={[
-                        styles.compareSwitchBar,
-                        {
-                          flexDirection: rowDir,
-                          backgroundColor: theme.surface,
-                          borderColor: theme.border,
-                        },
-                      ]}
-                    >
-                      <TouchableOpacity
-                        style={[
-                          styles.compareSwitchTab,
-                          compareViewMode === 'before' && { backgroundColor: theme.danger },
-                        ]}
-                        onPress={() => setCompareViewMode('before')}
-                      >
-                        <Text
-                          style={[
-                            styles.compareSwitchText,
-                            { color: compareViewMode === 'before' ? '#FFFFFF' : theme.subText },
-                          ]}
-                        >
-                          {t.beforeBtn} ({beforeSnapshot.stats.coveragePercent}%)
-                        </Text>
-                      </TouchableOpacity>
-
-                      <TouchableOpacity
-                        style={[
-                          styles.compareSwitchTab,
-                          compareViewMode === 'after' && { backgroundColor: theme.success },
-                        ]}
-                        onPress={() => setCompareViewMode('after')}
-                      >
-                        <Text
-                          style={[
-                            styles.compareSwitchText,
-                            { color: compareViewMode === 'after' ? '#FFFFFF' : theme.subText },
-                          ]}
-                        >
-                          {t.afterBtn} ({afterSnapshot.stats.coveragePercent}%)
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    <Text
-                      style={[
-                        styles.compareStatusHint,
-                        {
-                          color: compareViewMode === 'before' ? theme.danger : theme.success,
-                          textAlign: 'center',
-                        },
-                      ]}
-                    >
-                      {compareViewMode === 'before'
-                        ? t.beforeBanner.replace(
-                            '{cov}',
-                            String(beforeSnapshot.stats.coveragePercent)
-                          )
-                        : t.afterBanner.replace(
-                            '{cov}',
-                            String(afterSnapshot.stats.coveragePercent)
-                          )}
-                    </Text>
-                  </View>
-                )}
-
-                <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                  {Object.keys(LAYOUT_SHAPES).map((key) => {
-                    const active = layoutKey === key && !scannedPhotoUri;
-                    return (
-                      <TouchableOpacity
-                        key={key}
-                        style={[
-                          styles.chip,
-                          { backgroundColor: active ? theme.accentBg : theme.chipBg },
-                        ]}
-                        onPress={() => handleSelectLayout(key)}
-                      >
-                        <Text
-                          style={[
-                            styles.chipText,
-                            { color: active ? '#FFFFFF' : theme.chipText },
-                          ]}
-                        >
-                          {t.layouts[key]}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-
-                <Text style={[styles.miniHint, { color: theme.subText, textAlign }]}>
-                  {t.toolHint}
-                </Text>
-
-                <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                  {['router', 'concrete', 'gypsum', 'window'].map((tool) => {
-                    const active = mapTool === tool;
-                    const label =
-                      tool === 'window' ? `${t.tools[tool]} (${windowCount})` : t.tools[tool];
-                    return (
-                      <TouchableOpacity
-                        key={tool}
-                        style={[
-                          styles.toolChip,
-                          {
-                            backgroundColor: active ? theme.accentBg : theme.surface,
-                            borderColor: active ? theme.accent : theme.border,
-                          },
-                        ]}
-                        onPress={() => setMapTool(tool)}
-                      >
-                        <Text
-                          style={[
-                            styles.toolChipText,
-                            { color: active ? '#FFFFFF' : theme.text },
-                          ]}
-                        >
-                          {label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                  {elements.length > 0 && (
-                    <TouchableOpacity
-                      style={[styles.clearChip, { borderColor: theme.danger }]}
-                      onPress={() => {
-                        setElements([]);
-                        setExtenderPos(null);
-                        resetOptimizationComparison();
-                      }}
-                    >
-                      <Text style={[styles.clearChipText, { color: theme.danger }]}>
-                        {t.clearAll}
-                      </Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-
-                <View
-                  style={[
-                    styles.mapStageCard,
-                    { backgroundColor: theme.surface, borderColor: theme.border },
-                  ]}
-                >
-                  {viewMode === '3d' ? (
-                    <IsometricRoom3D
-                      stats={stats}
-                      elements={elements}
-                      routerPos={activeRouterPos}
-                      extenderPos={activeExtenderPos}
-                      cols={roomDimensions.cols}
-                      rows={roomDimensions.rows}
-                      widthM={roomDimensions.widthM}
-                      lengthM={roomDimensions.lengthM}
-                      onCellPress={handleCellPress}
-                    />
-                  ) : (
-                    <View
-                      style={[
-                        styles.gridContainer2D,
-                        {
-                          width: roomDimensions.cols * 26,
-                          height: roomDimensions.rows * 26,
-                          borderColor: theme.border,
-                        },
-                      ]}
-                    >
-                      {stats.grid.map((rowArr, rIdx) => (
-                        <View key={rIdx} style={styles.gridRow}>
-                          {rowArr.map((cell) => {
-                            const isRouter =
-                              activeRouterPos.col === cell.col &&
-                              activeRouterPos.row === cell.row;
-                            const isExt =
-                              activeExtenderPos &&
-                              activeExtenderPos.col === cell.col &&
-                              activeExtenderPos.row === cell.row;
-                            return (
-                              <TouchableOpacity
-                                key={cell.col}
-                                activeOpacity={0.7}
-                                onPress={() => handleCellPress(cell.col, cell.row)}
-                                style={[
-                                  styles.cell2D,
-                                  { backgroundColor: getSignalColor(cell.rssi, false) },
-                                ]}
-                              >
-                                {isRouter && <Text style={styles.iconText}>📡</Text>}
-                                {isExt && <Text style={styles.iconText}>📶</Text>}
-                              </TouchableOpacity>
-                            );
-                          })}
-                        </View>
-                      ))}
-
-                      {sorted2DElements.map((el) => {
-                        const cellSize = 26;
-                        const isVertical = el.x1 === el.x2;
-                        const isWindow = el.kind === 'window';
-                        const bgColor = isWindow
-                          ? '#38BDF8'
-                          : el.kind === 'concrete'
-                          ? '#0F172A'
-                          : el.kind === 'brick'
-                          ? '#334155'
-                          : '#64748B';
-
-                        return (
-                          <View
-                            key={el.id}
-                            pointerEvents="none"
-                            style={{
-                              position: 'absolute',
-                              left: el.x1 * cellSize - (isVertical ? (isWindow ? 3 : 2) : 0),
-                              top: el.y1 * cellSize - (isVertical ? 0 : isWindow ? 3 : 2),
-                              width: isVertical ? (isWindow ? 6 : 4) : (el.x2 - el.x1) * cellSize,
-                              height: isVertical ? (el.y2 - el.y1) * cellSize : isWindow ? 6 : 4,
-                              backgroundColor: bgColor,
-                              borderWidth: isWindow ? 1 : 0,
-                              borderColor: '#FFFFFF',
-                              borderRadius: isWindow ? 2 : 0,
-                            }}
-                          />
-                        );
-                      })}
-                    </View>
-                  )}
-
-                  <View style={[styles.legendRow, { flexDirection: rowDir }]}>
-                    <Text style={[styles.legendItem, { color: theme.subText }]}>
-                      🟢 {t.legendGood}
-                    </Text>
-                    <Text style={[styles.legendItem, { color: theme.subText }]}>
-                      🟡 {t.legendMid}
-                    </Text>
-                    <Text style={[styles.legendItem, { color: theme.subText }]}>
-                      🔴 {t.legendDead}
-                    </Text>
-                    <Text style={[styles.legendItem, { color: theme.accent, fontWeight: '700' }]}>
-                      ▬ {t.legendWin}
-                    </Text>
-                  </View>
-                </View>
-
-                <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
-                  <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
-                    <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                      {t.metricCov}
-                    </Text>
-                    <Text style={[styles.metricValue, { color: theme.text }]}>
-                      {stats.coveragePercent}%
-                    </Text>
-                  </View>
-                  <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
-                    <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                      {t.metricSig}
-                    </Text>
-                    <Text style={[styles.metricValue, { color: theme.text }]}>
-                      {stats.avgRssi} dBm
-                    </Text>
-                  </View>
-                  <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
-                    <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                      {t.metricDead}
-                    </Text>
-                    <Text style={[styles.metricValue, { color: theme.danger }]}>
-                      {stats.deadAreaM2} m²
-                    </Text>
-                  </View>
-                </View>
-              </View>
-
-              {/* 4. التحسين الذكي */}
-              <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
-                  {t.secOptimize}
-                </Text>
-
-                <View style={[styles.inputRow, { flexDirection: rowDir }]}>
-                  <Text style={[styles.labelText, { color: theme.text }]}>{t.budgetLabel}</Text>
-                  <TextInput
-                    style={[
-                      styles.numInput,
-                      {
-                        backgroundColor: theme.surface,
-                        color: theme.text,
-                        borderColor: theme.border,
-                      },
-                    ]}
-                    keyboardType="numeric"
-                    value={budget}
-                    onChangeText={setBudget}
-                  />
                 </View>
 
                 <TouchableOpacity
-                  style={[styles.optimizeBtn, { backgroundColor: theme.success }]}
+                  style={[styles.primaryBtn, { backgroundColor: theme.success, marginTop: 6 }]}
                   onPress={runAIOptimization}
                 >
-                  <Text style={styles.optimizeBtnText}>{t.btnOptimize}</Text>
+                  <Text style={styles.primaryBtnText}>{t.btnOptimize}</Text>
                 </TouchableOpacity>
               </View>
 
-              {/* بطاقة التوصية النهائية بتصميم واضح ومرتب ومواقع مكانية مقروءة */}
               {recommendation && beforeSnapshot && afterSnapshot && routerLocationInfo && (
                 <View
                   style={[
@@ -2397,29 +1660,58 @@ export default function App() {
                     { backgroundColor: theme.card, borderColor: theme.success, borderWidth: 1.5 },
                   ]}
                 >
-                  <View
-                    style={[
-                      styles.recBadge,
-                      { alignSelf: isRTL ? 'flex-end' : 'flex-start' },
-                    ]}
-                  >
-                    <Text style={[styles.recBadgeText, { color: theme.success }]}>
-                      {recommendation.type === 'free'
-                        ? t.recFreeBadge
-                        : t.recPaidBadge.replace('{cost}', String(recommendation.cost))}
-                    </Text>
+                  <View style={[styles.sectionHeaderRow, { flexDirection: rowDir, marginBottom: 10 }]}>
+                    <View style={styles.recBadge}>
+                      <Text style={[styles.recBadgeText, { color: theme.success }]}>
+                        {recommendation.type === 'free'
+                          ? t.recFreeBadge
+                          : t.recPaidBadge.replace('{cost}', String(recommendation.cost))}
+                      </Text>
+                    </View>
+
+                    {/* زر معاينة قبل / بعد */}
+                    <View style={[styles.viewSwitchBox, { backgroundColor: theme.surface }]}>
+                      <TouchableOpacity
+                        style={[
+                          styles.viewSwitchBtn,
+                          compareViewMode === 'before' && { backgroundColor: theme.danger },
+                        ]}
+                        onPress={() => {
+                          setCompareViewMode('before');
+                          setActiveStep('ar');
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.viewSwitchText,
+                            { color: compareViewMode === 'before' ? '#FFFFFF' : theme.subText },
+                          ]}
+                        >
+                          {t.beforeBtn}
+                        </Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[
+                          styles.viewSwitchBtn,
+                          compareViewMode === 'after' && { backgroundColor: theme.success },
+                        ]}
+                        onPress={() => {
+                          setCompareViewMode('after');
+                          setActiveStep('ar');
+                        }}
+                      >
+                        <Text
+                          style={[
+                            styles.viewSwitchText,
+                            { color: compareViewMode === 'after' ? '#FFFFFF' : theme.subText },
+                          ]}
+                        >
+                          {t.afterBtn}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
 
-                  <Text style={[styles.recHeadline, { color: theme.text, textAlign }]}>
-                    {recommendation.type === 'free'
-                      ? t.recHeadlineFree
-                      : t.recHeadlinePaid.replace(
-                          '{device}',
-                          recommendation.isMesh ? t.deviceMesh : t.deviceExt
-                        )}
-                  </Text>
-
-                  {/* الخطوة 1: مكان الراوتر */}
                   <View
                     style={[
                       styles.actionStepCard,
@@ -2437,7 +1729,6 @@ export default function App() {
                     </Text>
                   </View>
 
-                  {/* الخطوة 2: مكان المقوي (إن وجد) */}
                   {recommendation.type === 'paid' && extenderLocationInfo && (
                     <View
                       style={[
@@ -2461,333 +1752,217 @@ export default function App() {
                     </View>
                   )}
 
-                  <Text style={[styles.recDesc, { color: theme.subText, textAlign }]}>
-                    {recommendation.type === 'free'
-                      ? recommendation.lowBudget
-                        ? t.recLowBudgetDesc
-                        : t.recFreeDesc
-                      : t.recPaidDesc}
-                  </Text>
-
-                  {/* بطاقات النتيجة قبل وبعد بشكل سهل القراءة */}
-                  <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
-                    <Text style={[styles.compareHeader, { color: theme.accent, textAlign }]}>
-                      {t.beforeAfter}
-                    </Text>
-                    <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
-                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                          {t.covLabelShort}
-                        </Text>
-                        <Text style={[styles.metricValue, { color: theme.success, fontSize: 13 }]}>
-                          {beforeSnapshot.stats.coveragePercent}% ←{' '}
-                          {afterSnapshot.stats.coveragePercent}%
-                        </Text>
-                      </View>
-
-                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                          {t.deadLabelShort}
-                        </Text>
-                        <Text style={[styles.metricValue, { color: theme.text, fontSize: 13 }]}>
-                          {beforeSnapshot.stats.deadAreaM2} ← {afterSnapshot.stats.deadAreaM2} m²
-                        </Text>
-                      </View>
-
-                      {netMetrics && (
-                        <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                          <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                            {t.speedLabelShort}
-                          </Text>
-                          <Text style={[styles.metricValue, { color: theme.accent, fontSize: 13 }]}>
-                            {Math.max(
-                              2,
-                              Math.round(
-                                netMetrics.downloadMbps * beforeSnapshot.stats.retentionRatio
-                              )
-                            )}{' '}
-                            ←{' '}
-                            {Math.max(
-                              2,
-                              Math.round(
-                                netMetrics.downloadMbps * afterSnapshot.stats.retentionRatio
-                              )
-                            )}{' '}
-                            Mbps
-                          </Text>
-                        </View>
-                      )}
+                  <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
+                    <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                        {t.covLabelShort}
+                      </Text>
+                      <Text style={[styles.metricValue, { color: theme.success, fontSize: 13 }]}>
+                        {beforeSnapshot.stats.coveragePercent}% ←{' '}
+                        {afterSnapshot.stats.coveragePercent}%
+                      </Text>
                     </View>
+
+                    <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                        {t.deadLabelShort}
+                      </Text>
+                      <Text style={[styles.metricValue, { color: theme.text, fontSize: 13 }]}>
+                        {beforeSnapshot.stats.deadAreaM2} ← {afterSnapshot.stats.deadAreaM2} m²
+                      </Text>
+                    </View>
+
+                    {netMetrics && (
+                      <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                          {t.speedLabelShort}
+                        </Text>
+                        <Text style={[styles.metricValue, { color: theme.accent, fontSize: 13 }]}>
+                          {Math.max(
+                            2,
+                            Math.round(netMetrics.downloadMbps * beforeSnapshot.stats.retentionRatio)
+                          )}{' '}
+                          ←{' '}
+                          {Math.max(
+                            2,
+                            Math.round(netMetrics.downloadMbps * afterSnapshot.stats.retentionRatio)
+                          )}{' '}
+                          Mbps
+                        </Text>
+                      </View>
+                    )}
                   </View>
                 </View>
               )}
             </>
-          ) : (
-            <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-              <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
-                {t.ispTitle}
-              </Text>
-              <Text style={[styles.recDesc, { color: theme.subText, textAlign }]}>{t.ispSub}</Text>
-
-              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                {['50000', '100000', '250000'].map((preset) => {
-                  const active = monthlyTickets === preset;
-                  return (
-                    <TouchableOpacity
-                      key={preset}
-                      style={[
-                        styles.chip,
-                        { backgroundColor: active ? theme.accentBg : theme.chipBg },
-                      ]}
-                      onPress={() => setMonthlyTickets(preset)}
-                    >
-                      <Text
-                        style={[
-                          styles.chipText,
-                          { color: active ? '#FFFFFF' : theme.chipText },
-                        ]}
-                      >
-                        {Number(preset).toLocaleString('en-US')}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              <View style={[styles.inputRow, { flexDirection: rowDir, marginTop: 4 }]}>
-                <Text style={[styles.labelText, { color: theme.text }]}>
-                  {t.monthlyTicketsLabel}
-                </Text>
-                <TextInput
-                  style={[
-                    styles.numInput,
-                    {
-                      width: 115,
-                      backgroundColor: theme.surface,
-                      color: theme.text,
-                      borderColor: theme.border,
-                    },
-                  ]}
-                  keyboardType="numeric"
-                  value={monthlyTickets}
-                  onChangeText={setMonthlyTickets}
-                />
-              </View>
-
-              <View
-                style={[
-                  styles.kpiBox,
-                  {
-                    backgroundColor: theme.surface,
-                    borderWidth: 1,
-                    borderColor: theme.success,
-                    alignItems: isRTL ? 'flex-end' : 'flex-start',
-                  },
-                ]}
-              >
-                <Text style={[styles.kpiNum, { color: theme.success }]}>
-                  {ispRoi.annualOpexSavingsMillion} {isRTL ? 'مليون ريال / سنة' : 'M SAR / Yr'}
-                </Text>
-                <Text style={[styles.kpiText, { color: theme.text, textAlign }]}>
-                  {t.annualSavingsLabel}
-                </Text>
-              </View>
-
-              <View style={[styles.metricsRow, { flexDirection: rowDir, marginBottom: 10 }]}>
-                <View style={[styles.metricBox, { backgroundColor: theme.surface, padding: 12 }]}>
-                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                    {t.visitsSavedLabel}
-                  </Text>
-                  <Text style={[styles.metricValue, { color: theme.accent, fontSize: 16 }]}>
-                    {ispRoi.annualVisitsSaved}
-                  </Text>
-                </View>
-                <View style={[styles.metricBox, { backgroundColor: theme.surface, padding: 12 }]}>
-                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                    {t.upsellRevLabel}
-                  </Text>
-                  <Text style={[styles.metricValue, { color: theme.text, fontSize: 16 }]}>
-                    +{ispRoi.annualHardwareMarginMillion}M SAR
-                  </Text>
-                </View>
-              </View>
-
-              <Text style={[styles.miniHint, { color: theme.subText, textAlign, lineHeight: 18 }]}>
-                {t.ispNote}
-              </Text>
-
-              <View
-                style={[
-                  styles.kpiBox,
-                  {
-                    backgroundColor: theme.surface,
-                    marginTop: 8,
-                    alignItems: isRTL ? 'flex-end' : 'flex-start',
-                  },
-                ]}
-              >
-                <Text style={[styles.kpiNum, { color: theme.accent, fontSize: 16 }]}>
-                  {t.kpi3Num}
-                </Text>
-                <Text style={[styles.kpiText, { color: theme.text, textAlign }]}>{t.kpi3Desc}</Text>
-              </View>
-            </View>
           )}
         </ScrollView>
+
+        {/* شريط التنقل السفلي بين الصفحات الثلاث */}
+        {mainMode === 'customer' && (
+          <View
+            style={[
+              styles.bottomNavBar,
+              { flexDirection: rowDir, backgroundColor: theme.card, borderTopColor: theme.border },
+            ]}
+          >
+            {[
+              { id: 'scan', label: t.navScan, icon: '⚡' },
+              { id: 'ar', label: t.navAr, icon: '🧭' },
+              { id: 'optimize', label: t.navOptimize, icon: '✨' },
+            ].map((tab) => {
+              const active = activeStep === tab.id;
+              return (
+                <TouchableOpacity
+                  key={tab.id}
+                  style={[
+                    styles.bottomNavBtn,
+                    active && { backgroundColor: theme.accentBg },
+                  ]}
+                  onPress={() => setActiveStep(tab.id)}
+                >
+                  <Text
+                    style={[
+                      styles.bottomNavText,
+                      { color: active ? '#FFFFFF' : theme.subText },
+                    ]}
+                  >
+                    {tab.icon} {tab.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        )}
       </View>
 
+      {/* شاشة المسح المكاني بالواقع المعزز AR */}
       <Modal
-        visible={cameraOpen}
+        visible={arModalOpen}
         animationType="slide"
-        onRequestClose={() => setCameraOpen(false)}
+        onRequestClose={() => setArModalOpen(false)}
       >
         <View style={styles.cameraContainer}>
-          {Platform.OS === 'web' ? (
-            <SafeAreaView style={styles.cameraOverlay}>
-              <View style={[styles.cameraTopBar, { flexDirection: rowDir }]}>
-                <Text style={styles.cameraTitleText}>{t.camTitle}</Text>
+          {Platform.OS === 'web' && webStreamReady && (
+            React.createElement('video', {
+              ref: webVideoRef,
+              autoPlay: true,
+              playsInline: true,
+              muted: true,
+              style: {
+                position: 'absolute',
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+              },
+            })
+          )}
+          {Platform.OS !== 'web' && permission?.granted && (
+            <CameraView style={StyleSheet.absoluteFill} facing="back" />
+          )}
+
+          <SafeAreaView style={styles.cameraOverlay}>
+            <View style={[styles.cameraTopBar, { flexDirection: rowDir }]}>
+              <Text style={styles.cameraTitleText}>{t.arCamHeader}</Text>
+              <TouchableOpacity
+                onPress={() => setArModalOpen(false)}
+                style={styles.cameraCloseBtn}
+              >
+                <Text style={styles.cameraCloseText}>{t.close}</Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* رادار الحساسات والمشي الحي */}
+            <View style={styles.arHudCenter}>
+              <View style={styles.arRadarCircle}>
+                {arPath.map((pt, idx) => (
+                  <View
+                    key={idx}
+                    style={{
+                      position: 'absolute',
+                      left: 16 + pt.col * 16,
+                      top: 16 + pt.row * 16,
+                      width: idx === arPath.length - 1 ? 12 : 7,
+                      height: idx === arPath.length - 1 ? 12 : 7,
+                      borderRadius: 6,
+                      backgroundColor:
+                        idx === arPath.length - 1
+                          ? '#38BDF8'
+                          : pt.rssi >= -68
+                          ? '#10B981'
+                          : '#EF4444',
+                      borderWidth: idx === arPath.length - 1 ? 2 : 0,
+                      borderColor: '#FFFFFF',
+                    }}
+                  />
+                ))}
+              </View>
+
+              <View style={[styles.arTelemetryRow, { flexDirection: rowDir }]}>
+                <View style={styles.arStatPill}>
+                  <Text style={styles.arStatLabel}>{t.arStepLabel}</Text>
+                  <Text style={styles.arStatVal}>{arSteps}</Text>
+                </View>
+                <View style={styles.arStatPill}>
+                  <Text style={styles.arStatLabel}>{t.arHeadingLabel}</Text>
+                  <Text style={styles.arStatVal}>{arHeading}°</Text>
+                </View>
+                <View style={styles.arStatPill}>
+                  <Text style={styles.arStatLabel}>{t.arSignalLabel}</Text>
+                  <Text style={[styles.arStatVal, { color: '#10B981' }]}>
+                    {currentCursorRssi} dBm
+                  </Text>
+                </View>
+              </View>
+
+              <Text style={styles.scanFrameHint}>{t.arInstruction}</Text>
+            </View>
+
+            <View style={styles.cameraBottomBar}>
+              <View style={[styles.arManualControls, { flexDirection: rowDir }]}>
                 <TouchableOpacity
-                  onPress={() => setCameraOpen(false)}
-                  style={styles.cameraCloseBtn}
+                  style={styles.arCtrlBtn}
+                  onPress={() => advanceArStep()}
                 >
-                  <Text style={styles.cameraCloseText}>{t.close}</Text>
+                  <Text style={styles.arCtrlBtnText}>{t.arStepBtn}</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.arCtrlBtn}
+                  onPress={() => {
+                    const nextDeg = (arHeading + 90) % 360;
+                    setArHeading(nextDeg);
+                    advanceArStep(nextDeg);
+                  }}
+                >
+                  <Text style={styles.arCtrlBtnText}>{t.arTurnBtn}</Text>
                 </TouchableOpacity>
               </View>
 
-              <View style={styles.webVideoWrapper}>
-                {webStreamReady ? (
-                  React.createElement('video', {
-                    ref: webVideoRef,
-                    autoPlay: true,
-                    playsInline: true,
-                    muted: true,
-                    style: {
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                      borderRadius: 16,
-                    },
-                  })
-                ) : (
-                  <View style={styles.webCamFallbackBox}>
-                    <Text style={{ fontSize: 38, marginBottom: 10 }}>📷</Text>
-                    <Text style={styles.scanFrameHint}>{t.camSubtitle}</Text>
-                  </View>
-                )}
-
-                <View pointerEvents="none" style={styles.scanOverlayCorners}>
-                  <View style={styles.scanCornerTL} />
-                  <View style={styles.scanCornerTR} />
-                  <View style={styles.scanCornerBL} />
-                  <View style={styles.scanCornerBR} />
-                </View>
-
-                {React.createElement('input', {
-                  ref: webFileInputRef,
-                  type: 'file',
-                  accept: 'image/*',
-                  capture: 'environment',
-                  onChange: handleWebFileSelected,
-                  style: { display: 'none' },
-                })}
-              </View>
-
-              <View style={styles.cameraBottomBar}>
-                {analyzingPhoto ? (
-                  <View style={styles.scanningBadge}>
-                    <ActivityIndicator color="#38BDF8" size="small" />
-                    <Text style={styles.scanningBadgeText}>{t.camAnalyzing}</Text>
-                  </View>
-                ) : (
-                  <View style={{ width: '100%', alignItems: 'center', gap: 10 }}>
-                    {webStreamReady && (
-                      <TouchableOpacity
-                        style={[styles.cameraCaptureBtn, { backgroundColor: theme.accentBg }]}
-                        onPress={handleCaptureLiveFrame}
-                      >
-                        <Text style={styles.cameraCaptureText}>{t.camCaptureNow}</Text>
-                      </TouchableOpacity>
-                    )}
-
-                    <TouchableOpacity
-                      style={[
-                        styles.cameraCaptureBtn,
-                        { backgroundColor: webStreamReady ? '#1E293B' : theme.accentBg },
-                      ]}
-                      onPress={() => {
-                        if (webFileInputRef.current) {
-                          webFileInputRef.current.click();
-                        }
-                      }}
-                    >
-                      <Text style={styles.cameraCaptureText}>{t.camUploadFallback}</Text>
-                    </TouchableOpacity>
-                  </View>
-                )}
-              </View>
-            </SafeAreaView>
-          ) : permission && permission.granted ? (
-            <>
-              <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="back" />
-              <SafeAreaView style={styles.cameraOverlay}>
-                <View style={[styles.cameraTopBar, { flexDirection: rowDir }]}>
-                  <Text style={styles.cameraTitleText}>{t.camTitle}</Text>
-                  <TouchableOpacity
-                    onPress={() => setCameraOpen(false)}
-                    style={styles.cameraCloseBtn}
-                  >
-                    <Text style={styles.cameraCloseText}>{t.close}</Text>
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.scanFrameBox}>
-                  <View style={styles.scanCornerTL} />
-                  <View style={styles.scanCornerTR} />
-                  <View style={styles.scanCornerBL} />
-                  <View style={styles.scanCornerBR} />
-                  <Text style={styles.scanFrameHint}>
-                    {analyzingPhoto ? t.camAnalyzing : t.camSubtitle}
-                  </Text>
-                </View>
-
-                <View style={styles.cameraBottomBar}>
-                  {analyzingPhoto ? (
-                    <View style={styles.scanningBadge}>
-                      <ActivityIndicator color="#38BDF8" size="small" />
-                      <Text style={styles.scanningBadgeText}>{t.camAnalyzing}</Text>
-                    </View>
-                  ) : (
-                    <TouchableOpacity
-                      style={[styles.cameraCaptureBtn, { backgroundColor: theme.accentBg }]}
-                      onPress={handleCaptureLiveFrame}
-                    >
-                      <Text style={styles.cameraCaptureText}>{t.camCaptureNow}</Text>
-                    </TouchableOpacity>
-                  )}
-                </View>
-              </SafeAreaView>
-            </>
-          ) : (
-            <SafeAreaView style={[styles.permissionBox, { backgroundColor: theme.bg }]}>
-              <Text style={[styles.permTitle, { color: theme.text }]}>{t.camTitle}</Text>
-              <Text style={[styles.permDesc, { color: theme.subText }]}>{t.camSubtitle}</Text>
               <TouchableOpacity
-                style={[styles.cameraCaptureBtn, { backgroundColor: theme.accentBg }]}
-                onPress={requestPermission}
+                style={[styles.cameraCaptureBtn, { backgroundColor: '#10B981' }]}
+                onPress={() =>
+                  finalizeArRoom(
+                    10,
+                    9,
+                    Number((9.5 + arSteps * 0.35).toFixed(1)),
+                    Number((9.0 + arSteps * 0.25).toFixed(1)),
+                    null,
+                    arPath
+                  )
+                }
               >
-                <Text style={styles.cameraCaptureText}>{t.camCaptureNow}</Text>
+                <Text style={styles.cameraCaptureText}>{t.arFinishBtn}</Text>
               </TouchableOpacity>
-              <TouchableOpacity style={{ marginTop: 18 }} onPress={() => setCameraOpen(false)}>
-                <Text style={{ color: theme.subText, fontWeight: '700' }}>{t.close}</Text>
-              </TouchableOpacity>
-            </SafeAreaView>
-          )}
+            </View>
+          </SafeAreaView>
         </View>
       </Modal>
 
+      {/* نافذة الإعدادات المختصرة */}
       <Modal
         visible={settingsOpen}
-        animationType="slide"
+        animationType="fade"
         transparent
         onRequestClose={() => setSettingsOpen(false)}
       >
@@ -2804,213 +1979,35 @@ export default function App() {
                 { flexDirection: rowDir, borderBottomColor: theme.border },
               ]}
             >
-              {settingsPage !== 'main' ? (
-                <TouchableOpacity onPress={() => setSettingsPage('main')}>
-                  <Text style={[styles.modalActionText, { color: theme.accent }]}>
-                    {isRTL ? `${t.back} ›` : `‹ ${t.back}`}
-                  </Text>
-                </TouchableOpacity>
-              ) : (
-                <View style={{ width: 48 }} />
-              )}
-
-              <Text style={[styles.modalTitle, { color: theme.text }]}>
-                {settingsPage === 'main'
-                  ? t.settingsTitle
-                  : settingsPage === 'support'
-                  ? t.support
-                  : settingsPage === 'terms'
-                  ? t.termsTitle
-                  : t.aboutTitle}
-              </Text>
-
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{t.settingsTitle}</Text>
               <TouchableOpacity onPress={() => setSettingsOpen(false)}>
-                <Text style={[styles.modalActionText, { color: theme.subText }]}>{t.close}</Text>
+                <Text style={{ color: theme.accent, fontWeight: '800' }}>{t.close}</Text>
               </TouchableOpacity>
             </View>
 
-            {settingsPage === 'main' && (
-              <ScrollView contentContainerStyle={styles.modalBody}>
-                <View
-                  style={[
-                    styles.settingRow,
-                    { flexDirection: rowDir, backgroundColor: theme.surface },
-                  ]}
-                >
-                  <Text style={[styles.settingLabel, { color: theme.text }]}>{t.language}</Text>
-                  <View style={[styles.segmentGroup, { backgroundColor: theme.card }]}>
-                    <TouchableOpacity
-                      style={[
-                        styles.segmentBtn,
-                        lang === 'ar' && { backgroundColor: theme.accentBg },
-                      ]}
-                      onPress={() => setLang('ar')}
-                    >
-                      <Text
-                        style={[
-                          styles.segmentText,
-                          { color: lang === 'ar' ? '#FFFFFF' : theme.subText },
-                        ]}
-                      >
-                        العربية
-                      </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.segmentBtn,
-                        lang === 'en' && { backgroundColor: theme.accentBg },
-                      ]}
-                      onPress={() => setLang('en')}
-                    >
-                      <Text
-                        style={[
-                          styles.segmentText,
-                          { color: lang === 'en' ? '#FFFFFF' : theme.subText },
-                        ]}
-                      >
-                        English
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                <View
-                  style={[
-                    styles.settingRow,
-                    { flexDirection: rowDir, backgroundColor: theme.surface },
-                  ]}
-                >
-                  <Text style={[styles.settingLabel, { color: theme.text }]}>{t.appearance}</Text>
-                  <View style={[styles.segmentGroup, { backgroundColor: theme.card }]}>
-                    <TouchableOpacity
-                      style={[
-                        styles.segmentBtn,
-                        themeMode === 'dark' && { backgroundColor: theme.accentBg },
-                      ]}
-                      onPress={() => setThemeMode('dark')}
-                    >
-                      <Text
-                        style={[
-                          styles.segmentText,
-                          { color: themeMode === 'dark' ? '#FFFFFF' : theme.subText },
-                        ]}
-                      >
-                        🌙 {t.darkMode}
-                      </Text>
-                    </TouchableOpacity>
-                    <TouchableOpacity
-                      style={[
-                        styles.segmentBtn,
-                        themeMode === 'light' && { backgroundColor: theme.accentBg },
-                      ]}
-                      onPress={() => setThemeMode('light')}
-                    >
-                      <Text
-                        style={[
-                          styles.segmentText,
-                          { color: themeMode === 'light' ? '#FFFFFF' : theme.subText },
-                        ]}
-                      >
-                        ☀️ {t.lightMode}
-                      </Text>
-                    </TouchableOpacity>
-                  </View>
-                </View>
-
-                <TouchableOpacity
-                  style={[
-                    styles.settingLinkRow,
-                    { flexDirection: rowDir, backgroundColor: theme.surface },
-                  ]}
-                  onPress={() => setSettingsPage('support')}
-                >
-                  <Text style={[styles.settingLabel, { color: theme.text }]}>🎧 {t.support}</Text>
-                  <Text style={{ color: theme.subText, fontSize: 16 }}>{isRTL ? '‹' : '›'}</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[
-                    styles.settingLinkRow,
-                    { flexDirection: rowDir, backgroundColor: theme.surface },
-                  ]}
-                  onPress={() => setSettingsPage('terms')}
-                >
-                  <Text style={[styles.settingLabel, { color: theme.text }]}>📄 {t.terms}</Text>
-                  <Text style={{ color: theme.subText, fontSize: 16 }}>{isRTL ? '‹' : '›'}</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={[
-                    styles.settingLinkRow,
-                    { flexDirection: rowDir, backgroundColor: theme.surface },
-                  ]}
-                  onPress={() => setSettingsPage('about')}
-                >
-                  <Text style={[styles.settingLabel, { color: theme.text }]}>ℹ️ {t.about}</Text>
-                  <Text style={{ color: theme.subText, fontSize: 16 }}>{isRTL ? '‹' : '›'}</Text>
-                </TouchableOpacity>
-              </ScrollView>
-            )}
-
-            {settingsPage === 'support' && (
-              <View style={styles.modalBody}>
-                <Text style={[styles.infoBodyText, { color: theme.subText, textAlign }]}>
-                  {t.supportDesc}
+            <View style={{ padding: 18, gap: 14 }}>
+              <View style={{ alignItems: 'center' }}>
+                <SmartBrandLogo isDark={isDark} width={180} height={64} />
+                <Text style={{ fontSize: 12, color: theme.subText, marginTop: 4 }}>
+                  {t.tagline}
                 </Text>
-                <TouchableOpacity
-                  style={[styles.supportActionBtn, { backgroundColor: theme.accentBg }]}
-                  onPress={handleCallSupport}
-                >
-                  <Text style={styles.supportActionText}>📞 {t.callSupport}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[
-                    styles.supportActionBtn,
-                    { backgroundColor: theme.surface, borderWidth: 1, borderColor: theme.border },
-                  ]}
-                  onPress={handleEmailSupport}
-                >
-                  <Text style={[styles.supportActionText, { color: theme.text }]}>
-                    ✉️ {t.emailSupport}
-                  </Text>
-                </TouchableOpacity>
               </View>
-            )}
 
-            {settingsPage === 'terms' && (
-              <ScrollView contentContainerStyle={styles.modalBody}>
-                <Text style={[styles.infoBodyText, { color: theme.text, textAlign }]}>
-                  {t.termsBody}
-                </Text>
-              </ScrollView>
-            )}
+              <Text style={{ fontSize: 13.5, color: theme.text, textAlign, lineHeight: 21 }}>
+                {t.aboutBody}
+              </Text>
 
-            {settingsPage === 'about' && (
-              <ScrollView contentContainerStyle={styles.modalBody}>
-                <View
-                  style={[
-                    styles.aboutLogoCard,
-                    { backgroundColor: theme.surface, borderColor: theme.border },
-                  ]}
-                >
-                  <SmartBrandLogo isDark={isDark} width={220} height={88} />
-                  <Text style={{ fontSize: 12, color: theme.subText, marginTop: 6 }}>
-                    {t.tagline}
-                  </Text>
-                </View>
-                <Text style={[styles.infoBodyText, { color: theme.text, textAlign }]}>
-                  {t.aboutBody}
-                </Text>
-                <Text
-                  style={[
-                    styles.versionText,
-                    { color: theme.subText, textAlign: 'center', marginTop: 18 },
-                  ]}
-                >
-                  {t.version}
-                </Text>
-              </ScrollView>
-            )}
+              <TouchableOpacity
+                style={[styles.primaryBtn, { backgroundColor: theme.accentBg }]}
+                onPress={() =>
+                  Linking.openURL('tel:8009836324').catch(() =>
+                    Alert.alert(t.support, '800-983-6324')
+                  )
+                }
+              >
+                <Text style={styles.primaryBtnText}>📞 {t.support} (800-983-6324)</Text>
+              </TouchableOpacity>
+            </View>
           </View>
         </View>
       </Modal>
@@ -3020,216 +2017,103 @@ export default function App() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  appShell: {
-    flex: 1,
-    width: '100%',
-    maxWidth: 540,
-    alignSelf: 'center',
-  },
+  appShell: { flex: 1, width: '100%', maxWidth: 500, alignSelf: 'center' },
   headerBar: {
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
     paddingVertical: 10,
     borderBottomWidth: 1,
   },
-  brandCluster: {
-    alignItems: 'center',
-    flex: 1,
-    gap: 10,
-  },
-  transparentLogoWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'transparent',
-  },
-  transparentLogoImg: {
-    width: '100%',
-    height: '100%',
-  },
-  taglineDivider: {
-    width: 1,
-    height: 22,
-  },
-  aboutLogoCard: {
-    alignItems: 'center',
-    marginBottom: 14,
-    paddingVertical: 18,
-    paddingHorizontal: 20,
-    borderRadius: 16,
+  brandCluster: { alignItems: 'center' },
+  transparentLogoWrap: { alignItems: 'center', justifyContent: 'center' },
+  transparentLogoImg: { width: '100%', height: '100%' },
+  headerControls: { alignItems: 'center', gap: 6 },
+  modePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 10,
     borderWidth: 1,
   },
-  brandSub: { fontSize: 11.5, fontWeight: '600', flexShrink: 1 },
-  settingsBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 11,
+  iconPill: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  settingsIcon: { fontSize: 18 },
-  scrollContent: { padding: 16, paddingBottom: 40 },
-  tabRow: {
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 4,
-    marginBottom: 14,
-  },
-  tabBtn: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
-  tabText: { fontWeight: '700', fontSize: 13 },
+  scrollContent: { padding: 14, paddingBottom: 24 },
   card: {
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: 1,
     padding: 15,
-    marginBottom: 14,
+    marginBottom: 12,
   },
-  sectionHeaderRow: {
+  sectionHeaderRow: { alignItems: 'center', justifyContent: 'space-between' },
+  sectionTitle: { fontSize: 16, fontWeight: '800', marginBottom: 12 },
+  gaugeWrapper: { alignItems: 'center', marginVertical: 14 },
+  gaugeCircle: {
+    width: 156,
+    height: 156,
+    borderRadius: 78,
+    borderWidth: 6,
     alignItems: 'center',
-    justifyContent: 'space-between',
+    justifyContent: 'center',
   },
-  sectionTitle: { fontSize: 15, fontWeight: '800', marginBottom: 12 },
-  viewSwitchBox: {
-    flexDirection: 'row',
-    borderRadius: 8,
-    padding: 3,
-    gap: 4,
+  gaugeBigNum: { fontSize: 38, fontWeight: '900' },
+  gaugeUnit: { fontSize: 13, fontWeight: '800', marginTop: 2 },
+  primaryBtn: {
+    paddingVertical: 13,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  viewSwitchBtn: {
-    paddingHorizontal: 9,
-    paddingVertical: 5,
-    borderRadius: 6,
-  },
-  viewSwitchText: { fontSize: 11, fontWeight: '700' },
-  primaryOutlineBtn: {
-    borderWidth: 1.2,
+  primaryBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  nextStepBtn: {
+    marginTop: 14,
     paddingVertical: 11,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  primaryOutlineText: { fontWeight: '700', fontSize: 13 },
-  explainToggleBtn: {
-    marginTop: 10,
-    paddingVertical: 9,
-    paddingHorizontal: 12,
-    borderRadius: 9,
-    borderWidth: 1,
-  },
-  explainToggleText: {
-    fontSize: 12.5,
-    fontWeight: '700',
-  },
-  explainBox: {
-    marginTop: 8,
-    padding: 12,
-    borderRadius: 11,
-    borderWidth: 1,
-  },
-  explainHeading: {
-    fontSize: 12.5,
-    fontWeight: '800',
-    marginTop: 6,
-    marginBottom: 2,
-  },
-  explainDesc: {
-    fontSize: 12,
-    lineHeight: 18,
-    marginBottom: 4,
-  },
-  explainDiagPill: {
-    marginTop: 8,
-    padding: 9,
-    borderRadius: 8,
-  },
-  cameraScanBtn: {
-    paddingVertical: 12,
-    borderRadius: 11,
-    alignItems: 'center',
-  },
-  cameraScanBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
-  scannedPreviewCard: {
-    marginTop: 10,
-    padding: 8,
     borderRadius: 12,
     borderWidth: 1.2,
     alignItems: 'center',
   },
-  scannedThumb: {
-    width: 72,
-    height: 54,
-    borderRadius: 8,
-  },
-  scannedSuccessText: { fontSize: 12, fontWeight: '800', lineHeight: 17 },
-  subPanel: { borderRadius: 12, padding: 10, marginTop: 10 },
-  ispBadgeText: { fontSize: 12, marginBottom: 8 },
-  inputRow: {
+  nextStepText: { fontSize: 13.5, fontWeight: '800' },
+  arActionRow: { gap: 8, marginBottom: 8 },
+  demoWalkBtn: {
+    paddingVertical: 13,
+    borderRadius: 12,
+    borderWidth: 1.2,
     alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
+    justifyContent: 'center',
   },
-  labelText: { fontSize: 13, fontWeight: '600' },
-  numInput: {
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    width: 90,
-    textAlign: 'center',
-    fontSize: 15,
-    fontWeight: '700',
-  },
-  groupLabel: { fontSize: 12, fontWeight: '600', marginBottom: 6, marginTop: 4 },
-  chipRow: { flexWrap: 'wrap', gap: 8, marginBottom: 8 },
-  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 8 },
-  chipText: { fontSize: 12, fontWeight: '600' },
-  miniHint: { fontSize: 11, marginBottom: 8 },
-  toolChip: {
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  toolChipText: { fontSize: 12, fontWeight: '600' },
-  clearChip: {
-    borderWidth: 1,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 8,
-  },
-  clearChipText: { fontSize: 12, fontWeight: '700' },
-  compareSwitchBar: {
-    borderRadius: 11,
-    borderWidth: 1,
-    padding: 4,
-    gap: 6,
-  },
-  compareSwitchTab: {
-    flex: 1,
+  demoWalkText: { fontSize: 12.5, fontWeight: '800' },
+  scannedPill: {
     paddingVertical: 8,
-    borderRadius: 8,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
     alignItems: 'center',
+    marginBottom: 4,
   },
-  compareSwitchText: {
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  compareStatusHint: {
-    fontSize: 11.5,
-    fontWeight: '700',
-    marginTop: 6,
-  },
+  viewSwitchBox: { flexDirection: 'row', borderRadius: 8, padding: 3, gap: 4 },
+  viewSwitchBtn: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 6 },
+  viewSwitchText: { fontSize: 11, fontWeight: '800' },
+  chipRow: { flexWrap: 'wrap', gap: 8, marginBottom: 8 },
+  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10 },
+  chipText: { fontSize: 12, fontWeight: '700' },
+  toolChip: { borderWidth: 1, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 9 },
+  toolChipText: { fontSize: 12, fontWeight: '700' },
+  clearChip: { borderWidth: 1, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 9 },
+  clearChipText: { fontSize: 12, fontWeight: '700' },
   mapStageCard: {
     alignItems: 'center',
     borderRadius: 14,
     borderWidth: 1,
-    paddingVertical: 12,
+    paddingVertical: 10,
     marginVertical: 6,
     overflow: 'hidden',
   },
-  isoStage: {
-    position: 'relative',
-    alignSelf: 'center',
-  },
+  isoStage: { position: 'relative', alignSelf: 'center' },
   dimBadge3D: {
     position: 'absolute',
     backgroundColor: 'rgba(15, 23, 42, 0.85)',
@@ -3239,30 +2123,19 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: 6,
   },
-  dimBadgeText: {
-    color: '#38BDF8',
-    fontSize: 10,
-    fontWeight: '800',
-  },
+  dimBadgeText: { color: '#38BDF8', fontSize: 10, fontWeight: '800' },
   hardwarePin3D: {
     position: 'absolute',
-    width: 30,
-    height: 30,
-    borderRadius: 15,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     borderWidth: 2,
+    borderColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
-    shadowRadius: 4,
-    elevation: 6,
   },
-  hardwarePinIcon: { fontSize: 15 },
-  gridContainer2D: {
-    borderWidth: 1.5,
-    position: 'relative',
-  },
+  hardwarePinIcon: { fontSize: 14 },
+  gridContainer2D: { borderWidth: 1.5 },
   gridRow: { flexDirection: 'row' },
   cell2D: {
     width: 26,
@@ -3272,73 +2145,49 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconText: { fontSize: 14 },
-  legendRow: {
-    justifyContent: 'space-between',
-    width: 280,
-    marginTop: 10,
-  },
-  legendItem: { fontSize: 11 },
   metricsRow: { justifyContent: 'space-between', marginTop: 8, gap: 8 },
-  metricBox: {
-    flex: 1,
-    padding: 9,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  metricLabel: { fontSize: 10, marginBottom: 3, textAlign: 'center' },
+  metricBox: { flex: 1, padding: 10, borderRadius: 12, alignItems: 'center' },
+  metricLabel: { fontSize: 10.5, marginBottom: 3, textAlign: 'center' },
   metricValue: { fontSize: 14, fontWeight: '800' },
-  optimizeBtn: {
-    paddingVertical: 13,
-    borderRadius: 11,
-    alignItems: 'center',
-    marginTop: 2,
-  },
-  optimizeBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
   recBadge: {
     backgroundColor: 'rgba(16,185,129,0.15)',
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 6,
-    marginBottom: 8,
+    paddingVertical: 5,
+    borderRadius: 8,
   },
-  recBadgeText: { fontSize: 12, fontWeight: '700' },
-  recHeadline: {
-    fontSize: 16,
-    fontWeight: '800',
-    marginBottom: 10,
-  },
+  recBadgeText: { fontSize: 12, fontWeight: '800' },
   actionStepCard: {
     borderRadius: 12,
     borderWidth: 1,
     padding: 12,
     marginBottom: 10,
   },
-  actionStepTag: {
-    fontSize: 12,
-    fontWeight: '800',
-    marginBottom: 4,
+  actionStepTag: { fontSize: 11.5, fontWeight: '800', marginBottom: 4 },
+  actionStepPlace: { fontSize: 15, fontWeight: '800', marginBottom: 3 },
+  actionStepTip: { fontSize: 12, lineHeight: 18 },
+  kpiHeroBox: {
+    padding: 16,
+    borderRadius: 14,
+    borderWidth: 1.2,
+    alignItems: 'center',
+    marginVertical: 8,
   },
-  actionStepPlace: {
-    fontSize: 14.5,
-    fontWeight: '800',
-    marginBottom: 3,
+  kpiHeroNum: { fontSize: 24, fontWeight: '900', marginBottom: 4 },
+  bottomNavBar: {
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    gap: 8,
   },
-  actionStepTip: {
-    fontSize: 12,
-    lineHeight: 18,
-  },
-  recDesc: { fontSize: 13, lineHeight: 20, marginBottom: 6 },
-  compareHeader: { fontSize: 12, fontWeight: '700', marginBottom: 4 },
-  kpiBox: { padding: 14, borderRadius: 12, marginBottom: 10 },
-  kpiNum: { fontSize: 21, fontWeight: '800', marginBottom: 4 },
-  kpiText: { fontSize: 13 },
-  cameraContainer: { flex: 1, backgroundColor: '#000000' },
-  cameraOverlay: {
+  bottomNavBtn: {
     flex: 1,
-    justifyContent: 'space-between',
-    padding: 18,
+    paddingVertical: 11,
+    borderRadius: 12,
+    alignItems: 'center',
   },
+  bottomNavText: { fontSize: 12.5, fontWeight: '800' },
+  cameraContainer: { flex: 1, backgroundColor: '#050914' },
+  cameraOverlay: { flex: 1, justifyContent: 'space-between', padding: 18 },
   cameraTopBar: {
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -3355,137 +2204,72 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   cameraCloseText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
-  webVideoWrapper: {
-    flex: 1,
-    marginVertical: 16,
-    borderRadius: 18,
-    overflow: 'hidden',
-    backgroundColor: '#0F172A',
-    borderWidth: 1.5,
+  arHudCenter: { alignItems: 'center', gap: 14 },
+  arRadarCircle: {
+    width: 176,
+    height: 176,
+    borderRadius: 88,
+    borderWidth: 2,
     borderColor: '#38BDF8',
+    backgroundColor: 'rgba(15, 23, 42, 0.72)',
     position: 'relative',
+  },
+  arTelemetryRow: { gap: 10 },
+  arStatPill: {
+    backgroundColor: 'rgba(15,23,42,0.85)',
+    borderWidth: 1,
+    borderColor: '#22304A',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 12,
     alignItems: 'center',
-    justifyContent: 'center',
   },
-  webCamFallbackBox: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 24,
-  },
-  scanOverlayCorners: {
-    position: 'absolute',
-    top: 16,
-    left: 16,
-    right: 16,
-    bottom: 16,
-  },
-  scanFrameBox: {
-    height: 260,
-    marginHorizontal: 12,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: 'rgba(56,189,248,0.65)',
-    backgroundColor: 'rgba(15,23,42,0.28)',
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 20,
-  },
-  scanCornerTL: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 26,
-    height: 26,
-    borderTopWidth: 4,
-    borderLeftWidth: 4,
-    borderColor: '#38BDF8',
-    borderTopLeftRadius: 12,
-  },
-  scanCornerTR: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    width: 26,
-    height: 26,
-    borderTopWidth: 4,
-    borderRightWidth: 4,
-    borderColor: '#38BDF8',
-    borderTopRightRadius: 12,
-  },
-  scanCornerBL: {
-    position: 'absolute',
-    bottom: 0,
-    left: 0,
-    width: 26,
-    height: 26,
-    borderBottomWidth: 4,
-    borderLeftWidth: 4,
-    borderColor: '#38BDF8',
-    borderBottomLeftRadius: 12,
-  },
-  scanCornerBR: {
-    position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 26,
-    height: 26,
-    borderBottomWidth: 4,
-    borderRightWidth: 4,
-    borderColor: '#38BDF8',
-    borderBottomRightRadius: 12,
-  },
+  arStatLabel: { color: '#94A3B8', fontSize: 10.5 },
+  arStatVal: { color: '#FFFFFF', fontSize: 15, fontWeight: '900' },
   scanFrameHint: {
     color: '#FFFFFF',
-    fontSize: 14,
+    fontSize: 13,
     fontWeight: '700',
     textAlign: 'center',
-    backgroundColor: 'rgba(15,23,42,0.75)',
+    backgroundColor: 'rgba(15,23,42,0.82)',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 10,
   },
-  cameraBottomBar: { alignItems: 'center', paddingBottom: 10 },
+  cameraBottomBar: { alignItems: 'center', gap: 10 },
+  arManualControls: { gap: 10, width: '100%', maxWidth: 360 },
+  arCtrlBtn: {
+    flex: 1,
+    backgroundColor: 'rgba(30, 41, 59, 0.9)',
+    borderWidth: 1,
+    borderColor: '#38BDF8',
+    paddingVertical: 11,
+    borderRadius: 12,
+    alignItems: 'center',
+  },
+  arCtrlBtnText: { color: '#38BDF8', fontSize: 13, fontWeight: '800' },
   cameraCaptureBtn: {
     paddingHorizontal: 24,
-    paddingVertical: 13,
+    paddingVertical: 14,
     borderRadius: 14,
     alignItems: 'center',
     width: '100%',
     maxWidth: 360,
   },
   cameraCaptureText: { color: '#FFFFFF', fontSize: 14.5, fontWeight: '800' },
-  scanningBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    backgroundColor: 'rgba(15,23,42,0.9)',
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderRadius: 14,
-  },
-  scanningBadgeText: { color: '#38BDF8', fontSize: 13.5, fontWeight: '800' },
-  permissionBox: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: 28,
-  },
-  permTitle: { fontSize: 18, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
-  permDesc: { fontSize: 14, textAlign: 'center', marginBottom: 20, lineHeight: 22 },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
-    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0,0,0,0.6)',
+    justifyContent: 'center',
+    padding: 20,
   },
   modalSheet: {
     width: '100%',
-    maxWidth: 540,
+    maxWidth: 420,
     alignSelf: 'center',
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
+    borderRadius: 20,
     borderWidth: 1,
-    maxHeight: '82%',
-    paddingBottom: 28,
+    overflow: 'hidden',
   },
   modalHeader: {
     alignItems: 'center',
@@ -3495,31 +2279,4 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   modalTitle: { fontSize: 16, fontWeight: '800' },
-  modalActionText: { fontSize: 14, fontWeight: '700' },
-  modalBody: { padding: 18, gap: 12 },
-  settingRow: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 12,
-    borderRadius: 12,
-  },
-  settingLinkRow: {
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: 15,
-    borderRadius: 12,
-  },
-  settingLabel: { fontSize: 14, fontWeight: '700' },
-  segmentGroup: { flexDirection: 'row', borderRadius: 8, padding: 3, gap: 4 },
-  segmentBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 },
-  segmentText: { fontSize: 12, fontWeight: '700' },
-  infoBodyText: { fontSize: 14, lineHeight: 23 },
-  supportActionBtn: {
-    paddingVertical: 14,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 6,
-  },
-  supportActionText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
-  versionText: { fontSize: 12 },
-});
+}); 
