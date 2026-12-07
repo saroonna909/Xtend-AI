@@ -216,7 +216,7 @@ const STRINGS = {
     aboutTitle: 'من نحن',
     aboutBody:
       'XTEND AI هو مساعد ذكي لتشخيص وتحسين تغطية الواي فاي داخل المنازل والمكاتب باستخدام الرؤية الحاسوبية والنمذجة ثلاثية الأبعاد.\n\nنؤمن بأن الحل يبدأ دائماً بالخيارات المجانية عبر تحديد الموقع الأمثل للراوتر قبل اقتراح أي أجهزة إضافية ضمن ميزانيتك.',
-    version: 'الإصدار 1.3.1 • Vision-to-3D Spatial Engine',
+    version: 'الإصدار 1.3.2 • Vision-to-3D Spatial Engine',
   },
   en: {
     tagline: 'Stronger Signal. Smarter Spending.',
@@ -374,7 +374,7 @@ const STRINGS = {
     aboutTitle: 'About Us',
     aboutBody:
       'XTEND AI is an intelligent assistant built to diagnose and optimize indoor Wi-Fi coverage using computer vision and 3D spatial modeling.\n\nWe follow a Zero-Cost-First approach—finding the best placement for your existing router before suggesting budget-aware upgrades.',
-    version: 'Version 1.3.1 • Vision-to-3D Spatial Engine',
+    version: 'Version 1.3.2 • Vision-to-3D Spatial Engine',
   },
 };
 
@@ -1199,9 +1199,9 @@ export default function App() {
   const [settingsPage, setSettingsPage] = useState('main');
 
   // التنقل بين صفحات الخدمات الأربع
-  const [servicePage, setServicePage] = useState('network'); // 'network' | 'space' | 'map' | 'optimize'
+  const [servicePage, setServicePage] = useState('network');
 
-  // حالات المسح بالمشي في الغرفة (حساسات الحركة + قياس الإشارة الحي)
+  // حالات ومراجع المسح بالمشي في الغرفة
   const [walkModalOpen, setWalkModalOpen] = useState(false);
   const [walkSteps, setWalkSteps] = useState(0);
   const [walkHeading, setWalkHeading] = useState(0);
@@ -1209,6 +1209,9 @@ export default function App() {
   const [walkPath, setWalkPath] = useState([{ col: 1, row: 1, score: 88, pingMs: 22 }]);
   const [bestWalkPoint, setBestWalkPoint] = useState({ col: 1, row: 1, score: 88, pingMs: 22 });
   const [walkSummaryInfo, setWalkSummaryInfo] = useState(null);
+
+  const walkCursorRef = useRef({ col: 1, row: 1 });
+  const walkHeadingRef = useRef(0);
   const lastStepTimestampRef = useRef(0);
 
   const [permission, requestPermission] = useCameraPermissions();
@@ -1325,52 +1328,27 @@ export default function App() {
     };
   }, [monthlyTickets]);
 
-  // تشغيل حساسات المشي والاتجاه في الجوال أثناء فتح نافذة المسح بالمشي
-  useEffect(() => {
-    if (Platform.OS !== 'web' || !walkModalOpen) return;
-
-    const handleOrientation = (event) => {
-      if (typeof event.alpha === 'number') {
-        setWalkHeading(Math.round(event.alpha));
-      }
-    };
-
-    const handleMotion = (event) => {
-      const acc = event.accelerationIncludingGravity;
-      if (!acc) return;
-      const magnitude = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
-      const now = Date.now();
-      if (magnitude > 12.8 && now - lastStepTimestampRef.current > 650) {
-        lastStepTimestampRef.current = now;
-        recordWalkStep();
-      }
-    };
-
-    window.addEventListener('deviceorientation', handleOrientation);
-    window.addEventListener('devicemotion', handleMotion);
-
-    return () => {
-      window.removeEventListener('deviceorientation', handleOrientation);
-      window.removeEventListener('devicemotion', handleMotion);
-    };
-  }, [walkModalOpen, walkHeading]);
-
   const recordWalkStep = async (overrideHeading = null) => {
-    const headingDeg = overrideHeading !== null ? overrideHeading : walkHeading;
+    const headingDeg =
+      overrideHeading !== null ? overrideHeading : walkHeadingRef.current;
     const rad = (headingDeg * Math.PI) / 180;
     const dx = Math.round(Math.cos(rad));
     const dy = Math.round(Math.sin(rad));
 
+    const prevPos = walkCursorRef.current;
     const nextCol = Math.min(
       roomDimensions.cols - 1,
-      Math.max(0, walkCursor.col + (dx === 0 && dy === 0 ? 1 : dx))
+      Math.max(0, prevPos.col + (dx === 0 && dy === 0 ? 1 : dx))
     );
-    const nextRow = Math.min(roomDimensions.rows - 1, Math.max(0, walkCursor.row + dy));
+    const nextRow = Math.min(
+      roomDimensions.rows - 1,
+      Math.max(0, prevPos.row + dy)
+    );
 
-    setWalkSteps((prev) => prev + 1);
+    walkCursorRef.current = { col: nextCol, row: nextRow };
     setWalkCursor({ col: nextCol, row: nextRow });
+    setWalkSteps((prev) => prev + 1);
 
-    // قياس زمن الاستجابة الفعلي في هذه النقطة + حساب جودة التغطية
     let livePing = 24;
     try {
       const t0 = Date.now();
@@ -1394,9 +1372,40 @@ export default function App() {
 
     const pointData = { col: nextCol, row: nextRow, score: totalScore, pingMs: livePing };
     setWalkPath((prev) => [...prev.slice(-30), pointData]);
-
     setBestWalkPoint((prevBest) => (totalScore >= prevBest.score ? pointData : prevBest));
   };
+
+  // الاستماع لحساسات المشي والبوصلة في الجوال على HTTPS (Netlify)
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !walkModalOpen) return;
+
+    const handleOrientation = (event) => {
+      if (typeof event.alpha === 'number') {
+        const deg = Math.round(event.alpha);
+        walkHeadingRef.current = deg;
+        setWalkHeading(deg);
+      }
+    };
+
+    const handleMotion = (event) => {
+      const acc = event.accelerationIncludingGravity;
+      if (!acc) return;
+      const magnitude = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+      const now = Date.now();
+      if (magnitude > 12.6 && now - lastStepTimestampRef.current > 650) {
+        lastStepTimestampRef.current = now;
+        recordWalkStep();
+      }
+    };
+
+    window.addEventListener('deviceorientation', handleOrientation);
+    window.addEventListener('devicemotion', handleMotion);
+
+    return () => {
+      window.removeEventListener('deviceorientation', handleOrientation);
+      window.removeEventListener('devicemotion', handleMotion);
+    };
+  }, [walkModalOpen]);
 
   const handleOpenWalkScan = async () => {
     if (Platform.OS === 'web') {
@@ -1417,6 +1426,8 @@ export default function App() {
     }
 
     const startPt = { col: routerPos.col, row: routerPos.row, score: 86, pingMs: 22 };
+    walkCursorRef.current = { col: startPt.col, row: startPt.row };
+    walkHeadingRef.current = 0;
     setWalkSteps(0);
     setWalkHeading(0);
     setWalkCursor({ col: startPt.col, row: startPt.row });
@@ -1537,7 +1548,7 @@ export default function App() {
         setTimeout(() => {
           const result = analyzeImagePixelsTo3DRoom(video, wallType);
           applyScannedRoomResult(result);
-        }, 500);
+        }, 450);
         return;
       }
       setAnalyzingPhoto(false);
@@ -2147,7 +2158,6 @@ export default function App() {
                     {t.secSpace}
                   </Text>
 
-                  {/* زر المشي في الغرفة لالتقاط أفضل مكان للشبكة */}
                   <TouchableOpacity
                     style={[styles.cameraScanBtn, { backgroundColor: theme.accentBg, marginBottom: 8 }]}
                     onPress={handleOpenWalkScan}
@@ -2155,7 +2165,6 @@ export default function App() {
                     <Text style={styles.cameraScanBtnText}>{t.btnWalkScan}</Text>
                   </TouchableOpacity>
 
-                  {/* زر تصوير الغرفة وتحويلها إلى مجسم 3D */}
                   <TouchableOpacity
                     style={[
                       styles.primaryOutlineBtn,
@@ -2994,7 +3003,6 @@ export default function App() {
             </View>
 
             <View style={styles.walkRadarWrapper}>
-              {/* شبكة رادار الغرفة الحية */}
               <View style={styles.walkRadarBox}>
                 {walkPath.map((pt, index) => {
                   const isCurrent = index === walkPath.length - 1;
@@ -3025,7 +3033,6 @@ export default function App() {
                 })}
               </View>
 
-              {/* مؤشرات الحساسات المباشرة */}
               <View style={[styles.walkStatsRow, { flexDirection: rowDir }]}>
                 <View style={styles.walkStatCard}>
                   <Text style={styles.walkStatLabel}>{t.walkStepsLabel}</Text>
@@ -3043,7 +3050,6 @@ export default function App() {
                 </View>
               </View>
 
-              {/* بطاقة أقوى نقطة التقطها الجوال أثناء المشي */}
               <View style={styles.walkBestCard}>
                 <Text style={styles.walkBestLabel}>📡 {t.walkBestSpotLabel}</Text>
                 <Text style={styles.walkBestValue}>
@@ -3065,7 +3071,8 @@ export default function App() {
                 <TouchableOpacity
                   style={styles.walkCtrlBtn}
                   onPress={() => {
-                    const nextDeg = (walkHeading + 90) % 360;
+                    const nextDeg = (walkHeadingRef.current + 90) % 360;
+                    walkHeadingRef.current = nextDeg;
                     setWalkHeading(nextDeg);
                     recordWalkStep(nextDeg);
                   }}
@@ -3813,7 +3820,6 @@ const styles = StyleSheet.create({
   kpiBox: { padding: 14, borderRadius: 12, marginBottom: 10 },
   kpiNum: { fontSize: 21, fontWeight: '800', marginBottom: 4 },
   kpiText: { fontSize: 13 },
-  // أنماط نافذة المسح بالمشي
   walkRadarWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -3871,7 +3877,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   walkCtrlText: { color: '#38BDF8', fontSize: 13, fontWeight: '800' },
-  // أنماط الكاميرا
   cameraContainer: { flex: 1, backgroundColor: '#000000' },
   cameraOverlay: {
     flex: 1,
