@@ -147,17 +147,19 @@ const STRINGS = {
     btnOptimize: 'تحسين التغطية بالذكاء الاصطناعي',
     recFreeBadge: 'حل مجاني • 0 ريال',
     recPaidBadge: 'حل مقترح • {cost} ريال',
-    recFreeTitle: 'انقل الراوتر إلى النقطة ({x}, {y}) داخل الغرفة',
-    recPaidTitle: 'انقل الراوتر إلى ({x}, {y}) + أضف {device} عند ({ex}, {ey})',
-    deviceExt: 'مقوي Wi-Fi 6',
+    recHeadlineFree: 'خطة تحسين التغطية بدون أي تكلفة إضافية',
+    recHeadlinePaid: 'خطة التغطية الشاملة باستخدام {device}',
+    stepRouterLabel: '1. المكان الأنسب للراوتر الأساسي:',
+    stepExtLabel: '2. المكان الأنسب لوضع {device}:',
+    deviceExt: 'مقوّي Wi-Fi 6',
     deviceMesh: 'نظام Mesh',
-    recFreeDesc: 'تغيير موقع الراوتر كافٍ لتغطية الغرف وتجاوز العوازل بدون أي تكلفة.',
-    recLowBudgetDesc: 'تم تحسين التغطية مجاناً. لتغطية الزوايا البعيدة يلزم ميزانية 100 ريال فأكثر.',
-    recPaidDesc: 'يجمع بين أفضل موقع للراوتر ونقطة تقوية لتغطية جميع الغرف بأقل تكلفة.',
-    beforeAfter: 'مقارنة الأداء (قبل ← بعد)',
-    covChange: 'نسبة التغطية: {b}% ← {a}%',
-    speedChange: 'سرعة أضعف زاوية: {b} ← {a} Mbps',
-    deadChange: 'المناطق الميتة: {b} م² ← {a} م²',
+    recFreeDesc: 'نقل الراوتر إلى هذا الموقع يكفي لتوزيع الإشارة وتجاوز العوازل بدون شراء أجهزة.',
+    recLowBudgetDesc: 'تم اختيار أفضل موقع مجاني للراوتر. لتغطية الزوايا البعيدة بالكامل يلزم ميزانية 100 ريال فأكثر.',
+    recPaidDesc: 'يضمن هذا التوزيع وصول الإشارة القوية إلى أبعد الغرف والزوايا بأقل تكلفة ضمن ميزانيتك.',
+    beforeAfter: 'النتيجة المتوقعة (قبل ← بعد)',
+    covLabelShort: 'نسبة التغطية',
+    deadLabelShort: 'المناطق الميتة',
+    speedLabelShort: 'سرعة أبعد زاوية',
     ispTitle: 'حاسبة العائد لمزود الخدمة (B2B2C)',
     ispSub: 'أدخل متوسط شكاوى الواي فاي الشهرية لحساب التوفير التشغيلي السنوي المتوقع:',
     monthlyTicketsLabel: 'الشكاوى الشهرية',
@@ -188,7 +190,7 @@ const STRINGS = {
     aboutTitle: 'من نحن',
     aboutBody:
       'XTEND AI هو مساعد ذكي لتشخيص وتحسين تغطية الواي فاي داخل المنازل والمكاتب باستخدام الرؤية الحاسوبية والنمذجة ثلاثية الأبعاد.\n\nنؤمن بأن الحل يبدأ دائماً بالخيارات المجانية عبر تحديد الموقع الأمثل للراوتر قبل اقتراح أي أجهزة إضافية ضمن ميزانيتك.',
-    version: 'الإصدار 1.3.0 • Vision-to-3D Spatial Engine',
+    version: 'الإصدار 1.3.1 • Vision-to-3D Spatial Engine',
   },
   en: {
     tagline: 'Stronger Signal. Smarter Spending.',
@@ -277,17 +279,19 @@ const STRINGS = {
     btnOptimize: 'Optimize Coverage with AI',
     recFreeBadge: 'Zero-Cost Fix • 0 SAR',
     recPaidBadge: 'Smart Upgrade • {cost} SAR',
-    recFreeTitle: 'Move Router to Point ({x}, {y}) in Room',
-    recPaidTitle: 'Move Router to ({x}, {y}) + Add {device} at ({ex}, {ey})',
+    recHeadlineFree: 'Zero-Cost Coverage Optimization Plan',
+    recHeadlinePaid: 'Full-Home Coverage Plan with {device}',
+    stepRouterLabel: '1. Best Spot for Main Router:',
+    stepExtLabel: '2. Best Spot to Place {device}:',
     deviceExt: 'Wi-Fi 6 Extender',
     deviceMesh: 'Mesh System',
-    recFreeDesc: 'Relocating your router eliminates dead zones across your rooms with zero cost.',
-    recLowBudgetDesc: 'Free placement applied. A budget of 100+ SAR is needed to cover distant corners.',
-    recPaidDesc: 'Combines optimal router placement with a targeted extender within your budget.',
-    beforeAfter: 'Performance Impact (Before → After)',
-    covChange: 'Coverage: {b}% → {a}%',
-    speedChange: 'Weakest Corner Speed: {b} → {a} Mbps',
-    deadChange: 'Dead Zones: {b} m² → {a} m²',
+    recFreeDesc: 'Moving your main router to this spot eliminates dead zones with zero extra cost.',
+    recLowBudgetDesc: 'Best zero-cost spot applied. A budget of 100+ SAR is needed to cover distant corners.',
+    recPaidDesc: 'Combines central router placement with a targeted extender to cover every corner.',
+    beforeAfter: 'Expected Result (Before → After)',
+    covLabelShort: 'Coverage',
+    deadLabelShort: 'Dead Zones',
+    speedLabelShort: 'Corner Speed',
     ispTitle: 'Provider ROI Simulator (B2B2C)',
     ispSub: 'Adjust monthly Wi-Fi support tickets to project annual operational savings:',
     monthlyTicketsLabel: 'Monthly Wi-Fi Tickets',
@@ -318,110 +322,207 @@ const STRINGS = {
     aboutTitle: 'About Us',
     aboutBody:
       'XTEND AI is an intelligent assistant built to diagnose and optimize indoor Wi-Fi coverage using computer vision and 3D spatial modeling.\n\nWe follow a Zero-Cost-First approach—finding the best placement for your existing router before suggesting budget-aware upgrades.',
-    version: 'Version 1.3.0 • Vision-to-3D Spatial Engine',
+    version: 'Version 1.3.1 • Vision-to-3D Spatial Engine',
   },
 };
 
-// مكون الشعار الذكي: يزيل الخلفية البيضاء تلقائياً ويكيّف اللوقو مع المظهر الليلي والنهاري بدون أي مربع أبيض
-function SmartBrandLogo({ isDark, width = 124, height = 44 }) {
-  const [transparentUri, setTransparentUri] = useState(null);
+// دالة ترجمة الموقع على المخطط إلى وصف مكاني واضح ومقروء للمستخدم بدلاً من الأرقام
+function describeGridLocation(col, row, cols, rows, elements, lang) {
+  const nx = (col + 0.5) / Math.max(1, cols);
+  const ny = (row + 0.5) / Math.max(1, rows);
+
+  let placeName = '';
+  if (nx >= 0.35 && nx <= 0.65 && ny >= 0.35 && ny <= 0.65) {
+    placeName =
+      lang === 'ar'
+        ? 'منتصف المساحة الرئيسية (نقطة التوزيع المركزية)'
+        : 'Center of the main living area (central hub)';
+  } else if (nx < 0.4 && ny < 0.42) {
+    placeName =
+      lang === 'ar'
+        ? 'الجهة الأمامية اليسرى (قرب المدخل الرئيسي)'
+        : 'Front-left section (near the main entrance)';
+  } else if (nx > 0.6 && ny < 0.42) {
+    placeName =
+      lang === 'ar'
+        ? 'الجهة الأمامية اليمنى (بداية الصالة)'
+        : 'Front-right section (front lounge area)';
+  } else if (ny < 0.35) {
+    placeName =
+      lang === 'ar'
+        ? 'مقدمة الصالة الرئيسية (الممر الأمامي المفتوح)'
+        : 'Front hall area (open front corridor)';
+  } else if (nx < 0.35 && ny >= 0.35 && ny <= 0.65) {
+    placeName =
+      lang === 'ar'
+        ? 'الجانب الأيسر الأوسط (ممر الغرف الجانبية)'
+        : 'Middle-left wing (side room corridor)';
+  } else if (nx > 0.65 && ny >= 0.35 && ny <= 0.65) {
+    placeName =
+      lang === 'ar'
+        ? 'الجانب الأيمن الأوسط (بمحاذاة الغرفة الداخلية)'
+        : 'Middle-right wing (beside the inner room)';
+  } else if (nx < 0.4 && ny > 0.65) {
+    placeName =
+      lang === 'ar'
+        ? 'الزاوية الخلفية اليسرى (نهاية الممر الداخلي)'
+        : 'Back-left corner (end of the inner hallway)';
+  } else if (nx > 0.6 && ny > 0.65) {
+    placeName =
+      lang === 'ar'
+        ? 'الزاوية الخلفية اليمنى (الغرفة الداخلية البعيدة)'
+        : 'Back-right room (far inner room)';
+  } else {
+    placeName =
+      lang === 'ar'
+        ? 'منتصف الجزء الخلفي (بين الغرف البعيدة)'
+        : 'Back-center zone (between the far rooms)';
+  }
+
+  let nearWindow = false;
+  let nearWall = false;
+  for (const el of elements) {
+    const midX = (el.x1 + el.x2) / 2;
+    const midY = (el.y1 + el.y2) / 2;
+    const dist = Math.hypot(col + 0.5 - midX, row + 0.5 - midY);
+    if (el.kind === 'window' && dist <= 2.3) {
+      nearWindow = true;
+    } else if (el.kind !== 'window' && dist <= 2.0) {
+      nearWall = true;
+    }
+  }
+
+  let placementTip = '';
+  if (nearWindow) {
+    placementTip =
+      lang === 'ar'
+        ? 'بجوار فتحة النافذة لتمرير الإشارة بأقل فقد وعلى ارتفاع 1.2 م'
+        : 'Next to the window opening at 1.2m height for low-loss signal pass-through';
+  } else if (nearWall) {
+    placementTip =
+      lang === 'ar'
+        ? 'على الممر المفتوح قبل الجدار الفاصل لتجنب حجب الإشارة'
+        : 'In the open passage before the partition wall to prevent blockage';
+  } else {
+    placementTip =
+      lang === 'ar'
+        ? 'في مكان مكشوف على ارتفاع 1.2 – 1.5 متر بعيداً عن الزوايا المغلقة'
+        : 'In an open elevated spot (1.2–1.5m high) away from enclosed corners';
+  }
+
+  return { placeName, placementTip };
+}
+
+// مكون الشعار الذكي: يفرّغ الخلفية البيضاء ويحوّل اسم الشعار الداكن إلى أبيض ناصع بالوضع الليلي
+function SmartBrandLogo({ isDark, width = 132, height = 44 }) {
+  const [processedUri, setProcessedUri] = useState(null);
+  const hostRef = useRef(null);
+
+  const processLoadedImg = (imgEl) => {
+    if (!imgEl) return;
+    try {
+      const w = imgEl.naturalWidth || imgEl.width;
+      const h = imgEl.naturalHeight || imgEl.height;
+      if (!w || !h) return;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(imgEl, 0, 0, w, h);
+
+      const imgData = ctx.getImageData(0, 0, w, h);
+      const data = imgData.data;
+
+      const corners = [
+        0,
+        (w - 1) * 4,
+        (h - 1) * w * 4,
+        ((h - 1) * w + (w - 1)) * 4,
+      ];
+      let bgR = 0,
+        bgG = 0,
+        bgB = 0;
+      for (const idx of corners) {
+        bgR += data[idx];
+        bgG += data[idx + 1];
+        bgB += data[idx + 2];
+      }
+      bgR /= 4;
+      bgG /= 4;
+      bgB /= 4;
+
+      const hasLightBg = bgR > 205 && bgG > 205 && bgB > 205;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
+
+        // 1. إزالة الخلفية البيضاء تماماً
+        if (hasLightBg) {
+          const distFromWhite = Math.hypot(255 - r, 255 - g, 255 - b);
+          if (distFromWhite < 34) {
+            data[i + 3] = 0;
+            continue;
+          } else if (distFromWhite < 82) {
+            const alphaRatio = (distFromWhite - 34) / (82 - 34);
+            data[i + 3] = Math.round(data[i + 3] * alphaRatio);
+          }
+        }
+
+        // 2. في المظهر الليلي: تحويل اسم الشعار والنصوص الداكنة (الأسود أو الكحلي الغامق) إلى أبيض ناصع
+        if (isDark && data[i + 3] > 0) {
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          const isBrightCyanWave = b - r > 75 && g > 110;
+
+          if (!isBrightCyanWave && lum < 150) {
+            data[i] = 255;
+            data[i + 1] = 255;
+            data[i + 2] = 255;
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      setProcessedUri(canvas.toDataURL('image/png'));
+    } catch (_) {}
+  };
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || typeof window === 'undefined') return;
-
-    let rawUri = null;
-    if (typeof LOGO_SOURCE === 'string') {
-      rawUri = LOGO_SOURCE;
-    } else if (LOGO_SOURCE && typeof LOGO_SOURCE === 'object' && LOGO_SOURCE.uri) {
-      rawUri = LOGO_SOURCE.uri;
-    } else if (typeof Image.resolveAssetSource === 'function') {
-      const resolved = Image.resolveAssetSource(LOGO_SOURCE);
-      rawUri = resolved ? resolved.uri : null;
-    }
-    if (!rawUri) return;
-
-    let cancelled = false;
-    const img = new window.Image();
-    img.crossOrigin = 'Anonymous';
-    img.onload = () => {
-      if (cancelled) return;
-      try {
-        const w = img.naturalWidth || img.width;
-        const h = img.naturalHeight || img.height;
-        if (!w || !h) return;
-
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, w, h);
-
-        const imgData = ctx.getImageData(0, 0, w, h);
-        const data = imgData.data;
-
-        const corners = [
-          0,
-          (w - 1) * 4,
-          (h - 1) * w * 4,
-          ((h - 1) * w + (w - 1)) * 4,
-        ];
-        let bgR = 0,
-          bgG = 0,
-          bgB = 0;
-        for (const idx of corners) {
-          bgR += data[idx];
-          bgG += data[idx + 1];
-          bgB += data[idx + 2];
-        }
-        bgR /= 4;
-        bgG /= 4;
-        bgB /= 4;
-
-        const hasWhiteBg = bgR > 210 && bgG > 210 && bgB > 210;
-        if (hasWhiteBg) {
-          for (let i = 0; i < data.length; i += 4) {
-            const r = data[i];
-            const g = data[i + 1];
-            const b = data[i + 2];
-            const distFromWhite = Math.hypot(255 - r, 255 - g, 255 - b);
-
-            if (distFromWhite < 30) {
-              data[i + 3] = 0;
-            } else if (distFromWhite < 78) {
-              const alphaRatio = (distFromWhite - 30) / (78 - 30);
-              data[i + 3] = Math.round(data[i + 3] * alphaRatio);
-            }
-
-            if (isDark && data[i + 3] > 0) {
-              const maxCh = Math.max(r, g, b);
-              const minCh = Math.min(r, g, b);
-              const sat = maxCh === 0 ? 0 : (maxCh - minCh) / maxCh;
-              const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-
-              if (sat < 0.28 && lum < 115) {
-                const bright = Math.min(255, Math.round(248 - lum * 0.35));
-                data[i] = bright;
-                data[i + 1] = bright;
-                data[i + 2] = 255;
-              }
-            }
+    if (Platform.OS !== 'web') return;
+    const timer = setTimeout(() => {
+      if (hostRef.current && typeof hostRef.current.querySelector === 'function') {
+        const imgTag = hostRef.current.querySelector('img');
+        if (imgTag) {
+          if (imgTag.complete && imgTag.naturalWidth > 0) {
+            processLoadedImg(imgTag);
+          } else {
+            imgTag.onload = () => processLoadedImg(imgTag);
           }
-          ctx.putImageData(imgData, 0, 0);
-          setTransparentUri(canvas.toDataURL('image/png'));
         }
-      } catch (_) {}
-    };
-    img.src = rawUri;
-
-    return () => {
-      cancelled = true;
-    };
+      }
+    }, 60);
+    return () => clearTimeout(timer);
   }, [isDark]);
 
   return (
-    <View style={[styles.transparentLogoWrap, { width, height }]}>
+    <View ref={hostRef} style={[styles.transparentLogoWrap, { width, height }]}>
+      {/* صورة مصدرية مخفية لضمان تحميل البكسلات ومعالجتها دائماً */}
+      {Platform.OS === 'web' && (
+        <Image
+          source={LOGO_SOURCE}
+          onLoad={(e) => {
+            if (e && e.nativeEvent && e.nativeEvent.target) {
+              processLoadedImg(e.nativeEvent.target);
+            }
+          }}
+          style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
+        />
+      )}
+
       <Image
-        source={transparentUri ? { uri: transparentUri } : LOGO_SOURCE}
+        source={processedUri ? { uri: processedUri } : LOGO_SOURCE}
         style={styles.transparentLogoImg}
         resizeMode="contain"
       />
@@ -1460,8 +1561,8 @@ export default function App() {
       setRecommendation({
         type: 'free',
         cost: 0,
-        rx: bestRouter.col + 1,
-        ry: bestRouter.row + 1,
+        routerCoord: { col: bestRouter.col, row: bestRouter.row },
+        extCoord: null,
         lowBudget: bestEval.coveragePercent < 88,
       });
       return;
@@ -1508,12 +1609,35 @@ export default function App() {
       type: 'paid',
       cost: deviceCost,
       isMesh,
-      rx: bestRouter.col + 1,
-      ry: bestRouter.row + 1,
-      ex: bestExt.col + 1,
-      ey: bestExt.row + 1,
+      routerCoord: { col: bestRouter.col, row: bestRouter.row },
+      extCoord: { col: bestExt.col, row: bestExt.row },
     });
   };
+
+  // وصف مكاني واضح يتحدّث تلقائياً عند تغيير اللغة
+  const routerLocationInfo = useMemo(() => {
+    if (!recommendation || !recommendation.routerCoord) return null;
+    return describeGridLocation(
+      recommendation.routerCoord.col,
+      recommendation.routerCoord.row,
+      roomDimensions.cols,
+      roomDimensions.rows,
+      elements,
+      lang
+    );
+  }, [recommendation, roomDimensions.cols, roomDimensions.rows, elements, lang]);
+
+  const extenderLocationInfo = useMemo(() => {
+    if (!recommendation || !recommendation.extCoord) return null;
+    return describeGridLocation(
+      recommendation.extCoord.col,
+      recommendation.extCoord.row,
+      roomDimensions.cols,
+      roomDimensions.rows,
+      elements,
+      lang
+    );
+  }, [recommendation, roomDimensions.cols, roomDimensions.rows, elements, lang]);
 
   const sorted2DElements = useMemo(() => {
     const wallsOnly = elements.filter((el) => el.kind !== 'window');
@@ -1541,7 +1665,6 @@ export default function App() {
       <StatusBar barStyle={theme.statusBar} backgroundColor={theme.bg} />
 
       <View style={styles.appShell}>
-        {/* الهيدر بشعار مفرّغ الخلفية ومتناسق تماماً مع تصميم التطبيق */}
         <View
           style={[
             styles.headerBar,
@@ -1549,7 +1672,7 @@ export default function App() {
           ]}
         >
           <View style={[styles.brandCluster, { flexDirection: rowDir }]}>
-            <SmartBrandLogo isDark={isDark} width={126} height={44} />
+            <SmartBrandLogo isDark={isDark} width={132} height={46} />
             <View style={[styles.taglineDivider, { backgroundColor: theme.border }]} />
             <Text style={[styles.brandSub, { color: theme.subText, textAlign }]} numberOfLines={1}>
               {t.tagline}
@@ -2235,6 +2358,7 @@ export default function App() {
                 </View>
               </View>
 
+              {/* 4. التحسين الذكي */}
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
                 <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
                   {t.secOptimize}
@@ -2265,7 +2389,8 @@ export default function App() {
                 </TouchableOpacity>
               </View>
 
-              {recommendation && beforeSnapshot && afterSnapshot && (
+              {/* بطاقة التوصية النهائية بتصميم واضح ومرتب ومواقع مكانية مقروءة */}
+              {recommendation && beforeSnapshot && afterSnapshot && routerLocationInfo && (
                 <View
                   style={[
                     styles.card,
@@ -2285,21 +2410,56 @@ export default function App() {
                     </Text>
                   </View>
 
-                  <Text style={[styles.recTitle, { color: theme.text, textAlign }]}>
+                  <Text style={[styles.recHeadline, { color: theme.text, textAlign }]}>
                     {recommendation.type === 'free'
-                      ? t.recFreeTitle
-                          .replace('{x}', String(recommendation.rx))
-                          .replace('{y}', String(recommendation.ry))
-                      : t.recPaidTitle
-                          .replace('{x}', String(recommendation.rx))
-                          .replace('{y}', String(recommendation.ry))
-                          .replace(
-                            '{device}',
-                            recommendation.isMesh ? t.deviceMesh : t.deviceExt
-                          )
-                          .replace('{ex}', String(recommendation.ex))
-                          .replace('{ey}', String(recommendation.ey))}
+                      ? t.recHeadlineFree
+                      : t.recHeadlinePaid.replace(
+                          '{device}',
+                          recommendation.isMesh ? t.deviceMesh : t.deviceExt
+                        )}
                   </Text>
+
+                  {/* الخطوة 1: مكان الراوتر */}
+                  <View
+                    style={[
+                      styles.actionStepCard,
+                      { backgroundColor: theme.surface, borderColor: theme.border },
+                    ]}
+                  >
+                    <Text style={[styles.actionStepTag, { color: theme.accent, textAlign }]}>
+                      📡 {t.stepRouterLabel}
+                    </Text>
+                    <Text style={[styles.actionStepPlace, { color: theme.text, textAlign }]}>
+                      {routerLocationInfo.placeName}
+                    </Text>
+                    <Text style={[styles.actionStepTip, { color: theme.subText, textAlign }]}>
+                      {routerLocationInfo.placementTip}
+                    </Text>
+                  </View>
+
+                  {/* الخطوة 2: مكان المقوي (إن وجد) */}
+                  {recommendation.type === 'paid' && extenderLocationInfo && (
+                    <View
+                      style={[
+                        styles.actionStepCard,
+                        { backgroundColor: theme.surface, borderColor: theme.success },
+                      ]}
+                    >
+                      <Text style={[styles.actionStepTag, { color: theme.success, textAlign }]}>
+                        📶{' '}
+                        {t.stepExtLabel.replace(
+                          '{device}',
+                          recommendation.isMesh ? t.deviceMesh : t.deviceExt
+                        )}
+                      </Text>
+                      <Text style={[styles.actionStepPlace, { color: theme.text, textAlign }]}>
+                        {extenderLocationInfo.placeName}
+                      </Text>
+                      <Text style={[styles.actionStepTip, { color: theme.subText, textAlign }]}>
+                        {extenderLocationInfo.placementTip}
+                      </Text>
+                    </View>
+                  )}
 
                   <Text style={[styles.recDesc, { color: theme.subText, textAlign }]}>
                     {recommendation.type === 'free'
@@ -2309,50 +2469,55 @@ export default function App() {
                       : t.recPaidDesc}
                   </Text>
 
+                  {/* بطاقات النتيجة قبل وبعد بشكل سهل القراءة */}
                   <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
                     <Text style={[styles.compareHeader, { color: theme.accent, textAlign }]}>
                       {t.beforeAfter}
                     </Text>
-                    <Text style={[styles.compareLine, { color: theme.text, textAlign }]}>
-                      •{' '}
-                      {t.covChange
-                        .replace('{b}', String(beforeSnapshot.stats.coveragePercent))
-                        .replace('{a}', String(afterSnapshot.stats.coveragePercent))}
-                    </Text>
-                    <Text style={[styles.compareLine, { color: theme.text, textAlign }]}>
-                      •{' '}
-                      {t.deadChange
-                        .replace('{b}', String(beforeSnapshot.stats.deadAreaM2))
-                        .replace('{a}', String(afterSnapshot.stats.deadAreaM2))}
-                    </Text>
-                    {netMetrics && (
-                      <Text style={[styles.compareLine, { color: theme.text, textAlign }]}>
-                        •{' '}
-                        {t.speedChange
-                          .replace(
-                            '{b}',
-                            String(
-                              Math.max(
-                                2,
-                                Math.round(
-                                  netMetrics.downloadMbps * beforeSnapshot.stats.retentionRatio
-                                )
+                    <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
+                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                          {t.covLabelShort}
+                        </Text>
+                        <Text style={[styles.metricValue, { color: theme.success, fontSize: 13 }]}>
+                          {beforeSnapshot.stats.coveragePercent}% ←{' '}
+                          {afterSnapshot.stats.coveragePercent}%
+                        </Text>
+                      </View>
+
+                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                          {t.deadLabelShort}
+                        </Text>
+                        <Text style={[styles.metricValue, { color: theme.text, fontSize: 13 }]}>
+                          {beforeSnapshot.stats.deadAreaM2} ← {afterSnapshot.stats.deadAreaM2} m²
+                        </Text>
+                      </View>
+
+                      {netMetrics && (
+                        <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                          <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                            {t.speedLabelShort}
+                          </Text>
+                          <Text style={[styles.metricValue, { color: theme.accent, fontSize: 13 }]}>
+                            {Math.max(
+                              2,
+                              Math.round(
+                                netMetrics.downloadMbps * beforeSnapshot.stats.retentionRatio
                               )
-                            )
-                          )
-                          .replace(
-                            '{a}',
-                            String(
-                              Math.max(
-                                2,
-                                Math.round(
-                                  netMetrics.downloadMbps * afterSnapshot.stats.retentionRatio
-                                )
+                            )}{' '}
+                            ←{' '}
+                            {Math.max(
+                              2,
+                              Math.round(
+                                netMetrics.downloadMbps * afterSnapshot.stats.retentionRatio
                               )
-                            )
-                          )}
-                      </Text>
-                    )}
+                            )}{' '}
+                            Mbps
+                          </Text>
+                        </View>
+                      )}
+                    </View>
                   </View>
                 </View>
               )}
@@ -2828,7 +2993,7 @@ export default function App() {
                     { backgroundColor: theme.surface, borderColor: theme.border },
                   ]}
                 >
-                  <SmartBrandLogo isDark={isDark} width={210} height={84} />
+                  <SmartBrandLogo isDark={isDark} width={220} height={88} />
                   <Text style={{ fontSize: 12, color: theme.subText, marginTop: 6 }}>
                     {t.tagline}
                   </Text>
@@ -3138,10 +3303,33 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   recBadgeText: { fontSize: 12, fontWeight: '700' },
-  recTitle: { fontSize: 15, fontWeight: '800', marginBottom: 6 },
-  recDesc: { fontSize: 13, lineHeight: 20, marginBottom: 8 },
-  compareHeader: { fontSize: 12, fontWeight: '700', marginBottom: 6 },
-  compareLine: { fontSize: 13, marginBottom: 3 },
+  recHeadline: {
+    fontSize: 16,
+    fontWeight: '800',
+    marginBottom: 10,
+  },
+  actionStepCard: {
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 12,
+    marginBottom: 10,
+  },
+  actionStepTag: {
+    fontSize: 12,
+    fontWeight: '800',
+    marginBottom: 4,
+  },
+  actionStepPlace: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    marginBottom: 3,
+  },
+  actionStepTip: {
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  recDesc: { fontSize: 13, lineHeight: 20, marginBottom: 6 },
+  compareHeader: { fontSize: 12, fontWeight: '700', marginBottom: 4 },
   kpiBox: { padding: 14, borderRadius: 12, marginBottom: 10 },
   kpiNum: { fontSize: 21, fontWeight: '800', marginBottom: 4 },
   kpiText: { fontSize: 13 },
