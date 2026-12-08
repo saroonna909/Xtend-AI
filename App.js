@@ -186,12 +186,6 @@ const STRINGS = {
     covLabelShort: 'نسبة التغطية',
     deadLabelShort: 'المناطق الضعيفة',
     speedLabelShort: 'سرعة أبعد زاوية',
-    supportReportTitle: 'تقرير الدعم الفني الجاهز (JSON)',
-    supportReportDesc:
-      'يمكنك نسخ هذا التقرير أو تحميله لإرساله مباشرة إلى فريق الدعم الفني عند الحاجة:',
-    copyJsonBtn: '📋 نسخ التقرير',
-    copiedJsonBtn: '✓ تم النسخ',
-    downloadJsonBtn: '⬇️ تحميل ملف JSON',
     settingsTitle: 'الإعدادات',
     language: 'اللغة / Language',
     appearance: 'المظهر',
@@ -210,8 +204,8 @@ const STRINGS = {
       '• الخصوصية: تتم معالجة صور الكاميرا وبناء المجسم ثلاثي الأبعاد محلياً على جهازك دون رفع الصور لأي خادم خارجي.\n\n• دقة القياس: تعتمد قراءات الشبكة على اتصالك الفعلي، بينما يستخرج المجسم الأبعاد والجدران من المعاينة المكانية والمواصفات المدخلة.\n\n• الاستخدام: الخدمة مخصصة لمساعدة المستخدمين في تحسين توزيع الشبكة المنزلية قبل شراء أجهزة إضافية.',
     aboutTitle: 'من نحن',
     aboutBody:
-      'Xtend AI هي خدمة مدعومة بالذكاء الاصطناعي تحلل تغطية شبكة الواي فاي داخل الغرف والمنازل، وتحدد أقوى نقطة اتصال وموقع الراوتر الأنسب بلغة بسيطة يفهمها الجميع، مع إخراج تقرير تقني جاهز للدعم الفني.',
-    version: 'Xtend AI • التحليل الذكي لتغطية الواي فاي',
+      'Xtend AI هي خدمة ذكية تساعدك على اكتشاف أقوى نقاط الواي فاي في منزلك أو مكتبك، وتحديد المكان الأنسب للراوتر دون الحاجة لشراء أجهزة إضافية إلا عند الضرورة.\n\nمن خلال خطوات بسيطة وسريعة، نحلّل جودة اتصالك ونرسم خريطة تفاعلية واضحة لتغطية المكان، لنمنحك إنترنت أسرع وأكثر استقراراً في كل زاوية.',
+    version: 'Xtend AI • تغطية أقوى.. وإنفاق أذكى',
   },
   en: {
     tagline: 'Stronger Signal. Smarter Spending.',
@@ -337,12 +331,6 @@ const STRINGS = {
     covLabelShort: 'Coverage',
     deadLabelShort: 'Weak Zones',
     speedLabelShort: 'Corner Speed',
-    supportReportTitle: 'Ready Technical Support Report (JSON)',
-    supportReportDesc:
-      'Copy or download this diagnostic report to share directly with technical support:',
-    copyJsonBtn: '📋 Copy Report',
-    copiedJsonBtn: '✓ Copied',
-    downloadJsonBtn: '⬇️ Download JSON',
     settingsTitle: 'Settings',
     language: 'Language / اللغة',
     appearance: 'Appearance',
@@ -361,8 +349,8 @@ const STRINGS = {
       '• Privacy: Camera frames and 3D room reconstruction are processed locally on your device and are never uploaded to external servers.\n\n• Accuracy: Network readings reflect your live connection, while 3D models extract dimensions and walls from spatial preview and inputs.\n\n• Fair Use: Designed to prioritize zero-cost placement fixes before recommending new hardware.',
     aboutTitle: 'About Us',
     aboutBody:
-      'Xtend AI is an AI-powered service that analyzes Wi-Fi coverage inside rooms and homes, identifies the strongest connection spot and optimal router placement in simple language anyone can understand, and outputs a ready technical report for customer support.',
-    version: 'Xtend AI • Smart Indoor Wi-Fi Diagnostics',
+      'Xtend AI is an intelligent service that helps you discover the strongest Wi-Fi spots in your home or office and find the ideal placement for your router—avoiding unnecessary hardware purchases.\n\nIn a few quick steps, we analyze your connection quality and build a clear interactive coverage map so you can enjoy faster, more reliable internet in every corner.',
+    version: 'Xtend AI • Stronger Signal. Smarter Spending.',
   },
 };
 
@@ -763,7 +751,6 @@ function evaluateFloorplan(
       );
       let cellScore = rssiToPercentScore(physicalRssi);
 
-      // ربط ألوان المجسم بالقياسات الحقيقية الملتقطة أثناء المشي
       if (hasWalkData) {
         const exactPt = walkMeasurements.find((pt) => pt.col === c && pt.row === r);
         if (exactPt) {
@@ -804,7 +791,6 @@ function evaluateFloorplan(
   return { grid, avgScore, minScore, deadCells, deadAreaM2, coveragePercent, retentionRatio };
 }
 
-// تحليل بكسلات الصورة الفعلية واستخراج الجدران والنوافذ ونوع البناء وطبقة الإثبات البصري
 function analyzeImagePixelsTo3DRoom(imgElement) {
   const w = 160;
   const h = 120;
@@ -1390,9 +1376,8 @@ export default function App() {
 
   const [servicePage, setServicePage] = useState('network');
 
-  // حالة المسح الذكي بالمشي والقياس الحي
   const [walkModalOpen, setWalkModalOpen] = useState(false);
-  const [sensorStatus, setSensorStatus] = useState('idle'); // 'idle' | 'active' | 'fallback'
+  const [sensorStatus, setSensorStatus] = useState('idle');
   const [checkingStepNow, setCheckingStepNow] = useState(false);
   const [walkSteps, setWalkSteps] = useState(0);
   const [walkCursor, setWalkCursor] = useState({ col: 1, row: 1 });
@@ -1409,7 +1394,6 @@ export default function App() {
   const baselineBurstMsRef = useRef(28);
   const isProbingRef = useRef(false);
 
-  // حالة المعاينة المكانية الذكية بالكاميرا
   const [permission, requestPermission] = useCameraPermissions();
   const [cameraOpen, setCameraOpen] = useState(false);
   const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
@@ -1450,7 +1434,6 @@ export default function App() {
   const [afterSnapshot, setAfterSnapshot] = useState(null);
   const [compareViewMode, setCompareViewMode] = useState('after');
   const [recommendation, setRecommendation] = useState(null);
-  const [jsonCopied, setJsonCopied] = useState(false);
 
   const t = STRINGS[lang];
   const theme = THEMES[themeMode];
@@ -1514,7 +1497,6 @@ export default function App() {
 
   const overallQuality = useMemo(() => getQualityRating(stats.avgScore, lang), [stats.avgScore, lang]);
 
-  // قياس حقيقي لزمن الاستجابة وثبات الاتصال في كل خطوة وتحويله لنسبة مئوية وتقييم واضح
   const probeLiveWiFiAtGrid = async (col, row, isCalibration = false) => {
     let ping1 = baselinePingRef.current;
     let ping2 = baselinePingRef.current;
@@ -1549,7 +1531,6 @@ export default function App() {
       baselineBurstMsRef.current = burstMs;
     }
 
-    // حساب معامل استجابة الشبكة الفعلي مقارنة بنقطة البداية
     const pingHealth = Math.max(
       0.32,
       Math.min(1.08, baselinePingRef.current / Math.max(8, avgPing))
@@ -1561,7 +1542,6 @@ export default function App() {
     );
     const liveNetworkFactor = pingHealth * 0.6 + burstHealth * 0.4;
 
-    // دمج القراءة الشبكية الحية مع العوائق المكانية الفعلية (الجدران والمسافة عن الراوتر)
     const physicalRssi = calculateSignalAt(
       col,
       row,
@@ -1631,7 +1611,6 @@ export default function App() {
     await stepToPosition(nextCol, nextRow, true);
   };
 
-  // تفعيل حساس الحركة والبوصلة في الآيفون (Safari iOS) بضغطة زر واحدة
   const handleEnableIOSSensors = async () => {
     if (Platform.OS !== 'web') {
       setSensorStatus('active');
@@ -2251,79 +2230,6 @@ export default function App() {
     walkPath.length > 0 ? walkPath[walkPath.length - 1] : { score: 85, pingMs: 18 };
   const currentWalkRating = getQualityRating(currentWalkPoint.score, lang);
   const bestWalkRating = getQualityRating(bestWalkPoint.score, lang);
-
-  // بناء تقرير الدعم الفني الجاهز بصيغة JSON
-  const technicalSupportJson = useMemo(() => {
-    const wallsCount = elements.filter((el) => el.kind !== 'window').length;
-    const windowsCount = elements.filter((el) => el.kind === 'window').length;
-    const payload = {
-      service: 'Xtend AI',
-      provider: netMetrics ? netMetrics.ispName : 'بانتظار فحص الشبكة',
-      download_mbps: netMetrics ? netMetrics.downloadMbps : null,
-      upload_mbps: netMetrics ? netMetrics.uploadMbps : null,
-      ping_ms: netMetrics ? netMetrics.pingMs : null,
-      room_size_m: `${roomDimensions.widthM}x${roomDimensions.lengthM}`,
-      wall_type: wallType,
-      walls_count: wallsCount,
-      windows_count: windowsCount,
-      walk_points_measured: appliedWalkData ? appliedWalkData.length : 0,
-      best_measured_spot: walkSummaryInfo
-        ? `${walkSummaryInfo.bestPlace} (${walkSummaryInfo.score}% - ${walkSummaryInfo.rating})`
-        : null,
-      coverage_before: beforeSnapshot
-        ? `${beforeSnapshot.stats.coveragePercent}%`
-        : `${stats.coveragePercent}%`,
-      coverage_after: afterSnapshot
-        ? `${afterSnapshot.stats.coveragePercent}%`
-        : 'بانتظار التحسين',
-      recommended_router_spot: routerLocationInfo ? routerLocationInfo.placeName : null,
-    };
-    return JSON.stringify(payload, null, 2);
-  }, [
-    netMetrics,
-    roomDimensions,
-    wallType,
-    elements,
-    appliedWalkData,
-    walkSummaryInfo,
-    beforeSnapshot,
-    afterSnapshot,
-    stats.coveragePercent,
-    routerLocationInfo,
-  ]);
-
-  const handleCopyJsonReport = () => {
-    if (Platform.OS === 'web' && typeof navigator !== 'undefined') {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(technicalSupportJson).catch(() => {});
-      } else {
-        const ta = document.createElement('textarea');
-        ta.value = technicalSupportJson;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      }
-    }
-    setJsonCopied(true);
-    setTimeout(() => setJsonCopied(false), 2400);
-  };
-
-  const handleDownloadJsonReport = () => {
-    if (Platform.OS === 'web' && typeof document !== 'undefined') {
-      const blob = new Blob([technicalSupportJson], { type: 'application/json;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'xtend-ai-support-report.json';
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-    } else {
-      Alert.alert(t.supportReportTitle, technicalSupportJson);
-    }
-  };
 
   const openSettings = () => {
     setSettingsPage('main');
@@ -3119,7 +3025,7 @@ export default function App() {
             </View>
           )}
 
-          {/* 4. صفحة التحسين الذكي + تقرير الدعم الفني (JSON) */}
+          {/* 4. صفحة التحسين الذكي */}
           {servicePage === 'optimize' && (
             <>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -3292,56 +3198,12 @@ export default function App() {
                   </TouchableOpacity>
                 </View>
               )}
-
-              {/* بطاقة تقرير الدعم الفني الجاهز (JSON) مع أزرار النسخ والتحميل */}
-              <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                <Text style={[styles.sectionTitle, { color: theme.text, textAlign, marginBottom: 6 }]}>
-                  {t.supportReportTitle}
-                </Text>
-                <Text style={[styles.miniHint, { color: theme.subText, textAlign, lineHeight: 18 }]}>
-                  {t.supportReportDesc}
-                </Text>
-
-                <View style={styles.jsonCodeBox}>
-                  <Text style={styles.jsonCodeText}>{technicalSupportJson}</Text>
-                </View>
-
-                <View style={[styles.jsonActionsRow, { flexDirection: rowDir }]}>
-                  <TouchableOpacity
-                    style={[
-                      styles.jsonActionBtn,
-                      { backgroundColor: jsonCopied ? theme.success : theme.accentBg },
-                    ]}
-                    onPress={handleCopyJsonReport}
-                  >
-                    <Text style={styles.jsonActionBtnText}>
-                      {jsonCopied ? t.copiedJsonBtn : t.copyJsonBtn}
-                    </Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.jsonActionBtn,
-                      {
-                        backgroundColor: theme.surface,
-                        borderWidth: 1,
-                        borderColor: theme.border,
-                      },
-                    ]}
-                    onPress={handleDownloadJsonReport}
-                  >
-                    <Text style={[styles.jsonActionBtnText, { color: theme.text }]}>
-                      {t.downloadJsonBtn}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </View>
             </>
           )}
         </ScrollView>
       </View>
 
-      {/* نافذة المسح الذكي بالمشي (3 عناصر واضحة + حساس الآيفون + اللمس على الخريطة) */}
+      {/* نافذة المسح الذكي بالمشي */}
       <Modal
         visible={walkModalOpen}
         animationType="slide"
@@ -3359,7 +3221,6 @@ export default function App() {
               </TouchableOpacity>
             </View>
 
-            {/* زر تفعيل حساس الحركة والبوصلة في الآيفون (Safari) */}
             <TouchableOpacity
               style={[
                 styles.sensorPermBtn,
@@ -3388,7 +3249,6 @@ export default function App() {
             </TouchableOpacity>
 
             <ScrollView contentContainerStyle={styles.walkSimpleContent}>
-              {/* العنصر 1: حالة الشبكة في مكانك الآن */}
               <View style={styles.walkFocusCard}>
                 <Text style={styles.walkCardHeader}>{t.walkCurrentSpotTitle}</Text>
                 {checkingStepNow ? (
@@ -3422,7 +3282,6 @@ export default function App() {
                 )}
               </View>
 
-              {/* العنصر 2: خريطة الغرفة التفاعلية */}
               <View style={styles.walkFocusCard}>
                 <Text style={styles.walkCardHeader}>{t.walkMapTitle}</Text>
                 <View
@@ -3486,7 +3345,6 @@ export default function App() {
                     </View>
                   ))}
 
-                  {/* رسم الجدران والنوافذ على خريطة المشي لتوجيه المستخدم */}
                   {elements.map((el) => {
                     const cellSz = 22;
                     const isVert = el.x1 === el.x2;
@@ -3509,7 +3367,6 @@ export default function App() {
                 </View>
               </View>
 
-              {/* العنصر 3: أفضل نقطة تم رصدها */}
               <View
                 style={[
                   styles.walkFocusCard,
@@ -3528,7 +3385,6 @@ export default function App() {
               </View>
             </ScrollView>
 
-            {/* أزرار الحركة اليدوية كبديل مضمون وقت العرض + زر الاعتماد */}
             <View style={styles.cameraBottomBar}>
               <View style={[styles.walkCtrlRow, { flexDirection: rowDir }]}>
                 <TouchableOpacity
@@ -4174,10 +4030,11 @@ const styles = StyleSheet.create({
   },
   mapStageCard: {
     alignItems: 'center',
-    borderRadius: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 8,
+    borderRadius: 12,
     borderWidth: 1,
-    paddingVertical: 12,
-    marginVertical: 6,
+    marginTop: 4,
     overflow: 'hidden',
   },
   isoStage: {
@@ -4187,16 +4044,16 @@ const styles = StyleSheet.create({
   dimBadge3D: {
     position: 'absolute',
     backgroundColor: 'rgba(15, 23, 42, 0.85)',
-    borderWidth: 1,
-    borderColor: '#38BDF8',
     paddingHorizontal: 6,
     paddingVertical: 2,
-    borderRadius: 6,
+    borderRadius: 5,
+    borderWidth: 1,
+    borderColor: '#334155',
   },
   dimBadgeText: {
-    color: '#38BDF8',
-    fontSize: 10,
-    fontWeight: '800',
+    color: '#E2E8F0',
+    fontSize: 9.5,
+    fontWeight: '700',
   },
   hardwarePin3D: {
     position: 'absolute',
@@ -4207,14 +4064,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.4,
+    shadowOpacity: 0.45,
     shadowRadius: 4,
     elevation: 6,
   },
-  hardwarePinIcon: { fontSize: 15 },
+  hardwarePinIcon: { fontSize: 14 },
   gridContainer2D: {
     borderWidth: 1.5,
+    borderRadius: 6,
+    overflow: 'hidden',
     position: 'relative',
   },
   gridRow: { flexDirection: 'row' },
@@ -4226,119 +4084,70 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  iconText: { fontSize: 14 },
+  iconText: { fontSize: 13 },
   legendRow: {
-    justifyContent: 'space-between',
-    width: 280,
+    justifyContent: 'center',
+    gap: 12,
     marginTop: 10,
+    flexWrap: 'wrap',
   },
   legendItem: { fontSize: 11 },
-  metricsRow: { justifyContent: 'space-between', marginTop: 8, gap: 6 },
+  metricsRow: { gap: 8, marginTop: 12 },
   metricBox: {
     flex: 1,
-    padding: 8,
+    padding: 9,
     borderRadius: 10,
     alignItems: 'center',
   },
-  metricLabel: { fontSize: 9.5, marginBottom: 3, textAlign: 'center' },
-  metricValue: { fontSize: 12.5, fontWeight: '800', textAlign: 'center' },
+  metricLabel: { fontSize: 10.5, marginBottom: 4, textAlign: 'center' },
+  metricValue: { fontSize: 14.5, fontWeight: '800', textAlign: 'center' },
   optimizeBtn: {
-    paddingVertical: 13,
-    borderRadius: 11,
+    paddingVertical: 14,
+    borderRadius: 12,
     alignItems: 'center',
-    marginTop: 2,
   },
-  optimizeBtnText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  optimizeBtnText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
   recBadge: {
-    backgroundColor: 'rgba(16,185,129,0.15)',
+    backgroundColor: 'rgba(16, 185, 129, 0.14)',
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 6,
     marginBottom: 8,
   },
-  recBadgeText: { fontSize: 12, fontWeight: '700' },
-  recHeadline: {
-    fontSize: 16,
-    fontWeight: '800',
-    marginBottom: 10,
-  },
+  recBadgeText: { fontSize: 12, fontWeight: '800' },
+  recHeadline: { fontSize: 16, fontWeight: '800', marginBottom: 10 },
   actionStepCard: {
-    borderRadius: 12,
     borderWidth: 1,
-    padding: 12,
-    marginBottom: 10,
+    borderRadius: 11,
+    padding: 11,
+    marginBottom: 8,
   },
   actionStepTag: {
-    fontSize: 12,
+    fontSize: 11.5,
     fontWeight: '800',
     marginBottom: 4,
   },
   actionStepPlace: {
-    fontSize: 14.5,
+    fontSize: 14,
     fontWeight: '800',
     marginBottom: 3,
   },
   actionStepTip: {
     fontSize: 12,
-    lineHeight: 18,
-  },
-  recDesc: { fontSize: 13, lineHeight: 20, marginBottom: 6 },
-  compareHeader: { fontSize: 12, fontWeight: '700', marginBottom: 4 },
-  jsonCodeBox: {
-    backgroundColor: '#060A12',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#1E293B',
-    padding: 12,
-    marginTop: 4,
-  },
-  jsonCodeText: {
-    color: '#38BDF8',
-    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-    fontSize: 11.5,
     lineHeight: 17,
-    textAlign: 'left',
   },
-  jsonActionsRow: {
-    gap: 10,
-    marginTop: 10,
-  },
-  jsonActionBtn: {
-    flex: 1,
-    paddingVertical: 11,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  jsonActionBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '800',
-  },
-  sensorPermBtn: {
-    marginTop: 10,
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1.2,
-    alignItems: 'center',
-  },
-  sensorPermBtnText: {
-    fontSize: 13,
-    fontWeight: '800',
-    textAlign: 'center',
-  },
+  recDesc: { fontSize: 13, lineHeight: 20, marginTop: 2, marginBottom: 4 },
+  compareHeader: { fontSize: 12, fontWeight: '800', marginBottom: 4 },
   walkSimpleContent: {
-    paddingVertical: 12,
+    paddingHorizontal: 16,
+    paddingBottom: 18,
     gap: 12,
-    alignItems: 'center',
   },
   walkFocusCard: {
-    width: '100%',
-    maxWidth: 400,
-    backgroundColor: '#131C2E',
+    backgroundColor: 'rgba(19, 28, 46, 0.94)',
+    borderRadius: 14,
     borderWidth: 1,
     borderColor: '#22304A',
-    borderRadius: 16,
     padding: 14,
     alignItems: 'center',
   },
@@ -4363,13 +4172,34 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 10,
   },
+  walkBestValue: {
+    color: '#FFFFFF',
+    fontSize: 14.5,
+    fontWeight: '800',
+    textAlign: 'center',
+    lineHeight: 21,
+  },
+  sensorPermBtn: {
+    marginHorizontal: 16,
+    marginBottom: 10,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    borderRadius: 11,
+    borderWidth: 1.2,
+    alignItems: 'center',
+  },
+  sensorPermBtnText: {
+    fontSize: 12.5,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
   walkGridBoard: {
-    borderRadius: 12,
     borderWidth: 1.5,
-    borderColor: '#38BDF8',
-    backgroundColor: '#0D1525',
+    borderColor: '#334155',
+    borderRadius: 8,
     overflow: 'hidden',
     position: 'relative',
+    backgroundColor: '#0F172A',
   },
   walkGridCell: {
     width: 22,
@@ -4377,16 +4207,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  walkBestValue: {
-    color: '#FFFFFF',
-    fontSize: 14,
-    fontWeight: '800',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
   walkCtrlRow: {
     width: '100%',
-    maxWidth: 360,
     gap: 10,
   },
   walkCtrlBtn: {
@@ -4394,39 +4216,46 @@ const styles = StyleSheet.create({
     backgroundColor: '#1E293B',
     borderWidth: 1,
     borderColor: '#38BDF8',
-    paddingVertical: 11,
-    borderRadius: 12,
+    paddingVertical: 12,
+    borderRadius: 11,
     alignItems: 'center',
   },
-  walkCtrlText: { color: '#38BDF8', fontSize: 13, fontWeight: '800' },
+  walkCtrlText: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
   cameraContainer: { flex: 1, backgroundColor: '#000000' },
   cameraOverlay: {
     flex: 1,
     justifyContent: 'space-between',
-    padding: 18,
+    backgroundColor: 'rgba(9, 14, 26, 0.35)',
   },
   cameraTopBar: {
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: 'rgba(15,23,42,0.85)',
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 14,
+    paddingHorizontal: 18,
+    paddingTop: 14,
+    paddingBottom: 10,
   },
-  cameraTitleText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
+  cameraTitleText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
   cameraCloseBtn: {
-    backgroundColor: 'rgba(255,255,255,0.2)',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 8,
+    backgroundColor: 'rgba(15, 23, 42, 0.78)',
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.25)',
   },
-  cameraCloseText: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  cameraCloseText: { color: '#FFFFFF', fontWeight: '700', fontSize: 13 },
   webVideoWrapper: {
-    flex: 1,
-    marginVertical: 16,
-    borderRadius: 18,
+    width: '88%',
+    maxWidth: 460,
+    height: 300,
+    alignSelf: 'center',
+    borderRadius: 16,
     overflow: 'hidden',
-    backgroundColor: '#0F172A',
+    backgroundColor: '#0D1525',
     borderWidth: 1.5,
     borderColor: '#38BDF8',
     position: 'relative',
@@ -4434,102 +4263,101 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   webCamFallbackBox: {
+    padding: 20,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 24,
   },
   scanOverlayCorners: {
-    position: 'absolute',
-    top: 16,
-    left: 16,
-    right: 16,
-    bottom: 16,
+    ...StyleSheet.absoluteFillObject,
   },
   scanFrameBox: {
-    height: 260,
-    marginHorizontal: 12,
-    borderRadius: 18,
-    borderWidth: 1.5,
-    borderColor: 'rgba(56,189,248,0.65)',
-    backgroundColor: 'rgba(15,23,42,0.28)',
+    width: '82%',
+    maxWidth: 380,
+    height: 240,
+    alignSelf: 'center',
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 20,
+    padding: 18,
   },
   scanCornerTL: {
     position: 'absolute',
-    top: 0,
-    left: 0,
-    width: 26,
-    height: 26,
+    top: 8,
+    left: 8,
+    width: 34,
+    height: 34,
     borderTopWidth: 4,
     borderLeftWidth: 4,
     borderColor: '#38BDF8',
-    borderTopLeftRadius: 12,
+    borderTopLeftRadius: 10,
   },
   scanCornerTR: {
     position: 'absolute',
-    top: 0,
-    right: 0,
-    width: 26,
-    height: 26,
+    top: 8,
+    right: 8,
+    width: 34,
+    height: 34,
     borderTopWidth: 4,
     borderRightWidth: 4,
     borderColor: '#38BDF8',
-    borderTopRightRadius: 12,
+    borderTopRightRadius: 10,
   },
   scanCornerBL: {
     position: 'absolute',
-    bottom: 0,
-    left: 0,
-    width: 26,
-    height: 26,
+    bottom: 8,
+    left: 8,
+    width: 34,
+    height: 34,
     borderBottomWidth: 4,
     borderLeftWidth: 4,
     borderColor: '#38BDF8',
-    borderBottomLeftRadius: 12,
+    borderBottomLeftRadius: 10,
   },
   scanCornerBR: {
     position: 'absolute',
-    bottom: 0,
-    right: 0,
-    width: 26,
-    height: 26,
+    bottom: 8,
+    right: 8,
+    width: 34,
+    height: 34,
     borderBottomWidth: 4,
     borderRightWidth: 4,
     borderColor: '#38BDF8',
-    borderBottomRightRadius: 12,
+    borderBottomRightRadius: 10,
   },
   scanFrameHint: {
-    color: '#FFFFFF',
-    fontSize: 13.5,
+    color: '#F8FAFC',
+    fontSize: 13,
     fontWeight: '700',
     textAlign: 'center',
-    backgroundColor: 'rgba(15,23,42,0.75)',
+    backgroundColor: 'rgba(9, 14, 26, 0.72)',
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 10,
+    overflow: 'hidden',
   },
-  cameraBottomBar: { alignItems: 'center', paddingBottom: 10 },
+  cameraBottomBar: {
+    paddingHorizontal: 22,
+    paddingBottom: 24,
+    paddingTop: 8,
+    alignItems: 'center',
+  },
   cameraCaptureBtn: {
-    paddingHorizontal: 24,
-    paddingVertical: 13,
+    width: '100%',
+    maxWidth: 380,
+    paddingVertical: 15,
     borderRadius: 14,
     alignItems: 'center',
-    width: '100%',
-    maxWidth: 360,
   },
-  cameraCaptureText: { color: '#FFFFFF', fontSize: 14.5, fontWeight: '800' },
+  cameraCaptureText: { color: '#FFFFFF', fontSize: 15, fontWeight: '800' },
   scanningBadge: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 10,
-    backgroundColor: 'rgba(15,23,42,0.9)',
-    paddingHorizontal: 20,
+    backgroundColor: 'rgba(9, 14, 26, 0.85)',
+    paddingHorizontal: 18,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: 12,
   },
-  scanningBadgeText: { color: '#38BDF8', fontSize: 13.5, fontWeight: '800' },
+  scanningBadgeText: { color: '#38BDF8', fontWeight: '800', fontSize: 14 },
   permissionBox: {
     flex: 1,
     alignItems: 'center',
@@ -4537,21 +4365,21 @@ const styles = StyleSheet.create({
     padding: 28,
   },
   permTitle: { fontSize: 18, fontWeight: '800', marginBottom: 8, textAlign: 'center' },
-  permDesc: { fontSize: 14, textAlign: 'center', marginBottom: 20, lineHeight: 22 },
+  permDesc: { fontSize: 13, textAlign: 'center', marginBottom: 22, lineHeight: 20 },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.55)',
+    backgroundColor: 'rgba(0, 0, 0, 0.6)',
     justifyContent: 'flex-end',
   },
   modalSheet: {
-    width: '100%',
-    maxWidth: 540,
-    alignSelf: 'center',
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     borderWidth: 1,
-    maxHeight: '82%',
-    paddingBottom: 28,
+    maxHeight: '80%',
+    minHeight: '45%',
+    width: '100%',
+    maxWidth: 540,
+    alignSelf: 'center',
   },
   modalHeader: {
     alignItems: 'center',
@@ -4562,30 +4390,41 @@ const styles = StyleSheet.create({
   },
   modalTitle: { fontSize: 16, fontWeight: '800' },
   modalActionText: { fontSize: 14, fontWeight: '700' },
-  modalBody: { padding: 18, gap: 12 },
+  modalBody: { padding: 18, paddingBottom: 32 },
   settingRow: {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 12,
     borderRadius: 12,
+    marginBottom: 10,
   },
   settingLinkRow: {
     alignItems: 'center',
     justifyContent: 'space-between',
     padding: 15,
     borderRadius: 12,
+    marginBottom: 10,
   },
   settingLabel: { fontSize: 14, fontWeight: '700' },
-  segmentGroup: { flexDirection: 'row', borderRadius: 8, padding: 3, gap: 4 },
-  segmentBtn: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 },
+  segmentGroup: {
+    flexDirection: 'row',
+    borderRadius: 9,
+    padding: 3,
+    gap: 4,
+  },
+  segmentBtn: {
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 7,
+  },
   segmentText: { fontSize: 12, fontWeight: '700' },
-  infoBodyText: { fontSize: 14, lineHeight: 23 },
+  infoBodyText: { fontSize: 14, lineHeight: 22, marginBottom: 16 },
   supportActionBtn: {
     paddingVertical: 14,
     borderRadius: 12,
     alignItems: 'center',
-    marginTop: 6,
+    marginBottom: 10,
   },
-  supportActionText: { color: '#FFFFFF', fontSize: 14, fontWeight: '700' },
-  versionText: { fontSize: 12 },
+  supportActionText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
+  versionText: { fontSize: 12, fontWeight: '600' },
 });
