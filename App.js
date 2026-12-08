@@ -39,6 +39,7 @@ const THEMES = {
     chipBg: '#1E293B',
     chipText: '#E2E8F0',
     success: '#10B981',
+    warning: '#F59E0B',
     danger: '#EF4444',
     statusBar: 'light-content',
   },
@@ -54,6 +55,7 @@ const THEMES = {
     chipBg: '#E2E8F0',
     chipText: '#1E293B',
     success: '#059669',
+    warning: '#D97706',
     danger: '#DC2626',
     statusBar: 'dark-content',
   },
@@ -66,55 +68,58 @@ const STRINGS = {
     pageNavSpace: '2. المكان',
     pageNavMap: '3. مجسم 3D',
     pageNavOptimize: '4. التحسين',
-    nextToSpace: 'التالي: بيانات المكان والمسح ←',
+    nextToSpace: 'التالي: مسح الغرفة وبيانات المكان ←',
     nextToMap: 'التالي: مجسم الغرفة التفاعلي 3D ←',
     nextToOptimize: 'التالي: التحسين الذكي ←',
     viewOnMapBtn: 'معاينة التوزيع على مجسم 3D',
-    secNetwork: '1. فحص سرعة الإنترنت الحقيقية',
-    btnScan: 'فحص سرعة الإنترنت الآن',
+    secNetwork: '1. فحص سرعة وجودة الإنترنت',
+    btnScan: 'فحص الشبكة الآن',
     btnRescan: 'إعادة الفحص',
-    scanning: 'جاري القياس الحي...',
-    explainToggleOpen: 'ℹ️ وش تعني هذي الأرقام؟',
-    explainToggleClose: '▲ إخفاء الشرح',
-    explainRouterTitle: '• السرعة عند الراوتر (Mbps):',
+    scanning: 'جاري قياس جودة الاتصال...',
+    explainToggleOpen: 'ℹ️ وش تعني هذي القراءات؟',
+    explainToggleClose: '▲ إخفاء التوضيح',
+    explainRouterTitle: '• سرعة التحميل والرفع:',
     explainRouterDesc:
-      'تقيس سرعة التحميل والرفع الفعلية الواصلة من شركة الاتصالات إلى جهازك الآن.',
-    explainCornerTitle: '• السرعة في أضعف زاوية (Mbps):',
+      'تقيس السرعة الفعلية الواصلة من شركة الاتصالات إلى جهازك في مكانك الحالي.',
+    explainCornerTitle: '• السرعة في أبعد زاوية:',
     explainCornerDesc:
-      'تحسب كم يتبقى من السرعة في أبعد زاوية بالغرفة بعد عبور الإشارة من الجدران والنوافذ.',
-    explainPingTitle: '• سرعة الاستجابة / البنق (ms):',
-    explainPingDesc:
-      'كل ما كان الرقم أقل (تحت 30 ms) كان الاتصال أسرع بدون تأخير في الألعاب والمكالمات.',
+      'توضح كم يتبقى من السرعة في أبعد زاوية بالغرفة بعد عبور الإشارة من الجدران والنوافذ.',
     explainDiagGood:
-      'النتيجة: الإشارة موزعة بشكل جيد وتستفيد من أغلب سرعة اشتراكك.',
+      'النتيجة: جودة الشبكة ممتازة وموزعة بشكل متوازن في المكان.',
     explainDiagWallLoss:
       'النتيجة: الإنترنت سريع عند الراوتر، لكن الجدران تضعفه في الزوايا — انتقل للتحسين الذكي.',
     ispLabel: 'شركة الاتصالات',
-    routerSpeed: 'التحميل',
-    uploadSpeed: 'الرفع',
-    cornerSpeed: 'أضعف زاوية',
-    pingLabel: 'الاستجابة',
-    secSpace: '2. بيانات المكان والمسح',
-    btnWalkScan: '🚶‍♀️ امشِ في الغرفة لالتقاط أفضل مكان للشبكة',
-    btnCameraScan: '📷 تصوير الغرفة وتحويلها إلى مجسم 3D',
-    walkScannedNote: '✓ تم مسح الغرفة بالمشي ({steps} خطوات) • أفضل مكان للشبكة: {bestPlace}',
-    walkTitle: 'مسح الغرفة بالمشي وقياس الإشارة',
-    walkSubtitle: 'امشِ داخل الغرفة؛ يلتقط الجوال خطواتك واتجاهك ويقيس جودة الشبكة في كل نقطة',
-    walkStepsLabel: 'الخطوات',
-    walkHeadingLabel: 'الاتجاه',
-    walkSignalLabel: 'جودة الشبكة',
-    walkBestSpotLabel: 'أقوى نقطة تم رصدها',
+    routerSpeed: 'سرعة التحميل',
+    uploadSpeed: 'سرعة الرفع',
+    cornerSpeed: 'أبعد زاوية',
+    qualityLabel: 'حالة الاتصال',
+    ratingExcellent: 'ممتازة',
+    ratingFair: 'متوسطة',
+    ratingWeak: 'ضعيفة',
+    secSpace: '2. مسح الغرفة وبيانات المكان',
+    btnWalkScan: '🚶‍♀️ ابدأ المسح بالمشي لاكتشاف أقوى نقطة شبكة',
+    btnCameraScan: '📷 المعاينة المكانية الذكية وبناء المجسم 3D',
+    walkScannedNote:
+      '✓ تم المسح ({steps} خطوات) • أقوى نقطة اتصال: {bestPlace} ({score}% - {rating})',
+    walkTitle: 'المسح الذكي بالمشي',
+    walkSensorBtnIdle: '📡 تفعيل الحساسات التلقائية (حركة وبوصلة الآيفون)',
+    walkSensorBtnActive: '✅ الحساسات نشطة — امشِ الآن وسيُرسَم مسارك تلقائياً',
+    walkSensorBtnFallback: 'ℹ️ وضع اللمس والأزرار نشط (المس أي مربع أو استخدم الأزرار)',
+    walkCurrentSpotTitle: 'حالة الشبكة في مكانك الآن',
+    walkMapTitle: 'خريطة الغرفة (المس أي موقع أو تحرك بالأزرار)',
+    walkBestSpotTitle: 'أفضل نقطة تم رصدها',
+    walkCheckingSpot: 'جاري قياس الشبكة في هذه النقطة...',
     walkStepBtn: '+ خطوة للأمام',
     walkTurnBtn: '↻ انعطاف 90°',
-    walkFinishBtn: '✓ اعتماد المسح وبناء المجسم 3D',
+    walkFinishBtn: '✓ اعتماد القياسات وبناء المجسم 3D',
     cameraScannedNote:
-      '✓ تم تحليل الصورة واستخراج {walls} جدران و{wins} نوافذ ({w}م × {l}م = {area} م²)',
-    scannedPreviewLabel: 'خطوط الكشف على صورتك (سماوي: نوافذ • برتقالي: جدران) ← مجسم 3D',
-    camTitle: 'تصوير الغرفة وبناء المجسم 3D',
-    camSubtitle: 'صوّر الغرفة أو القاعة؛ سيستخرج النظام الجدران والنوافذ ونوع البناء تلقائياً',
-    camCaptureNow: '📸 التقاط الصورة وبناء المجسم 3D',
+      '✓ تم تحليل المكان واستخراج {walls} جدران و{wins} نوافذ ({w}م × {l}م = {area} م²)',
+    scannedPreviewLabel: 'المعاينة المكانية الذكية (سماوي: نوافذ • برتقالي: جدران) ← مجسم 3D',
+    camTitle: 'المعاينة المكانية الذكية (3D)',
+    camSubtitle: 'وجّه الكاميرا نحو الغرفة؛ سيستخرج النظام الجدران والنوافذ ويبني المجسم تلقائياً',
+    camCaptureNow: '📸 التقاط وبناء المجسم 3D',
     camUploadFallback: '🖼️ التصوير بكاميرا الجوال / اختيار صورة',
-    camAnalyzing: 'جاري استخراج الجدران والنوافذ من الصورة...',
+    camAnalyzing: 'جاري تحليل المكان وبناء المجسم 3D...',
     areaLabel: 'المساحة (م²)',
     floorLabel: 'موقع الراوتر',
     floors: {
@@ -122,7 +127,7 @@ const STRINGS = {
       apartment: 'شقة (تداخل جيران)',
       otherFloor: 'بدور آخر',
     },
-    wallLabel: 'نوع الجدران (مكتشف / قابل للتعديل)',
+    wallLabel: 'نوع الجدران',
     walls: {
       concrete: 'خرسانة',
       brick: 'طوب',
@@ -140,12 +145,13 @@ const STRINGS = {
     afterBtn: '🟢 بعد التحسين',
     beforeBanner: 'وضع المعاينة: الشبكة قبل التحسين (تغطية {cov}%)',
     afterBanner: 'وضع المعاينة: الشبكة بعد التحسين الذكي (تغطية {cov}%)',
+    walkLinkedBadge: '📡 ألوان المجسم مرتبطة بالقياسات الحقيقية للمشي',
     layouts: {
       standard: 'غرف قياسية',
       multiRoom: 'شقة متعددة',
       openHall: 'صالة مفتوحة',
     },
-    toolHint: 'المس أرضية الغرفة لتحريك الراوتر أو إضافة جدار / نافذة 3D',
+    toolHint: 'المس أرضية المجسم لتحريك الراوتر أو إضافة جدار / نافذة 3D',
     tools: {
       router: '📡 الراوتر',
       concrete: '🧱 خرسانة',
@@ -153,16 +159,16 @@ const STRINGS = {
       window: '🪟 نافذة',
     },
     clearAll: 'مسح',
-    legendGood: 'تغطية قوية',
+    legendGood: 'ممتازة',
     legendMid: 'متوسطة',
     legendDead: 'ضعيفة',
-    legendWin: 'زجاج',
-    metricCov: 'التغطية',
-    metricSig: 'متوسط الإشارة',
-    metricDead: 'مناطق ميتة',
+    legendWin: 'نافذة',
+    metricCov: 'نسبة التغطية',
+    metricQuality: 'جودة الشبكة',
+    metricDead: 'مناطق ضعيفة',
     secOptimize: '4. التحسين الذكي',
     budgetLabel: 'الميزانية القصوى (ريال)',
-    btnOptimize: 'تحسين التغطية بالذكاء الاصطناعي',
+    btnOptimize: 'تحديد موقع الراوتر الأنسب بالذكاء الاصطناعي',
     recFreeBadge: 'حل مجاني • 0 ريال',
     recPaidBadge: 'حل مقترح • {cost} ريال',
     recHeadlineFree: 'خطة تحسين التغطية بدون أي تكلفة إضافية',
@@ -172,12 +178,20 @@ const STRINGS = {
     deviceExt: 'مقوّي Wi-Fi 6',
     deviceMesh: 'نظام Mesh',
     recFreeDesc: 'نقل الراوتر إلى هذا الموقع يكفي لتوزيع الإشارة وتجاوز العوازل بدون شراء أجهزة.',
-    recLowBudgetDesc: 'تم اختيار أفضل موقع مجاني للراوتر. لتغطية الزوايا البعيدة بالكامل يلزم ميزانية 100 ريال فأكثر.',
-    recPaidDesc: 'يضمن هذا التوزيع وصول الإشارة القوية إلى أبعد الغرف والزوايا بأقل تكلفة ضمن ميزانيتك.',
+    recLowBudgetDesc:
+      'تم اختيار أفضل موقع مجاني للراوتر. لتغطية الزوايا البعيدة بالكامل يلزم ميزانية 100 ريال فأكثر.',
+    recPaidDesc:
+      'يضمن هذا التوزيع وصول الإشارة القوية إلى أبعد الغرف والزوايا بأقل تكلفة ضمن ميزانيتك.',
     beforeAfter: 'النتيجة المتوقعة (قبل ← بعد)',
     covLabelShort: 'نسبة التغطية',
-    deadLabelShort: 'المناطق الميتة',
+    deadLabelShort: 'المناطق الضعيفة',
     speedLabelShort: 'سرعة أبعد زاوية',
+    supportReportTitle: 'تقرير الدعم الفني الجاهز (JSON)',
+    supportReportDesc:
+      'يمكنك نسخ هذا التقرير أو تحميله لإرساله مباشرة إلى فريق الدعم الفني عند الحاجة:',
+    copyJsonBtn: '📋 نسخ التقرير',
+    copiedJsonBtn: '✓ تم النسخ',
+    downloadJsonBtn: '⬇️ تحميل ملف JSON',
     settingsTitle: 'الإعدادات',
     language: 'اللغة / Language',
     appearance: 'المظهر',
@@ -193,11 +207,11 @@ const STRINGS = {
     emailSupport: 'مراسلة عبر البريد الإلكتروني',
     termsTitle: 'السياسات والشروط',
     termsBody:
-      '• الخصوصية: تتم معالجة صور الكاميرا وبناء المجسم ثلاثي الأبعاد محلياً على جهازك دون رفع الصور لأي خادم خارجي.\n\n• دقة القياس: تعتمد سرعة الإنترنت على اتصالك الفعلي، بينما يستخرج المجسم الأبعاد والجدران من تحليل الصورة والمواصفات المدخلة.\n\n• الاستخدام: التطبيق مخصص لمساعدة المستخدمين في تحسين توزيع الشبكة المنزلية قبل شراء أجهزة إضافية.',
+      '• الخصوصية: تتم معالجة صور الكاميرا وبناء المجسم ثلاثي الأبعاد محلياً على جهازك دون رفع الصور لأي خادم خارجي.\n\n• دقة القياس: تعتمد قراءات الشبكة على اتصالك الفعلي، بينما يستخرج المجسم الأبعاد والجدران من المعاينة المكانية والمواصفات المدخلة.\n\n• الاستخدام: الخدمة مخصصة لمساعدة المستخدمين في تحسين توزيع الشبكة المنزلية قبل شراء أجهزة إضافية.',
     aboutTitle: 'من نحن',
     aboutBody:
-      'XTEND AI منصة ذكية لتشخيص وتحسين تغطية الواي فاي داخل المنازل والمكاتب باستخدام كاميرا الجوال والنمذجة ثلاثية الأبعاد.\n\nنبدأ دائماً بالحلول المجانية عبر تحديد أفضل مكان للراوتر الحالي قبل اقتراح أي أجهزة إضافية ضمن ميزانيتك.',
-    version: 'الإصدار 2.0 • تحليل حقيقي للكاميرا والشبكة',
+      'Xtend AI هي خدمة مدعومة بالذكاء الاصطناعي تحلل تغطية شبكة الواي فاي داخل الغرف والمنازل، وتحدد أقوى نقطة اتصال وموقع الراوتر الأنسب بلغة بسيطة يفهمها الجميع، مع إخراج تقرير تقني جاهز للدعم الفني.',
+    version: 'Xtend AI • التحليل الذكي لتغطية الواي فاي',
   },
   en: {
     tagline: 'Stronger Signal. Smarter Spending.',
@@ -205,55 +219,58 @@ const STRINGS = {
     pageNavSpace: '2. Space',
     pageNavMap: '3. 3D Room',
     pageNavOptimize: '4. Optimize',
-    nextToSpace: 'Next: Space & Room Scan →',
+    nextToSpace: 'Next: Room Scan & Space Details →',
     nextToMap: 'Next: Interactive 3D Room →',
     nextToOptimize: 'Next: Smart Optimizer →',
     viewOnMapBtn: 'Preview Placement on 3D Room',
-    secNetwork: '1. Live Internet Speed Test',
-    btnScan: 'Test Internet Speed Now',
-    btnRescan: 'Test Again',
-    scanning: 'Measuring live...',
-    explainToggleOpen: 'ℹ️ What do these numbers mean?',
+    secNetwork: '1. Live Wi-Fi Speed & Quality Check',
+    btnScan: 'Check Network Now',
+    btnRescan: 'Check Again',
+    scanning: 'Measuring live connection...',
+    explainToggleOpen: 'ℹ️ What do these readings mean?',
     explainToggleClose: '▲ Hide Guide',
-    explainRouterTitle: '• Speed at Router (Mbps):',
+    explainRouterTitle: '• Download & Upload Speed:',
     explainRouterDesc:
-      'Measures real download and upload speed delivered by your provider to your device right now.',
-    explainCornerTitle: '• Weakest Corner Speed (Mbps):',
+      'Measures the real speed delivered by your provider to your device in your current spot.',
+    explainCornerTitle: '• Farthest Corner Speed:',
     explainCornerDesc:
-      'Calculates how much speed remains in the farthest room corner after passing through walls and glass.',
-    explainPingTitle: '• Ping / Response Time (ms):',
-    explainPingDesc:
-      'Lower numbers (under 30 ms) mean faster response with zero lag in calls and games.',
+      'Shows how much speed reaches the farthest room corner after passing through walls and windows.',
     explainDiagGood:
-      'Result: Coverage is well-balanced and retains most of your router speed.',
+      'Result: Network quality is excellent and evenly distributed across the room.',
     explainDiagWallLoss:
-      'Result: Your line is fast at the router, but walls block corner speeds—proceed to Smart Optimizer.',
+      'Result: Speed is strong near the router, but walls weaken corners — proceed to Smart Optimizer.',
     ispLabel: 'Provider',
     routerSpeed: 'Download',
     uploadSpeed: 'Upload',
-    cornerSpeed: 'Weakest Corner',
-    pingLabel: 'Ping',
-    secSpace: '2. Space & Room Scan',
-    btnWalkScan: '🚶‍♀️ Walk Room to Capture Best Wi-Fi Spot',
-    btnCameraScan: '📷 Capture Room & Build 3D Model',
-    walkScannedNote: '✓ Walk scan complete ({steps} steps) • Best Wi-Fi spot: {bestPlace}',
-    walkTitle: 'Walk-Through Signal & Room Scanner',
-    walkSubtitle: 'Walk around your room; sensors track steps, heading & live network quality at each point',
-    walkStepsLabel: 'Steps',
-    walkHeadingLabel: 'Heading',
-    walkSignalLabel: 'Signal Quality',
-    walkBestSpotLabel: 'Strongest Measured Spot',
+    cornerSpeed: 'Farthest Corner',
+    qualityLabel: 'Signal Status',
+    ratingExcellent: 'Excellent',
+    ratingFair: 'Fair',
+    ratingWeak: 'Weak',
+    secSpace: '2. Room Scan & Space Details',
+    btnWalkScan: '🚶‍♀️ Start Walk Scan to Find Strongest Wi-Fi Spot',
+    btnCameraScan: '📷 Smart Spatial Preview & 3D Room Builder',
+    walkScannedNote:
+      '✓ Walk complete ({steps} steps) • Strongest spot: {bestPlace} ({score}% - {rating})',
+    walkTitle: 'Smart Walk-Through Scanner',
+    walkSensorBtnIdle: '📡 Enable Auto Sensors (iPhone Motion & Compass)',
+    walkSensorBtnActive: '✅ Auto Sensors Active — Walk Now to Auto-Draw Path',
+    walkSensorBtnFallback: 'ℹ️ Tap & Button Mode Active (Tap any tile or use buttons)',
+    walkCurrentSpotTitle: 'Network Status Where You Stand',
+    walkMapTitle: 'Room Map (Tap any spot or move with buttons)',
+    walkBestSpotTitle: 'Best Spot Detected',
+    walkCheckingSpot: 'Measuring live Wi-Fi at this spot...',
     walkStepBtn: '+ Step Forward',
     walkTurnBtn: '↻ Turn 90°',
-    walkFinishBtn: '✓ Apply Scan & Build 3D Room',
+    walkFinishBtn: '✓ Apply Measurements & Build 3D Room',
     cameraScannedNote:
-      '✓ Photo analyzed: {walls} walls & {wins} windows extracted ({w}m × {l}m = {area} m²)',
-    scannedPreviewLabel: 'Detection Overlay (Cyan: Windows • Orange: Walls) → 3D Model',
-    camTitle: '3D Room Vision Scanner',
-    camSubtitle: 'Photograph the room or hall; the system extracts walls, windows & wall type automatically',
-    camCaptureNow: '📸 Capture Photo & Generate 3D Room',
+      '✓ Space analyzed: {walls} walls & {wins} windows extracted ({w}m × {l}m = {area} m²)',
+    scannedPreviewLabel: 'Smart Spatial Preview (Cyan: Windows • Orange: Walls) → 3D Model',
+    camTitle: 'Smart Spatial Preview (3D)',
+    camSubtitle: 'Point your camera at the room; walls and windows are extracted automatically',
+    camCaptureNow: '📸 Capture & Build 3D Room',
     camUploadFallback: '🖼️ Use Device Camera / Pick Room Photo',
-    camAnalyzing: 'Extracting walls, windows & material from photo...',
+    camAnalyzing: 'Analyzing space & building 3D model...',
     areaLabel: 'Area (m²)',
     floorLabel: 'Router Location',
     floors: {
@@ -261,7 +278,7 @@ const STRINGS = {
       apartment: 'Apartment',
       otherFloor: 'Another Floor',
     },
-    wallLabel: 'Wall Material (Auto-Detected / Editable)',
+    wallLabel: 'Wall Material',
     walls: {
       concrete: 'Concrete',
       brick: 'Brick',
@@ -279,6 +296,7 @@ const STRINGS = {
     afterBtn: '🟢 After Fix',
     beforeBanner: 'Previewing: Network BEFORE Optimization ({cov}% coverage)',
     afterBanner: 'Previewing: Network AFTER AI Optimization ({cov}% coverage)',
+    walkLinkedBadge: '📡 3D model colors linked to live walk measurements',
     layouts: {
       standard: 'Standard',
       multiRoom: 'Multi-Room',
@@ -292,16 +310,16 @@ const STRINGS = {
       window: '🪟 Window',
     },
     clearAll: 'Clear',
-    legendGood: 'Strong',
+    legendGood: 'Excellent',
     legendMid: 'Fair',
     legendDead: 'Weak',
-    legendWin: 'Glass',
+    legendWin: 'Window',
     metricCov: 'Coverage',
-    metricSig: 'Avg Signal',
-    metricDead: 'Dead Zone',
+    metricQuality: 'Signal Quality',
+    metricDead: 'Weak Zones',
     secOptimize: '4. Smart Optimizer',
     budgetLabel: 'Max Budget (SAR)',
-    btnOptimize: 'Optimize Coverage with AI',
+    btnOptimize: 'Find Optimal Router Spot with AI',
     recFreeBadge: 'Zero-Cost Fix • 0 SAR',
     recPaidBadge: 'Smart Upgrade • {cost} SAR',
     recHeadlineFree: 'Zero-Cost Coverage Optimization Plan',
@@ -310,13 +328,21 @@ const STRINGS = {
     stepExtLabel: '2. Best Spot to Place {device}:',
     deviceExt: 'Wi-Fi 6 Extender',
     deviceMesh: 'Mesh System',
-    recFreeDesc: 'Moving your main router to this spot eliminates dead zones with zero extra cost.',
-    recLowBudgetDesc: 'Best zero-cost spot applied. A budget of 100+ SAR is needed to cover distant corners.',
-    recPaidDesc: 'Combines central router placement with a targeted extender to cover every corner.',
+    recFreeDesc: 'Moving your main router to this spot eliminates weak zones with zero extra cost.',
+    recLowBudgetDesc:
+      'Best zero-cost spot applied. A budget of 100+ SAR is needed to cover distant corners.',
+    recPaidDesc:
+      'Combines central router placement with a targeted extender to cover every corner.',
     beforeAfter: 'Expected Result (Before → After)',
     covLabelShort: 'Coverage',
-    deadLabelShort: 'Dead Zones',
+    deadLabelShort: 'Weak Zones',
     speedLabelShort: 'Corner Speed',
+    supportReportTitle: 'Ready Technical Support Report (JSON)',
+    supportReportDesc:
+      'Copy or download this diagnostic report to share directly with technical support:',
+    copyJsonBtn: '📋 Copy Report',
+    copiedJsonBtn: '✓ Copied',
+    downloadJsonBtn: '⬇️ Download JSON',
     settingsTitle: 'Settings',
     language: 'Language / اللغة',
     appearance: 'Appearance',
@@ -332,13 +358,39 @@ const STRINGS = {
     emailSupport: 'Email Support',
     termsTitle: 'Policies & Terms',
     termsBody:
-      '• Privacy: Camera frames and 3D room reconstruction are processed locally on your device and are never uploaded to external servers.\n\n• Accuracy: Speed tests reflect your live connection, while 3D models extract dimensions and walls from image analysis.\n\n• Fair Use: Designed to prioritize zero-cost placement fixes before recommending new hardware.',
+      '• Privacy: Camera frames and 3D room reconstruction are processed locally on your device and are never uploaded to external servers.\n\n• Accuracy: Network readings reflect your live connection, while 3D models extract dimensions and walls from spatial preview and inputs.\n\n• Fair Use: Designed to prioritize zero-cost placement fixes before recommending new hardware.',
     aboutTitle: 'About Us',
     aboutBody:
-      'XTEND AI is a smart platform built to diagnose and optimize indoor Wi-Fi coverage using your phone camera and 3D modeling.\n\nWe always start with zero-cost fixes—finding the best placement for your existing router before suggesting budget-aware upgrades.',
-    version: 'Version 2.0 • Real Camera & Network Diagnostics',
+      'Xtend AI is an AI-powered service that analyzes Wi-Fi coverage inside rooms and homes, identifies the strongest connection spot and optimal router placement in simple language anyone can understand, and outputs a ready technical report for customer support.',
+    version: 'Xtend AI • Smart Indoor Wi-Fi Diagnostics',
   },
 };
+
+function getQualityRating(score, lang) {
+  const t = STRINGS[lang];
+  if (score >= 75) {
+    return { label: t.ratingExcellent, color: '#10B981', tier: 'excellent' };
+  }
+  if (score >= 48) {
+    return { label: t.ratingFair, color: '#F59E0B', tier: 'fair' };
+  }
+  return { label: t.ratingWeak, color: '#EF4444', tier: 'weak' };
+}
+
+function getSignalColorFromScore(score, is3D = false) {
+  if (is3D) {
+    if (score >= 75) return 'rgba(16, 185, 129, 0.86)';
+    if (score >= 60) return 'rgba(52, 211, 153, 0.74)';
+    if (score >= 48) return 'rgba(251, 191, 36, 0.68)';
+    if (score >= 34) return 'rgba(248, 113, 113, 0.60)';
+    return 'rgba(220, 38, 38, 0.56)';
+  }
+  if (score >= 75) return '#10B981';
+  if (score >= 60) return '#34D399';
+  if (score >= 48) return '#FBBF24';
+  if (score >= 34) return '#F87171';
+  return '#DC2626';
+}
 
 function describeGridLocation(col, row, cols, rows, elements, lang) {
   const nx = (col + 0.5) / Math.max(1, cols);
@@ -672,6 +724,10 @@ function calculateSignalAt(
   return Math.max(mainRssi, extRssi);
 }
 
+function rssiToPercentScore(rssi) {
+  return Math.max(12, Math.min(99, Math.round(((rssi + 92) / 48) * 100)));
+}
+
 function evaluateFloorplan(
   router,
   elements,
@@ -681,17 +737,20 @@ function evaluateFloorplan(
   glassType,
   cols = 10,
   rows = 10,
-  extender = null
+  extender = null,
+  walkMeasurements = null
 ) {
-  let totalRssi = 0;
-  let minRssi = 0;
+  let totalScore = 0;
+  let minScore = 100;
   let deadCells = 0;
   const grid = [];
+
+  const hasWalkData = Array.isArray(walkMeasurements) && walkMeasurements.length > 0 && !extender;
 
   for (let r = 0; r < rows; r++) {
     const rowCells = [];
     for (let c = 0; c < cols; c++) {
-      const rssi = calculateSignalAt(
+      const physicalRssi = calculateSignalAt(
         c,
         r,
         router,
@@ -702,36 +761,47 @@ function evaluateFloorplan(
         glassType,
         extender
       );
-      totalRssi += rssi;
-      if (rssi < minRssi) minRssi = rssi;
-      if (rssi < -72) deadCells++;
-      rowCells.push({ col: c, row: r, rssi });
+      let cellScore = rssiToPercentScore(physicalRssi);
+
+      // ربط ألوان المجسم بالقياسات الحقيقية الملتقطة أثناء المشي
+      if (hasWalkData) {
+        const exactPt = walkMeasurements.find((pt) => pt.col === c && pt.row === r);
+        if (exactPt) {
+          cellScore = exactPt.score;
+        } else {
+          let weightedSum = 0;
+          let weightTotal = 0;
+          for (const pt of walkMeasurements) {
+            const dist = Math.hypot(c - pt.col, r - pt.row);
+            if (dist <= 3.6) {
+              const w = 1 / (1 + dist * dist * 1.45);
+              weightedSum += pt.score * w;
+              weightTotal += w;
+            }
+          }
+          if (weightTotal > 0) {
+            const measuredInterp = weightedSum / weightTotal;
+            const blendFactor = Math.min(0.85, weightTotal / (weightTotal + 0.55));
+            cellScore = Math.round(measuredInterp * blendFactor + cellScore * (1 - blendFactor));
+          }
+        }
+      }
+
+      totalScore += cellScore;
+      if (cellScore < minScore) minScore = cellScore;
+      if (cellScore < 48) deadCells++;
+      rowCells.push({ col: c, row: r, score: cellScore, rssi: physicalRssi });
     }
     grid.push(rowCells);
   }
 
   const totalCells = cols * rows;
-  const avgRssi = Math.round(totalRssi / totalCells);
+  const avgScore = Math.round(totalScore / totalCells);
   const coveragePercent = Math.round(((totalCells - deadCells) / totalCells) * 100);
   const deadAreaM2 = Math.round(deadCells * cellMeters * cellMeters);
-  const retentionRatio = Math.max(0.08, Math.min(1, (minRssi + 90) / 42));
+  const retentionRatio = Math.max(0.1, Math.min(1, minScore / 95));
 
-  return { grid, avgRssi, minRssi, deadCells, deadAreaM2, coveragePercent, retentionRatio };
-}
-
-function getSignalColor(rssi, is3D = false) {
-  if (is3D) {
-    if (rssi >= -56) return 'rgba(16, 185, 129, 0.86)';
-    if (rssi >= -65) return 'rgba(52, 211, 153, 0.74)';
-    if (rssi >= -72) return 'rgba(251, 191, 36, 0.66)';
-    if (rssi >= -80) return 'rgba(248, 113, 113, 0.58)';
-    return 'rgba(220, 38, 38, 0.54)';
-  }
-  if (rssi >= -56) return '#10B981';
-  if (rssi >= -65) return '#34D399';
-  if (rssi >= -72) return '#FBBF24';
-  if (rssi >= -80) return '#F87171';
-  return '#DC2626';
+  return { grid, avgScore, minScore, deadCells, deadAreaM2, coveragePercent, retentionRatio };
 }
 
 // تحليل بكسلات الصورة الفعلية واستخراج الجدران والنوافذ ونوع البناء وطبقة الإثبات البصري
@@ -986,6 +1056,7 @@ function IsometricRoom3D({
   routerPos,
   extenderPos,
   walkPath,
+  bestWalkSpot,
   cols,
   rows,
   widthM,
@@ -1021,6 +1092,13 @@ function IsometricRoom3D({
     ? toIso(
         Math.min(cols - 1, Math.max(0, extenderPos.col)) + 0.5,
         Math.min(rows - 1, Math.max(0, extenderPos.row)) + 0.5
+      )
+    : null;
+
+  const bestSpotIso = bestWalkSpot
+    ? toIso(
+        Math.min(cols - 1, Math.max(0, bestWalkSpot.col)) + 0.5,
+        Math.min(rows - 1, Math.max(0, bestWalkSpot.row)) + 0.5
       )
     : null;
 
@@ -1099,7 +1177,7 @@ function IsometricRoom3D({
                 top: center.y - TILE_SQ / 2,
                 width: TILE_SQ,
                 height: TILE_SQ,
-                backgroundColor: getSignalColor(cell.rssi, true),
+                backgroundColor: getSignalColorFromScore(cell.score, true),
                 borderWidth: 0.4,
                 borderColor: 'rgba(255, 255, 255, 0.14)',
                 transform: [{ scaleY: TILE_H / TILE_W }, { rotate: '45deg' }],
@@ -1120,13 +1198,13 @@ function IsometricRoom3D({
               pointerEvents="none"
               style={{
                 position: 'absolute',
-                left: isoPt.x - 3.5,
-                top: isoPt.y - 3.5,
-                width: 7,
-                height: 7,
-                borderRadius: 3.5,
-                backgroundColor: '#38BDF8',
-                borderWidth: 1,
+                left: isoPt.x - 4,
+                top: isoPt.y - 4,
+                width: 8,
+                height: 8,
+                borderRadius: 4,
+                backgroundColor: getSignalColorFromScore(pt.score, false),
+                borderWidth: 1.5,
                 borderColor: '#FFFFFF',
               }}
             />
@@ -1249,6 +1327,26 @@ function IsometricRoom3D({
         <Text style={styles.dimBadgeText}>{lengthM} m</Text>
       </View>
 
+      {bestSpotIso && (
+        <View
+          pointerEvents="none"
+          style={[
+            styles.hardwarePin3D,
+            {
+              left: bestSpotIso.x - 13,
+              top: bestSpotIso.y - 22,
+              width: 26,
+              height: 26,
+              borderRadius: 13,
+              backgroundColor: '#F59E0B',
+              borderColor: '#FFFFFF',
+            },
+          ]}
+        >
+          <Text style={{ fontSize: 13 }}>⭐</Text>
+        </View>
+      )}
+
       <View
         pointerEvents="none"
         style={[
@@ -1292,19 +1390,26 @@ export default function App() {
 
   const [servicePage, setServicePage] = useState('network');
 
+  // حالة المسح الذكي بالمشي والقياس الحي
   const [walkModalOpen, setWalkModalOpen] = useState(false);
+  const [sensorStatus, setSensorStatus] = useState('idle'); // 'idle' | 'active' | 'fallback'
+  const [checkingStepNow, setCheckingStepNow] = useState(false);
   const [walkSteps, setWalkSteps] = useState(0);
-  const [walkHeading, setWalkHeading] = useState(0);
   const [walkCursor, setWalkCursor] = useState({ col: 1, row: 1 });
-  const [walkPath, setWalkPath] = useState([{ col: 1, row: 1, score: 90, pingMs: 14 }]);
-  const [bestWalkPoint, setBestWalkPoint] = useState({ col: 1, row: 1, score: 90, pingMs: 14 });
+  const [walkPath, setWalkPath] = useState([{ col: 1, row: 1, score: 85, pingMs: 18 }]);
+  const [bestWalkPoint, setBestWalkPoint] = useState({ col: 1, row: 1, score: 85, pingMs: 18 });
   const [walkSummaryInfo, setWalkSummaryInfo] = useState(null);
+  const [appliedWalkData, setAppliedWalkData] = useState(null);
 
   const walkCursorRef = useRef({ col: 1, row: 1 });
   const walkHeadingRef = useRef(0);
+  const initialCompassRef = useRef(null);
   const lastStepTimestampRef = useRef(0);
-  const baselinePingRef = useRef(18);
+  const baselinePingRef = useRef(20);
+  const baselineBurstMsRef = useRef(28);
+  const isProbingRef = useRef(false);
 
+  // حالة المعاينة المكانية الذكية بالكاميرا
   const [permission, requestPermission] = useCameraPermissions();
   const [cameraOpen, setCameraOpen] = useState(false);
   const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
@@ -1345,6 +1450,7 @@ export default function App() {
   const [afterSnapshot, setAfterSnapshot] = useState(null);
   const [compareViewMode, setCompareViewMode] = useState('after');
   const [recommendation, setRecommendation] = useState(null);
+  const [jsonCopied, setJsonCopied] = useState(false);
 
   const t = STRINGS[lang];
   const theme = THEMES[themeMode];
@@ -1385,7 +1491,8 @@ export default function App() {
         glassType,
         roomDimensions.cols,
         roomDimensions.rows,
-        activeExtenderPos
+        activeExtenderPos,
+        appliedWalkData
       ),
     [
       activeRouterPos,
@@ -1397,12 +1504,118 @@ export default function App() {
       roomDimensions.cols,
       roomDimensions.rows,
       activeExtenderPos,
+      appliedWalkData,
     ]
   );
 
   const cornerSpeedMbps = netMetrics
     ? Math.max(2, Math.round(netMetrics.downloadMbps * stats.retentionRatio))
     : null;
+
+  const overallQuality = useMemo(() => getQualityRating(stats.avgScore, lang), [stats.avgScore, lang]);
+
+  // قياس حقيقي لزمن الاستجابة وثبات الاتصال في كل خطوة وتحويله لنسبة مئوية وتقييم واضح
+  const probeLiveWiFiAtGrid = async (col, row, isCalibration = false) => {
+    let ping1 = baselinePingRef.current;
+    let ping2 = baselinePingRef.current;
+    let burstMs = baselineBurstMsRef.current;
+
+    try {
+      const t0 = performance.now();
+      await fetch(`https://speed.cloudflare.com/__down?bytes=0&t=${Date.now()}_a`, {
+        cache: 'no-store',
+      });
+      ping1 = Math.max(5, Math.round(performance.now() - t0));
+
+      const t1 = performance.now();
+      await fetch(`https://speed.cloudflare.com/__down?bytes=0&t=${Date.now()}_b`, {
+        cache: 'no-store',
+      });
+      ping2 = Math.max(5, Math.round(performance.now() - t1));
+
+      const t2 = performance.now();
+      const res = await fetch(`https://speed.cloudflare.com/__down?bytes=49152&t=${Date.now()}_c`, {
+        cache: 'no-store',
+      });
+      await res.arrayBuffer();
+      burstMs = Math.max(8, Math.round(performance.now() - t2));
+    } catch (_) {}
+
+    const avgPing = Math.round((ping1 + ping2) / 2);
+    const jitter = Math.abs(ping2 - ping1);
+
+    if (isCalibration) {
+      baselinePingRef.current = avgPing;
+      baselineBurstMsRef.current = burstMs;
+    }
+
+    // حساب معامل استجابة الشبكة الفعلي مقارنة بنقطة البداية
+    const pingHealth = Math.max(
+      0.32,
+      Math.min(1.08, baselinePingRef.current / Math.max(8, avgPing))
+    );
+    const jitterPenalty = Math.min(18, Math.round(jitter * 0.45));
+    const burstHealth = Math.max(
+      0.4,
+      Math.min(1.06, baselineBurstMsRef.current / Math.max(10, burstMs))
+    );
+    const liveNetworkFactor = pingHealth * 0.6 + burstHealth * 0.4;
+
+    // دمج القراءة الشبكية الحية مع العوائق المكانية الفعلية (الجدران والمسافة عن الراوتر)
+    const physicalRssi = calculateSignalAt(
+      col,
+      row,
+      routerPos,
+      elements,
+      defaultWallLoss,
+      floorPenalty,
+      cellMeters,
+      glassType,
+      null
+    );
+    const spatialScore = rssiToPercentScore(physicalRssi);
+
+    const combinedScore = Math.max(
+      14,
+      Math.min(98, Math.round(spatialScore * 0.55 + 94 * liveNetworkFactor * 0.45 - jitterPenalty))
+    );
+
+    return { score: combinedScore, pingMs: avgPing };
+  };
+
+  const stepToPosition = async (nextCol, nextRow, incrementStep = true) => {
+    const clampedCol = Math.min(roomDimensions.cols - 1, Math.max(0, nextCol));
+    const clampedRow = Math.min(roomDimensions.rows - 1, Math.max(0, nextRow));
+
+    walkCursorRef.current = { col: clampedCol, row: clampedRow };
+    setWalkCursor({ col: clampedCol, row: clampedRow });
+    if (incrementStep) {
+      setWalkSteps((prev) => prev + 1);
+    }
+
+    if (isProbingRef.current) return;
+    isProbingRef.current = true;
+    setCheckingStepNow(true);
+
+    try {
+      const result = await probeLiveWiFiAtGrid(clampedCol, clampedRow, false);
+      const pointData = {
+        col: clampedCol,
+        row: clampedRow,
+        score: result.score,
+        pingMs: result.pingMs,
+      };
+
+      setWalkPath((prev) => {
+        const filtered = prev.filter((p) => !(p.col === clampedCol && p.row === clampedRow));
+        return [...filtered.slice(-34), pointData];
+      });
+      setBestWalkPoint((prevBest) => (result.score >= prevBest.score ? pointData : prevBest));
+    } finally {
+      isProbingRef.current = false;
+      setCheckingStepNow(false);
+    }
+  };
 
   const recordWalkStep = async (overrideHeading = null) => {
     const headingDeg =
@@ -1412,124 +1625,128 @@ export default function App() {
     const dy = Math.round(Math.sin(rad));
 
     const prevPos = walkCursorRef.current;
-    const nextCol = Math.min(
-      roomDimensions.cols - 1,
-      Math.max(0, prevPos.col + (dx === 0 && dy === 0 ? 1 : dx))
-    );
-    const nextRow = Math.min(
-      roomDimensions.rows - 1,
-      Math.max(0, prevPos.row + dy)
-    );
+    const nextCol = prevPos.col + (dx === 0 && dy === 0 ? 1 : dx);
+    const nextRow = prevPos.row + dy;
 
-    walkCursorRef.current = { col: nextCol, row: nextRow };
-    setWalkCursor({ col: nextCol, row: nextRow });
-    setWalkSteps((prev) => prev + 1);
+    await stepToPosition(nextCol, nextRow, true);
+  };
 
-    let measuredPing = baselinePingRef.current;
-    let burstKbps = 50000;
+  // تفعيل حساس الحركة والبوصلة في الآيفون (Safari iOS) بضغطة زر واحدة
+  const handleEnableIOSSensors = async () => {
+    if (Platform.OS !== 'web') {
+      setSensorStatus('active');
+      return;
+    }
+
     try {
-      const t0 = performance.now();
-      const res = await fetch(`https://speed.cloudflare.com/__down?bytes=65536&t=${Date.now()}`, {
-        cache: 'no-store',
-      });
-      await res.arrayBuffer();
-      const totalMs = Math.max(6, performance.now() - t0);
-      measuredPing = Math.round(totalMs);
-      burstKbps = Math.round((65536 * 8) / totalMs);
-    } catch (_) {}
+      let motionGranted = true;
+      let orientGranted = true;
 
-    const pingRatio = Math.max(
-      0.35,
-      Math.min(1.15, baselinePingRef.current / Math.max(8, measuredPing))
-    );
-    const liveNetworkScore = Math.max(
-      20,
-      Math.min(99, Math.round(78 * pingRatio + Math.min(20, burstKbps / 3500)))
-    );
+      if (
+        typeof DeviceMotionEvent !== 'undefined' &&
+        typeof DeviceMotionEvent.requestPermission === 'function'
+      ) {
+        const resMotion = await DeviceMotionEvent.requestPermission();
+        motionGranted = resMotion === 'granted';
+      }
 
-    const pointData = {
-      col: nextCol,
-      row: nextRow,
-      score: liveNetworkScore,
-      pingMs: measuredPing,
-    };
-    setWalkPath((prev) => [...prev.slice(-30), pointData]);
-    setBestWalkPoint((prevBest) => (liveNetworkScore >= prevBest.score ? pointData : prevBest));
+      if (
+        typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function'
+      ) {
+        const resOrient = await DeviceOrientationEvent.requestPermission();
+        orientGranted = resOrient === 'granted';
+      }
+
+      if (motionGranted || orientGranted) {
+        initialCompassRef.current = null;
+        setSensorStatus('active');
+      } else {
+        setSensorStatus('fallback');
+      }
+    } catch (_) {
+      setSensorStatus('fallback');
+    }
   };
 
   useEffect(() => {
-    if (Platform.OS !== 'web' || !walkModalOpen) return;
+    if (Platform.OS !== 'web' || !walkModalOpen || sensorStatus !== 'active') return;
 
     const handleOrientation = (event) => {
-      const compass =
+      const rawCompass =
         typeof event.webkitCompassHeading === 'number'
-          ? Math.round(event.webkitCompassHeading)
+          ? event.webkitCompassHeading
           : typeof event.alpha === 'number'
-          ? Math.round((360 - event.alpha) % 360)
+          ? (360 - event.alpha) % 360
           : null;
-      if (compass !== null) {
-        walkHeadingRef.current = compass;
-        setWalkHeading(compass);
+
+      if (rawCompass !== null) {
+        if (initialCompassRef.current === null) {
+          initialCompassRef.current = rawCompass;
+        }
+        const relativeHeading = (rawCompass - initialCompassRef.current + 360) % 360;
+        walkHeadingRef.current = relativeHeading;
       }
     };
 
-    let lastMag = 9.8;
+    let filteredMag = 9.81;
+    let peakArmed = false;
+
     const handleMotion = (event) => {
-      const acc = event.accelerationIncludingGravity;
+      const acc = event.accelerationIncludingGravity || event.acceleration;
       if (!acc) return;
-      const magnitude = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
-      const delta = Math.abs(magnitude - lastMag);
-      lastMag = magnitude;
-      const now = Date.now();
-      if (delta > 2.1 && now - lastStepTimestampRef.current > 580) {
-        lastStepTimestampRef.current = now;
-        recordWalkStep();
+      const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
+      filteredMag = filteredMag * 0.72 + mag * 0.28;
+      const dynamicDelta = Math.abs(mag - filteredMag);
+
+      if (dynamicDelta > 1.65) {
+        peakArmed = true;
+      } else if (peakArmed && dynamicDelta < 0.7) {
+        peakArmed = false;
+        const now = Date.now();
+        if (now - lastStepTimestampRef.current > 480) {
+          lastStepTimestampRef.current = now;
+          recordWalkStep();
+        }
       }
     };
 
-    window.addEventListener('deviceorientation', handleOrientation);
-    window.addEventListener('devicemotion', handleMotion);
+    window.addEventListener('deviceorientation', handleOrientation, true);
+    window.addEventListener('devicemotion', handleMotion, true);
 
     return () => {
-      window.removeEventListener('deviceorientation', handleOrientation);
-      window.removeEventListener('devicemotion', handleMotion);
+      window.removeEventListener('deviceorientation', handleOrientation, true);
+      window.removeEventListener('devicemotion', handleMotion, true);
     };
-  }, [walkModalOpen]);
+  }, [walkModalOpen, sensorStatus]);
 
-  const handleOpenWalkScan = () => {
-    if (Platform.OS === 'web') {
-      try {
-        if (
-          typeof DeviceMotionEvent !== 'undefined' &&
-          typeof DeviceMotionEvent.requestPermission === 'function'
-        ) {
-          DeviceMotionEvent.requestPermission().catch(() => {});
-        }
-        if (
-          typeof DeviceOrientationEvent !== 'undefined' &&
-          typeof DeviceOrientationEvent.requestPermission === 'function'
-        ) {
-          DeviceOrientationEvent.requestPermission().catch(() => {});
-        }
-      } catch (_) {}
-    }
-
-    const initialPing = netMetrics ? netMetrics.pingMs : 16;
-    baselinePingRef.current = initialPing;
-    const startPt = { col: routerPos.col, row: routerPos.row, score: 92, pingMs: initialPing };
-    walkCursorRef.current = { col: startPt.col, row: startPt.row };
+  const handleOpenWalkScan = async () => {
+    const startCol = routerPos.col;
+    const startRow = routerPos.row;
+    walkCursorRef.current = { col: startCol, row: startRow };
     walkHeadingRef.current = 0;
+    initialCompassRef.current = null;
     setWalkSteps(0);
-    setWalkHeading(0);
-    setWalkCursor({ col: startPt.col, row: startPt.row });
+    setWalkCursor({ col: startCol, row: startRow });
+    setSensorStatus('idle');
+    setWalkModalOpen(true);
+
+    setCheckingStepNow(true);
+    const initialReading = await probeLiveWiFiAtGrid(startCol, startRow, true);
+    const startPt = {
+      col: startCol,
+      row: startRow,
+      score: initialReading.score,
+      pingMs: initialReading.pingMs,
+    };
     setWalkPath([startPt]);
     setBestWalkPoint(startPt);
-    setWalkModalOpen(true);
+    setCheckingStepNow(false);
   };
 
   const handleFinishWalkScan = () => {
-    const newRouterPos = { col: bestWalkPoint.col, row: bestWalkPoint.row };
-    setRouterPos(newRouterPos);
+    const measuredList = [...walkPath];
+    setAppliedWalkData(measuredList);
     setExtenderPos(null);
     resetOptimizationComparison();
 
@@ -1541,11 +1758,14 @@ export default function App() {
       elements,
       lang
     );
+    const bestRating = getQualityRating(bestWalkPoint.score, lang);
 
     setWalkSummaryInfo({
       steps: Math.max(1, walkSteps),
       bestPlace: bestLoc.placeName,
       score: bestWalkPoint.score,
+      rating: bestRating.label,
+      bestCoord: { col: bestWalkPoint.col, row: bestWalkPoint.row },
     });
     setWalkModalOpen(false);
     setViewMode('3d');
@@ -1711,6 +1931,7 @@ export default function App() {
     setExtenderPos(null);
     setScannedPhotoUri(null);
     setWalkSummaryInfo(null);
+    setAppliedWalkData(null);
     resetOptimizationComparison();
   };
 
@@ -1878,7 +2099,8 @@ export default function App() {
       glassType,
       cols,
       rows,
-      extenderPos
+      extenderPos,
+      appliedWalkData
     );
 
     const beforeData = {
@@ -1902,11 +2124,13 @@ export default function App() {
           glassType,
           cols,
           rows,
+          null,
           null
         );
         if (
           result.coveragePercent > bestEval.coveragePercent ||
-          (result.coveragePercent === bestEval.coveragePercent && result.avgRssi > bestEval.avgRssi)
+          (result.coveragePercent === bestEval.coveragePercent &&
+            result.avgScore > bestEval.avgScore)
         ) {
           bestEval = result;
           bestRouter = candidate;
@@ -1950,7 +2174,8 @@ export default function App() {
           glassType,
           cols,
           rows,
-          candidateExt
+          candidateExt,
+          null
         );
         if (result.coveragePercent > bestWithExt.coveragePercent) {
           bestWithExt = result;
@@ -2022,8 +2247,83 @@ export default function App() {
     ).placeName;
   }, [bestWalkPoint, roomDimensions.cols, roomDimensions.rows, elements, lang]);
 
-  const currentWalkScore =
-    walkPath.length > 0 ? walkPath[walkPath.length - 1].score : 90;
+  const currentWalkPoint =
+    walkPath.length > 0 ? walkPath[walkPath.length - 1] : { score: 85, pingMs: 18 };
+  const currentWalkRating = getQualityRating(currentWalkPoint.score, lang);
+  const bestWalkRating = getQualityRating(bestWalkPoint.score, lang);
+
+  // بناء تقرير الدعم الفني الجاهز بصيغة JSON
+  const technicalSupportJson = useMemo(() => {
+    const wallsCount = elements.filter((el) => el.kind !== 'window').length;
+    const windowsCount = elements.filter((el) => el.kind === 'window').length;
+    const payload = {
+      service: 'Xtend AI',
+      provider: netMetrics ? netMetrics.ispName : 'بانتظار فحص الشبكة',
+      download_mbps: netMetrics ? netMetrics.downloadMbps : null,
+      upload_mbps: netMetrics ? netMetrics.uploadMbps : null,
+      ping_ms: netMetrics ? netMetrics.pingMs : null,
+      room_size_m: `${roomDimensions.widthM}x${roomDimensions.lengthM}`,
+      wall_type: wallType,
+      walls_count: wallsCount,
+      windows_count: windowsCount,
+      walk_points_measured: appliedWalkData ? appliedWalkData.length : 0,
+      best_measured_spot: walkSummaryInfo
+        ? `${walkSummaryInfo.bestPlace} (${walkSummaryInfo.score}% - ${walkSummaryInfo.rating})`
+        : null,
+      coverage_before: beforeSnapshot
+        ? `${beforeSnapshot.stats.coveragePercent}%`
+        : `${stats.coveragePercent}%`,
+      coverage_after: afterSnapshot
+        ? `${afterSnapshot.stats.coveragePercent}%`
+        : 'بانتظار التحسين',
+      recommended_router_spot: routerLocationInfo ? routerLocationInfo.placeName : null,
+    };
+    return JSON.stringify(payload, null, 2);
+  }, [
+    netMetrics,
+    roomDimensions,
+    wallType,
+    elements,
+    appliedWalkData,
+    walkSummaryInfo,
+    beforeSnapshot,
+    afterSnapshot,
+    stats.coveragePercent,
+    routerLocationInfo,
+  ]);
+
+  const handleCopyJsonReport = () => {
+    if (Platform.OS === 'web' && typeof navigator !== 'undefined') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(technicalSupportJson).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = technicalSupportJson;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }
+    setJsonCopied(true);
+    setTimeout(() => setJsonCopied(false), 2400);
+  };
+
+  const handleDownloadJsonReport = () => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') {
+      const blob = new Blob([technicalSupportJson], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'xtend-ai-support-report.json';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } else {
+      Alert.alert(t.supportReportTitle, technicalSupportJson);
+    }
+  };
 
   const openSettings = () => {
     setSettingsPage('main');
@@ -2105,6 +2405,7 @@ export default function App() {
             })}
           </View>
 
+          {/* 1. صفحة فحص الشبكة */}
           {servicePage === 'network' && (
             <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
               <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
@@ -2144,18 +2445,18 @@ export default function App() {
                   <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
                     <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
                       <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                        {t.routerSpeed}
+                        {t.qualityLabel}
                       </Text>
-                      <Text style={[styles.metricValue, { color: theme.accent }]}>
-                        {netMetrics.downloadMbps} Mbps
+                      <Text style={[styles.metricValue, { color: overallQuality.color }]}>
+                        {stats.avgScore}% ({overallQuality.label})
                       </Text>
                     </View>
                     <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
                       <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                        {t.uploadSpeed}
+                        {t.routerSpeed}
                       </Text>
-                      <Text style={[styles.metricValue, { color: theme.text }]}>
-                        {netMetrics.uploadMbps} Mbps
+                      <Text style={[styles.metricValue, { color: theme.accent }]}>
+                        {netMetrics.downloadMbps} Mbps
                       </Text>
                     </View>
                     <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
@@ -2169,14 +2470,6 @@ export default function App() {
                         ]}
                       >
                         {cornerSpeedMbps} Mbps
-                      </Text>
-                    </View>
-                    <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                        {t.pingLabel}
-                      </Text>
-                      <Text style={[styles.metricValue, { color: theme.text }]}>
-                        {netMetrics.pingMs} ms
                       </Text>
                     </View>
                   </View>
@@ -2214,13 +2507,6 @@ export default function App() {
                   </Text>
                   <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
                     {t.explainCornerDesc}
-                  </Text>
-
-                  <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
-                    {t.explainPingTitle}
-                  </Text>
-                  <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
-                    {t.explainPingDesc}
                   </Text>
 
                   {netMetrics && (
@@ -2264,6 +2550,7 @@ export default function App() {
             </View>
           )}
 
+          {/* 2. صفحة مسح الغرفة وبيانات المكان */}
           {servicePage === 'space' && (
             <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
               <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
@@ -2303,7 +2590,9 @@ export default function App() {
                   <Text style={[styles.scannedSuccessText, { color: theme.success, textAlign }]}>
                     {t.walkScannedNote
                       .replace('{steps}', String(walkSummaryInfo.steps))
-                      .replace('{bestPlace}', walkSummaryInfo.bestPlace)}
+                      .replace('{bestPlace}', walkSummaryInfo.bestPlace)
+                      .replace('{score}', String(walkSummaryInfo.score))
+                      .replace('{rating}', walkSummaryInfo.rating)}
                   </Text>
                 </View>
               )}
@@ -2474,6 +2763,7 @@ export default function App() {
             </View>
           )}
 
+          {/* 3. صفحة مجسم الغرفة التفاعلي 3D */}
           {servicePage === 'map' && (
             <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
               <View
@@ -2521,6 +2811,19 @@ export default function App() {
                   </TouchableOpacity>
                 </View>
               </View>
+
+              {appliedWalkData && appliedWalkData.length > 0 && (
+                <View
+                  style={[
+                    styles.walkLinkedBanner,
+                    { backgroundColor: 'rgba(16, 185, 129, 0.14)', borderColor: theme.success },
+                  ]}
+                >
+                  <Text style={{ color: theme.success, fontSize: 11.5, fontWeight: '800', textAlign }}>
+                    {t.walkLinkedBadge}
+                  </Text>
+                </View>
+              )}
 
               {beforeSnapshot && afterSnapshot && (
                 <View style={{ marginBottom: 10 }}>
@@ -2676,7 +2979,8 @@ export default function App() {
                     elements={elements}
                     routerPos={activeRouterPos}
                     extenderPos={activeExtenderPos}
-                    walkPath={walkSummaryInfo ? walkPath : null}
+                    walkPath={appliedWalkData}
+                    bestWalkSpot={walkSummaryInfo ? walkSummaryInfo.bestCoord : null}
                     cols={roomDimensions.cols}
                     rows={roomDimensions.rows}
                     widthM={roomDimensions.widthM}
@@ -2704,6 +3008,11 @@ export default function App() {
                             activeExtenderPos &&
                             activeExtenderPos.col === cell.col &&
                             activeExtenderPos.row === cell.row;
+                          const isBestSpot =
+                            walkSummaryInfo &&
+                            walkSummaryInfo.bestCoord &&
+                            walkSummaryInfo.bestCoord.col === cell.col &&
+                            walkSummaryInfo.bestCoord.row === cell.row;
                           return (
                             <TouchableOpacity
                               key={cell.col}
@@ -2711,11 +3020,14 @@ export default function App() {
                               onPress={() => handleCellPress(cell.col, cell.row)}
                               style={[
                                 styles.cell2D,
-                                { backgroundColor: getSignalColor(cell.rssi, false) },
+                                { backgroundColor: getSignalColorFromScore(cell.score, false) },
                               ]}
                             >
                               {isRouter && <Text style={styles.iconText}>📡</Text>}
-                              {isExt && <Text style={styles.iconText}>📶</Text>}
+                              {!isRouter && isExt && <Text style={styles.iconText}>📶</Text>}
+                              {!isRouter && !isExt && isBestSpot && (
+                                <Text style={styles.iconText}>⭐</Text>
+                              )}
                             </TouchableOpacity>
                           );
                         })}
@@ -2782,10 +3094,10 @@ export default function App() {
                 </View>
                 <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
                   <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                    {t.metricSig}
+                    {t.metricQuality}
                   </Text>
-                  <Text style={[styles.metricValue, { color: theme.text }]}>
-                    {stats.avgRssi} dBm
+                  <Text style={[styles.metricValue, { color: overallQuality.color }]}>
+                    {stats.avgScore}% ({overallQuality.label})
                   </Text>
                 </View>
                 <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
@@ -2807,6 +3119,7 @@ export default function App() {
             </View>
           )}
 
+          {/* 4. صفحة التحسين الذكي + تقرير الدعم الفني (JSON) */}
           {servicePage === 'optimize' && (
             <>
               <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
@@ -2979,12 +3292,56 @@ export default function App() {
                   </TouchableOpacity>
                 </View>
               )}
+
+              {/* بطاقة تقرير الدعم الفني الجاهز (JSON) مع أزرار النسخ والتحميل */}
+              <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                <Text style={[styles.sectionTitle, { color: theme.text, textAlign, marginBottom: 6 }]}>
+                  {t.supportReportTitle}
+                </Text>
+                <Text style={[styles.miniHint, { color: theme.subText, textAlign, lineHeight: 18 }]}>
+                  {t.supportReportDesc}
+                </Text>
+
+                <View style={styles.jsonCodeBox}>
+                  <Text style={styles.jsonCodeText}>{technicalSupportJson}</Text>
+                </View>
+
+                <View style={[styles.jsonActionsRow, { flexDirection: rowDir }]}>
+                  <TouchableOpacity
+                    style={[
+                      styles.jsonActionBtn,
+                      { backgroundColor: jsonCopied ? theme.success : theme.accentBg },
+                    ]}
+                    onPress={handleCopyJsonReport}
+                  >
+                    <Text style={styles.jsonActionBtnText}>
+                      {jsonCopied ? t.copiedJsonBtn : t.copyJsonBtn}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.jsonActionBtn,
+                      {
+                        backgroundColor: theme.surface,
+                        borderWidth: 1,
+                        borderColor: theme.border,
+                      },
+                    ]}
+                    onPress={handleDownloadJsonReport}
+                  >
+                    <Text style={[styles.jsonActionBtnText, { color: theme.text }]}>
+                      {t.downloadJsonBtn}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
             </>
           )}
         </ScrollView>
       </View>
 
-      {/* نافذة المسح بالمشي والتقاط أفضل مكان للشبكة في الغرفة */}
+      {/* نافذة المسح الذكي بالمشي (3 عناصر واضحة + حساس الآيفون + اللمس على الخريطة) */}
       <Modal
         visible={walkModalOpen}
         animationType="slide"
@@ -3002,64 +3359,176 @@ export default function App() {
               </TouchableOpacity>
             </View>
 
-            <View style={styles.walkRadarWrapper}>
-              <View style={styles.walkRadarBox}>
-                {walkPath.map((pt, index) => {
-                  const isCurrent = index === walkPath.length - 1;
-                  const isBest =
-                    pt.col === bestWalkPoint.col && pt.row === bestWalkPoint.row;
-                  return (
+            {/* زر تفعيل حساس الحركة والبوصلة في الآيفون (Safari) */}
+            <TouchableOpacity
+              style={[
+                styles.sensorPermBtn,
+                {
+                  backgroundColor:
+                    sensorStatus === 'active'
+                      ? 'rgba(16, 185, 129, 0.2)'
+                      : 'rgba(0, 82, 255, 0.85)',
+                  borderColor: sensorStatus === 'active' ? '#10B981' : '#38BDF8',
+                },
+              ]}
+              onPress={handleEnableIOSSensors}
+            >
+              <Text
+                style={[
+                  styles.sensorPermBtnText,
+                  { color: sensorStatus === 'active' ? '#10B981' : '#FFFFFF' },
+                ]}
+              >
+                {sensorStatus === 'active'
+                  ? t.walkSensorBtnActive
+                  : sensorStatus === 'fallback'
+                  ? t.walkSensorBtnFallback
+                  : t.walkSensorBtnIdle}
+              </Text>
+            </TouchableOpacity>
+
+            <ScrollView contentContainerStyle={styles.walkSimpleContent}>
+              {/* العنصر 1: حالة الشبكة في مكانك الآن */}
+              <View style={styles.walkFocusCard}>
+                <Text style={styles.walkCardHeader}>{t.walkCurrentSpotTitle}</Text>
+                {checkingStepNow ? (
+                  <View style={{ flexDirection: rowDir, alignItems: 'center', gap: 8, marginTop: 4 }}>
+                    <ActivityIndicator color="#38BDF8" size="small" />
+                    <Text style={{ color: '#94A3B8', fontSize: 13, fontWeight: '700' }}>
+                      {t.walkCheckingSpot}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={[styles.walkLiveScoreRow, { flexDirection: rowDir }]}>
+                    <Text
+                      style={[
+                        styles.walkBigPercent,
+                        { color: currentWalkRating.color },
+                      ]}
+                    >
+                      {currentWalkPoint.score}%
+                    </Text>
                     <View
-                      key={index}
-                      style={{
-                        position: 'absolute',
-                        left: 16 + pt.col * 18,
-                        top: 16 + pt.row * 18,
-                        width: isCurrent || isBest ? 14 : 8,
-                        height: isCurrent || isBest ? 14 : 8,
-                        borderRadius: 7,
-                        backgroundColor: isBest
-                          ? '#10B981'
-                          : isCurrent
-                          ? '#38BDF8'
-                          : pt.score >= 70
-                          ? '#34D399'
-                          : '#F59E0B',
-                        borderWidth: isCurrent || isBest ? 2 : 0,
-                        borderColor: '#FFFFFF',
-                      }}
-                    />
-                  );
-                })}
+                      style={[
+                        styles.walkRatingPill,
+                        { backgroundColor: `${currentWalkRating.color}24` },
+                      ]}
+                    >
+                      <Text style={{ color: currentWalkRating.color, fontSize: 15, fontWeight: '800' }}>
+                        {currentWalkRating.label}
+                      </Text>
+                    </View>
+                  </View>
+                )}
               </View>
 
-              <View style={[styles.walkStatsRow, { flexDirection: rowDir }]}>
-                <View style={styles.walkStatCard}>
-                  <Text style={styles.walkStatLabel}>{t.walkStepsLabel}</Text>
-                  <Text style={styles.walkStatVal}>{walkSteps}</Text>
-                </View>
-                <View style={styles.walkStatCard}>
-                  <Text style={styles.walkStatLabel}>{t.walkHeadingLabel}</Text>
-                  <Text style={styles.walkStatVal}>{walkHeading}°</Text>
-                </View>
-                <View style={styles.walkStatCard}>
-                  <Text style={styles.walkStatLabel}>{t.walkSignalLabel}</Text>
-                  <Text style={[styles.walkStatVal, { color: '#10B981' }]}>
-                    {currentWalkScore}%
-                  </Text>
+              {/* العنصر 2: خريطة الغرفة التفاعلية */}
+              <View style={styles.walkFocusCard}>
+                <Text style={styles.walkCardHeader}>{t.walkMapTitle}</Text>
+                <View
+                  style={[
+                    styles.walkGridBoard,
+                    {
+                      width: roomDimensions.cols * 22,
+                      height: roomDimensions.rows * 22,
+                    },
+                  ]}
+                >
+                  {Array.from({ length: roomDimensions.rows }).map((_, rIdx) => (
+                    <View key={rIdx} style={{ flexDirection: 'row' }}>
+                      {Array.from({ length: roomDimensions.cols }).map((__, cIdx) => {
+                        const visited = walkPath.find(
+                          (pt) => pt.col === cIdx && pt.row === rIdx
+                        );
+                        const isHere = walkCursor.col === cIdx && walkCursor.row === rIdx;
+                        const isBest =
+                          bestWalkPoint.col === cIdx && bestWalkPoint.row === rIdx;
+
+                        const tileBg = visited
+                          ? `${getSignalColorFromScore(visited.score, false)}55`
+                          : 'rgba(30, 41, 59, 0.7)';
+
+                        return (
+                          <TouchableOpacity
+                            key={cIdx}
+                            activeOpacity={0.7}
+                            onPress={() => stepToPosition(cIdx, rIdx, true)}
+                            style={[
+                              styles.walkGridCell,
+                              {
+                                backgroundColor: tileBg,
+                                borderColor: isHere
+                                  ? '#38BDF8'
+                                  : isBest
+                                  ? '#10B981'
+                                  : 'rgba(148, 163, 184, 0.18)',
+                                borderWidth: isHere || isBest ? 1.5 : 0.5,
+                              },
+                            ]}
+                          >
+                            {isHere ? (
+                              <Text style={{ fontSize: 12 }}>📍</Text>
+                            ) : isBest ? (
+                              <Text style={{ fontSize: 11 }}>⭐</Text>
+                            ) : visited ? (
+                              <View
+                                style={{
+                                  width: 6,
+                                  height: 6,
+                                  borderRadius: 3,
+                                  backgroundColor: getSignalColorFromScore(visited.score, false),
+                                }}
+                              />
+                            ) : null}
+                          </TouchableOpacity>
+                        );
+                      })}
+                    </View>
+                  ))}
+
+                  {/* رسم الجدران والنوافذ على خريطة المشي لتوجيه المستخدم */}
+                  {elements.map((el) => {
+                    const cellSz = 22;
+                    const isVert = el.x1 === el.x2;
+                    const isWin = el.kind === 'window';
+                    return (
+                      <View
+                        key={`wm_${el.id}`}
+                        pointerEvents="none"
+                        style={{
+                          position: 'absolute',
+                          left: el.x1 * cellSz - (isVert ? 1.5 : 0),
+                          top: el.y1 * cellSz - (isVert ? 0 : 1.5),
+                          width: isVert ? 3 : (el.x2 - el.x1) * cellSz,
+                          height: isVert ? (el.y2 - el.y1) * cellSz : 3,
+                          backgroundColor: isWin ? '#38BDF8' : '#94A3B8',
+                        }}
+                      />
+                    );
+                  })}
                 </View>
               </View>
 
-              <View style={styles.walkBestCard}>
-                <Text style={styles.walkBestLabel}>📡 {t.walkBestSpotLabel}</Text>
+              {/* العنصر 3: أفضل نقطة تم رصدها */}
+              <View
+                style={[
+                  styles.walkFocusCard,
+                  {
+                    backgroundColor: 'rgba(16, 185, 129, 0.14)',
+                    borderColor: '#10B981',
+                  },
+                ]}
+              >
+                <Text style={[styles.walkCardHeader, { color: '#10B981' }]}>
+                  ⭐ {t.walkBestSpotTitle}
+                </Text>
                 <Text style={styles.walkBestValue}>
-                  {bestWalkLocText} ({bestWalkPoint.score}% • {bestWalkPoint.pingMs} ms)
+                  {bestWalkLocText} — {bestWalkPoint.score}% ({bestWalkRating.label})
                 </Text>
               </View>
+            </ScrollView>
 
-              <Text style={styles.scanFrameHint}>{t.walkSubtitle}</Text>
-            </View>
-
+            {/* أزرار الحركة اليدوية كبديل مضمون وقت العرض + زر الاعتماد */}
             <View style={styles.cameraBottomBar}>
               <View style={[styles.walkCtrlRow, { flexDirection: rowDir }]}>
                 <TouchableOpacity
@@ -3073,7 +3542,6 @@ export default function App() {
                   onPress={() => {
                     const nextDeg = (walkHeadingRef.current + 90) % 360;
                     walkHeadingRef.current = nextDeg;
-                    setWalkHeading(nextDeg);
                     recordWalkStep(nextDeg);
                   }}
                 >
@@ -3092,7 +3560,7 @@ export default function App() {
         </View>
       </Modal>
 
-      {/* شاشة المسح البصري بالكاميرا 3D */}
+      {/* شاشة المعاينة المكانية الذكية بالكاميرا 3D */}
       <Modal
         visible={cameraOpen}
         animationType="slide"
@@ -3639,6 +4107,13 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   scannedSuccessText: { fontSize: 12, fontWeight: '800', lineHeight: 17 },
+  walkLinkedBanner: {
+    paddingVertical: 7,
+    paddingHorizontal: 10,
+    borderRadius: 9,
+    borderWidth: 1,
+    marginBottom: 10,
+  },
   subPanel: { borderRadius: 12, padding: 10, marginTop: 10 },
   ispBadgeText: { fontSize: 12, marginBottom: 8 },
   inputRow: {
@@ -3766,7 +4241,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   metricLabel: { fontSize: 9.5, marginBottom: 3, textAlign: 'center' },
-  metricValue: { fontSize: 13, fontWeight: '800' },
+  metricValue: { fontSize: 12.5, fontWeight: '800', textAlign: 'center' },
   optimizeBtn: {
     paddingVertical: 13,
     borderRadius: 11,
@@ -3809,48 +4284,106 @@ const styles = StyleSheet.create({
   },
   recDesc: { fontSize: 13, lineHeight: 20, marginBottom: 6 },
   compareHeader: { fontSize: 12, fontWeight: '700', marginBottom: 4 },
-  walkRadarWrapper: {
+  jsonCodeBox: {
+    backgroundColor: '#060A12',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#1E293B',
+    padding: 12,
+    marginTop: 4,
+  },
+  jsonCodeText: {
+    color: '#38BDF8',
+    fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
+    fontSize: 11.5,
+    lineHeight: 17,
+    textAlign: 'left',
+  },
+  jsonActionsRow: {
+    gap: 10,
+    marginTop: 10,
+  },
+  jsonActionBtn: {
+    flex: 1,
+    paddingVertical: 11,
+    borderRadius: 10,
+    alignItems: 'center',
+  },
+  jsonActionBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  sensorPermBtn: {
+    marginTop: 10,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    borderWidth: 1.2,
+    alignItems: 'center',
+  },
+  sensorPermBtnText: {
+    fontSize: 13,
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  walkSimpleContent: {
+    paddingVertical: 12,
+    gap: 12,
+    alignItems: 'center',
+  },
+  walkFocusCard: {
+    width: '100%',
+    maxWidth: 400,
+    backgroundColor: '#131C2E',
+    borderWidth: 1,
+    borderColor: '#22304A',
+    borderRadius: 16,
+    padding: 14,
+    alignItems: 'center',
+  },
+  walkCardHeader: {
+    color: '#94A3B8',
+    fontSize: 12.5,
+    fontWeight: '700',
+    marginBottom: 8,
+    textAlign: 'center',
+  },
+  walkLiveScoreRow: {
     alignItems: 'center',
     justifyContent: 'center',
     gap: 12,
   },
-  walkRadarBox: {
-    width: 212,
-    height: 212,
-    borderRadius: 20,
-    borderWidth: 2,
+  walkBigPercent: {
+    fontSize: 34,
+    fontWeight: '900',
+  },
+  walkRatingPill: {
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 10,
+  },
+  walkGridBoard: {
+    borderRadius: 12,
+    borderWidth: 1.5,
     borderColor: '#38BDF8',
-    backgroundColor: '#131C2E',
+    backgroundColor: '#0D1525',
+    overflow: 'hidden',
     position: 'relative',
   },
-  walkStatsRow: {
-    gap: 10,
-    width: '100%',
-    maxWidth: 360,
-  },
-  walkStatCard: {
-    flex: 1,
-    backgroundColor: '#131C2E',
-    borderWidth: 1,
-    borderColor: '#22304A',
-    paddingVertical: 10,
-    borderRadius: 12,
+  walkGridCell: {
+    width: 22,
+    height: 22,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  walkStatLabel: { color: '#94A3B8', fontSize: 11, marginBottom: 2 },
-  walkStatVal: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
-  walkBestCard: {
-    width: '100%',
-    maxWidth: 360,
-    backgroundColor: 'rgba(16, 185, 129, 0.14)',
-    borderWidth: 1,
-    borderColor: '#10B981',
-    padding: 12,
-    borderRadius: 12,
-    alignItems: 'center',
+  walkBestValue: {
+    color: '#FFFFFF',
+    fontSize: 14,
+    fontWeight: '800',
+    textAlign: 'center',
+    lineHeight: 20,
   },
-  walkBestLabel: { color: '#10B981', fontSize: 12, fontWeight: '800', marginBottom: 3 },
-  walkBestValue: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '800', textAlign: 'center' },
   walkCtrlRow: {
     width: '100%',
     maxWidth: 360,
