@@ -62,8 +62,6 @@ const THEMES = {
 const STRINGS = {
   ar: {
     tagline: 'تغطية أقوى.. وإنفاق أذكى',
-    tabCustomer: 'العميل',
-    tabIsp: 'مزود الخدمة',
     pageNavNetwork: '1. الشبكة',
     pageNavSpace: '2. المكان',
     pageNavMap: '3. مجسم 3D',
@@ -180,22 +178,6 @@ const STRINGS = {
     covLabelShort: 'نسبة التغطية',
     deadLabelShort: 'المناطق الميتة',
     speedLabelShort: 'سرعة أبعد زاوية',
-    ispTitle: 'حاسبة التوفير لشركة الاتصالات (أدخل أرقامك)',
-    ispSub: 'عدّل بيانات الشركة أدناه لحساب التوفير السنوي المتوقع تلقائياً:',
-    monthlyTicketsLabel: 'شكاوى الواي فاي بالشهر',
-    selfSolveRateLabel: 'نسبة الحل الذاتي بالتطبيق (%)',
-    visitRateLabel: 'نسبة الشكاوى التي تحتاج فني (%)',
-    visitCostLabel: 'تكلفة الزيارة الفنية الواحدة (ريال)',
-    extenderRateLabel: 'نسبة العملاء المحتاجين لمقوّي (%)',
-    extenderProfitLabel: 'ربح الشركة من المقوّي الواحد (ريال)',
-    annualSavingsLabel: 'التوفير السنوي من إلغاء الزيارات الفنية',
-    visitsSavedLabel: 'زيارات فنية تم توفيرها',
-    upsellRevLabel: 'مبيعات المقوّيات للعملاء المحتاجين',
-    ispNote:
-      'جميع الخانات أعلاه قابلة للتعديل اليدوي حسب الأرقام الفعلية لكل شركة اتصالات.',
-    kpi3Num: 'التقرير الجاهز للدعم الفني (بيانات جلستك الآن)',
-    kpi3Desc:
-      'إذا كانت المشكلة من خط الإنترنت نفسه، تُرسل هذه البيانات الجاهزة لموظف الدعم تلقائياً:',
     settingsTitle: 'الإعدادات',
     language: 'اللغة / Language',
     appearance: 'المظهر',
@@ -219,8 +201,6 @@ const STRINGS = {
   },
   en: {
     tagline: 'Stronger Signal. Smarter Spending.',
-    tabCustomer: 'Customer',
-    tabIsp: 'Provider View',
     pageNavNetwork: '1. Network',
     pageNavSpace: '2. Space',
     pageNavMap: '3. 3D Room',
@@ -337,22 +317,6 @@ const STRINGS = {
     covLabelShort: 'Coverage',
     deadLabelShort: 'Dead Zones',
     speedLabelShort: 'Corner Speed',
-    ispTitle: 'Telecom Provider Savings Calculator (Custom Inputs)',
-    ispSub: 'Enter your company metrics below to calculate annual savings live:',
-    monthlyTicketsLabel: 'Monthly Wi-Fi Tickets',
-    selfSolveRateLabel: 'App Self-Resolution Rate (%)',
-    visitRateLabel: 'Tickets Requiring Technician (%)',
-    visitCostLabel: 'Cost per Technician Visit (SAR)',
-    extenderRateLabel: 'Users Needing an Extender (%)',
-    extenderProfitLabel: 'Margin per Extender Sold (SAR)',
-    annualSavingsLabel: 'Annual Savings from Avoided Technician Visits',
-    visitsSavedLabel: 'Field Visits Avoided',
-    upsellRevLabel: 'Extender Sales for Needed Homes',
-    ispNote:
-      'All fields above can be edited manually to match any telecom operator’s actual numbers.',
-    kpi3Num: 'Ready-to-Send Support Report (Your Current Session)',
-    kpi3Desc:
-      'If an issue exists on the line itself, this diagnostic report is sent automatically to support:',
     settingsTitle: 'Settings',
     language: 'Language / اللغة',
     appearance: 'Appearance',
@@ -1382,14 +1346,6 @@ export default function App() {
   const [compareViewMode, setCompareViewMode] = useState('after');
   const [recommendation, setRecommendation] = useState(null);
 
-  const [activeTab, setActiveTab] = useState('customer');
-  const [monthlyTickets, setMonthlyTickets] = useState('100000');
-  const [selfSolveRate, setSelfSolveRate] = useState('68');
-  const [visitRate, setVisitRate] = useState('35');
-  const [visitCost, setVisitCost] = useState('150');
-  const [extenderRate, setExtenderRate] = useState('10');
-  const [extenderProfit, setExtenderProfit] = useState('100');
-
   const t = STRINGS[lang];
   const theme = THEMES[themeMode];
   const isDark = themeMode === 'dark';
@@ -1447,30 +1403,6 @@ export default function App() {
   const cornerSpeedMbps = netMetrics
     ? Math.max(2, Math.round(netMetrics.downloadMbps * stats.retentionRatio))
     : null;
-
-  const ispRoi = useMemo(() => {
-    const tickets = Math.max(0, parseFloat(monthlyTickets) || 0);
-    const solvePct = Math.min(100, Math.max(0, parseFloat(selfSolveRate) || 0)) / 100;
-    const visitPct = Math.min(100, Math.max(0, parseFloat(visitRate) || 0)) / 100;
-    const costPerVisit = Math.max(0, parseFloat(visitCost) || 0);
-    const extPct = Math.min(100, Math.max(0, parseFloat(extenderRate) || 0)) / 100;
-    const profitPerExt = Math.max(0, parseFloat(extenderProfit) || 0);
-
-    const annualTickets = tickets * 12;
-    const selfSolved = annualTickets * solvePct;
-    const annualVisitsSaved = Math.round(selfSolved * visitPct);
-    const annualOpexSavingsMillion = ((annualVisitsSaved * costPerVisit) / 1000000).toFixed(1);
-    const annualHardwareRevMillion = (
-      (selfSolved * extPct * profitPerExt) /
-      1000000
-    ).toFixed(1);
-
-    return {
-      annualVisitsSaved: annualVisitsSaved.toLocaleString('en-US'),
-      annualOpexSavingsMillion,
-      annualHardwareRevMillion,
-    };
-  }, [monthlyTickets, selfSolveRate, visitRate, visitCost, extenderRate, extenderProfit]);
 
   const recordWalkStep = async (overrideHeading = null) => {
     const headingDeg =
@@ -2093,34 +2025,6 @@ export default function App() {
   const currentWalkScore =
     walkPath.length > 0 ? walkPath[walkPath.length - 1].score : 90;
 
-  const liveDiagnosticPayload = useMemo(() => {
-    return JSON.stringify(
-      {
-        provider: netMetrics ? netMetrics.ispName : 'بانتظار فحص السرعة',
-        download_mbps: netMetrics ? netMetrics.downloadMbps : null,
-        upload_mbps: netMetrics ? netMetrics.uploadMbps : null,
-        ping_ms: netMetrics ? netMetrics.pingMs : null,
-        room_size_m: `${roomDimensions.widthM}x${roomDimensions.lengthM}`,
-        wall_type: wallType,
-        walls_count: elements.filter((e) => e.kind !== 'window').length,
-        windows_count: windowCount,
-        coverage_before: beforeSnapshot ? `${beforeSnapshot.stats.coveragePercent}%` : `${stats.coveragePercent}%`,
-        coverage_after: afterSnapshot ? `${afterSnapshot.stats.coveragePercent}%` : 'بانتظار التحسين',
-      },
-      null,
-      2
-    );
-  }, [
-    netMetrics,
-    roomDimensions,
-    wallType,
-    elements,
-    windowCount,
-    beforeSnapshot,
-    afterSnapshot,
-    stats.coveragePercent,
-  ]);
-
   const openSettings = () => {
     setSettingsPage('main');
     setSettingsOpen(true);
@@ -2167,1071 +2071,915 @@ export default function App() {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View
             style={[
-              styles.tabRow,
+              styles.serviceNavBar,
               { flexDirection: rowDir, backgroundColor: theme.card, borderColor: theme.border },
             ]}
           >
-            <TouchableOpacity
-              style={[styles.tabBtn, activeTab === 'customer' && { backgroundColor: theme.accentBg }]}
-              onPress={() => setActiveTab('customer')}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  { color: activeTab === 'customer' ? '#FFFFFF' : theme.subText },
-                ]}
-              >
-                {t.tabCustomer}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.tabBtn, activeTab === 'isp' && { backgroundColor: theme.accentBg }]}
-              onPress={() => setActiveTab('isp')}
-            >
-              <Text
-                style={[
-                  styles.tabText,
-                  { color: activeTab === 'isp' ? '#FFFFFF' : theme.subText },
-                ]}
-              >
-                {t.tabIsp}
-              </Text>
-            </TouchableOpacity>
+            {[
+              { id: 'network', label: t.pageNavNetwork },
+              { id: 'space', label: t.pageNavSpace },
+              { id: 'map', label: t.pageNavMap },
+              { id: 'optimize', label: t.pageNavOptimize },
+            ].map((srv) => {
+              const active = servicePage === srv.id;
+              return (
+                <TouchableOpacity
+                  key={srv.id}
+                  style={[
+                    styles.serviceNavBtn,
+                    active && { backgroundColor: theme.accentBg },
+                  ]}
+                  onPress={() => setServicePage(srv.id)}
+                >
+                  <Text
+                    style={[
+                      styles.serviceNavText,
+                      { color: active ? '#FFFFFF' : theme.subText },
+                    ]}
+                    numberOfLines={1}
+                  >
+                    {srv.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
           </View>
 
-          {activeTab === 'customer' ? (
-            <>
-              <View
+          {servicePage === 'network' && (
+            <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
+                {t.secNetwork}
+              </Text>
+
+              <TouchableOpacity
                 style={[
-                  styles.serviceNavBar,
-                  { flexDirection: rowDir, backgroundColor: theme.card, borderColor: theme.border },
+                  styles.primaryOutlineBtn,
+                  { borderColor: theme.accent, backgroundColor: theme.surface },
                 ]}
+                onPress={runRealNetworkDiagnostics}
+                disabled={netLoading}
               >
-                {[
-                  { id: 'network', label: t.pageNavNetwork },
-                  { id: 'space', label: t.pageNavSpace },
-                  { id: 'map', label: t.pageNavMap },
-                  { id: 'optimize', label: t.pageNavOptimize },
-                ].map((srv) => {
-                  const active = servicePage === srv.id;
+                {netLoading ? (
+                  <View style={{ flexDirection: rowDir, alignItems: 'center', gap: 8 }}>
+                    <ActivityIndicator color={theme.accent} size="small" />
+                    <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
+                      {t.scanning}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
+                    {netMetrics ? t.btnRescan : t.btnScan}
+                  </Text>
+                )}
+              </TouchableOpacity>
+
+              {netMetrics && (
+                <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
+                  <Text style={[styles.ispBadgeText, { color: theme.subText, textAlign }]}>
+                    {t.ispLabel}:{' '}
+                    <Text style={{ color: theme.text, fontWeight: '700' }}>
+                      {netMetrics.ispName}
+                    </Text>
+                  </Text>
+                  <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
+                    <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                        {t.routerSpeed}
+                      </Text>
+                      <Text style={[styles.metricValue, { color: theme.accent }]}>
+                        {netMetrics.downloadMbps} Mbps
+                      </Text>
+                    </View>
+                    <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                        {t.uploadSpeed}
+                      </Text>
+                      <Text style={[styles.metricValue, { color: theme.text }]}>
+                        {netMetrics.uploadMbps} Mbps
+                      </Text>
+                    </View>
+                    <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                        {t.cornerSpeed}
+                      </Text>
+                      <Text
+                        style={[
+                          styles.metricValue,
+                          { color: cornerSpeedMbps < 15 ? theme.danger : theme.success },
+                        ]}
+                      >
+                        {cornerSpeedMbps} Mbps
+                      </Text>
+                    </View>
+                    <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                        {t.pingLabel}
+                      </Text>
+                      <Text style={[styles.metricValue, { color: theme.text }]}>
+                        {netMetrics.pingMs} ms
+                      </Text>
+                    </View>
+                  </View>
+                </View>
+              )}
+
+              <TouchableOpacity
+                style={[
+                  styles.explainToggleBtn,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                ]}
+                onPress={() => setNetExplainOpen((prev) => !prev)}
+              >
+                <Text style={[styles.explainToggleText, { color: theme.accent, textAlign }]}>
+                  {netExplainOpen ? t.explainToggleClose : t.explainToggleOpen}
+                </Text>
+              </TouchableOpacity>
+
+              {netExplainOpen && (
+                <View
+                  style={[
+                    styles.explainBox,
+                    { backgroundColor: theme.surface, borderColor: theme.border },
+                  ]}
+                >
+                  <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
+                    {t.explainRouterTitle}
+                  </Text>
+                  <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
+                    {t.explainRouterDesc}
+                  </Text>
+
+                  <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
+                    {t.explainCornerTitle}
+                  </Text>
+                  <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
+                    {t.explainCornerDesc}
+                  </Text>
+
+                  <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
+                    {t.explainPingTitle}
+                  </Text>
+                  <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
+                    {t.explainPingDesc}
+                  </Text>
+
+                  {netMetrics && (
+                    <View
+                      style={[
+                        styles.explainDiagPill,
+                        {
+                          backgroundColor:
+                            cornerSpeedMbps < netMetrics.downloadMbps * 0.45
+                              ? 'rgba(239,68,68,0.14)'
+                              : 'rgba(16,185,129,0.14)',
+                        },
+                      ]}
+                    >
+                      <Text
+                        style={{
+                          fontSize: 12,
+                          fontWeight: '700',
+                          color:
+                            cornerSpeedMbps < netMetrics.downloadMbps * 0.45
+                              ? theme.danger
+                              : theme.success,
+                          textAlign,
+                        }}
+                      >
+                        {cornerSpeedMbps < netMetrics.downloadMbps * 0.45
+                          ? t.explainDiagWallLoss
+                          : t.explainDiagGood}
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              )}
+
+              <TouchableOpacity
+                style={[styles.nextPageBtn, { backgroundColor: theme.accentBg }]}
+                onPress={() => setServicePage('space')}
+              >
+                <Text style={styles.nextPageBtnText}>{t.nextToSpace}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {servicePage === 'space' && (
+            <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
+                {t.secSpace}
+              </Text>
+
+              <TouchableOpacity
+                style={[styles.cameraScanBtn, { backgroundColor: theme.accentBg, marginBottom: 8 }]}
+                onPress={handleOpenWalkScan}
+              >
+                <Text style={styles.cameraScanBtnText}>{t.btnWalkScan}</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={[
+                  styles.primaryOutlineBtn,
+                  { borderColor: theme.accent, backgroundColor: theme.surface },
+                ]}
+                onPress={handleOpenCamera}
+              >
+                <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
+                  {t.btnCameraScan}
+                </Text>
+              </TouchableOpacity>
+
+              {walkSummaryInfo && (
+                <View
+                  style={[
+                    styles.scannedPreviewCard,
+                    {
+                      flexDirection: rowDir,
+                      backgroundColor: theme.surface,
+                      borderColor: theme.success,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.scannedSuccessText, { color: theme.success, textAlign }]}>
+                    {t.walkScannedNote
+                      .replace('{steps}', String(walkSummaryInfo.steps))
+                      .replace('{bestPlace}', walkSummaryInfo.bestPlace)}
+                  </Text>
+                </View>
+              )}
+
+              {scannedPhotoUri && (
+                <View
+                  style={[
+                    styles.scannedPreviewCard,
+                    {
+                      flexDirection: rowDir,
+                      backgroundColor: theme.surface,
+                      borderColor: theme.success,
+                    },
+                  ]}
+                >
+                  <Image
+                    source={{ uri: scannedPhotoUri }}
+                    style={styles.scannedThumb}
+                    resizeMode="cover"
+                  />
+                  <View style={{ flex: 1, paddingHorizontal: 10 }}>
+                    <Text style={[styles.scannedSuccessText, { color: theme.success, textAlign }]}>
+                      {t.cameraScannedNote
+                        .replace('{walls}', String(cvStatsInfo.walls))
+                        .replace('{wins}', String(cvStatsInfo.wins))
+                        .replace('{w}', String(roomDimensions.widthM))
+                        .replace('{l}', String(roomDimensions.lengthM))
+                        .replace('{area}', String(areaInput))}
+                    </Text>
+                    <Text
+                      style={[
+                        styles.miniHint,
+                        { color: theme.subText, textAlign, marginTop: 3, marginBottom: 0 },
+                      ]}
+                    >
+                      {t.scannedPreviewLabel}
+                    </Text>
+                  </View>
+                </View>
+              )}
+
+              <View style={[styles.inputRow, { flexDirection: rowDir, marginTop: 10 }]}>
+                <Text style={[styles.labelText, { color: theme.text }]}>{t.areaLabel}</Text>
+                <TextInput
+                  style={[
+                    styles.numInput,
+                    {
+                      backgroundColor: theme.surface,
+                      color: theme.text,
+                      borderColor: theme.border,
+                    },
+                  ]}
+                  keyboardType="numeric"
+                  value={areaInput}
+                  onChangeText={(val) => {
+                    setAreaInput(val);
+                    const num = Math.max(20, parseFloat(val) || 120);
+                    const side = Number(Math.sqrt(num).toFixed(1));
+                    setRoomDimensions((prev) => ({
+                      ...prev,
+                      widthM: side,
+                      lengthM: side,
+                    }));
+                    setExtenderPos(null);
+                    resetOptimizationComparison();
+                  }}
+                />
+              </View>
+
+              <Text style={[styles.groupLabel, { color: theme.subText, textAlign }]}>
+                {t.floorLabel}
+              </Text>
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
+                {Object.keys(FLOOR_PENALTY).map((key) => {
+                  const active = floorType === key;
                   return (
                     <TouchableOpacity
-                      key={srv.id}
+                      key={key}
                       style={[
-                        styles.serviceNavBtn,
-                        active && { backgroundColor: theme.accentBg },
+                        styles.chip,
+                        { backgroundColor: active ? theme.accentBg : theme.chipBg },
                       ]}
-                      onPress={() => setServicePage(srv.id)}
+                      onPress={() => {
+                        setFloorType(key);
+                        setExtenderPos(null);
+                        resetOptimizationComparison();
+                      }}
                     >
                       <Text
                         style={[
-                          styles.serviceNavText,
-                          { color: active ? '#FFFFFF' : theme.subText },
+                          styles.chipText,
+                          { color: active ? '#FFFFFF' : theme.chipText },
                         ]}
-                        numberOfLines={1}
                       >
-                        {srv.label}
+                        {t.floors[key]}
                       </Text>
                     </TouchableOpacity>
                   );
                 })}
               </View>
 
-              {servicePage === 'network' && (
-                <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                  <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
-                    {t.secNetwork}
-                  </Text>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.primaryOutlineBtn,
-                      { borderColor: theme.accent, backgroundColor: theme.surface },
-                    ]}
-                    onPress={runRealNetworkDiagnostics}
-                    disabled={netLoading}
-                  >
-                    {netLoading ? (
-                      <View style={{ flexDirection: rowDir, alignItems: 'center', gap: 8 }}>
-                        <ActivityIndicator color={theme.accent} size="small" />
-                        <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
-                          {t.scanning}
-                        </Text>
-                      </View>
-                    ) : (
-                      <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
-                        {netMetrics ? t.btnRescan : t.btnScan}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-
-                  {netMetrics && (
-                    <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
-                      <Text style={[styles.ispBadgeText, { color: theme.subText, textAlign }]}>
-                        {t.ispLabel}:{' '}
-                        <Text style={{ color: theme.text, fontWeight: '700' }}>
-                          {netMetrics.ispName}
-                        </Text>
-                      </Text>
-                      <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
-                        <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                          <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                            {t.routerSpeed}
-                          </Text>
-                          <Text style={[styles.metricValue, { color: theme.accent }]}>
-                            {netMetrics.downloadMbps} Mbps
-                          </Text>
-                        </View>
-                        <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                          <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                            {t.uploadSpeed}
-                          </Text>
-                          <Text style={[styles.metricValue, { color: theme.text }]}>
-                            {netMetrics.uploadMbps} Mbps
-                          </Text>
-                        </View>
-                        <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                          <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                            {t.cornerSpeed}
-                          </Text>
-                          <Text
-                            style={[
-                              styles.metricValue,
-                              { color: cornerSpeedMbps < 15 ? theme.danger : theme.success },
-                            ]}
-                          >
-                            {cornerSpeedMbps} Mbps
-                          </Text>
-                        </View>
-                        <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                          <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                            {t.pingLabel}
-                          </Text>
-                          <Text style={[styles.metricValue, { color: theme.text }]}>
-                            {netMetrics.pingMs} ms
-                          </Text>
-                        </View>
-                      </View>
-                    </View>
-                  )}
-
-                  <TouchableOpacity
-                    style={[
-                      styles.explainToggleBtn,
-                      { backgroundColor: theme.surface, borderColor: theme.border },
-                    ]}
-                    onPress={() => setNetExplainOpen((prev) => !prev)}
-                  >
-                    <Text style={[styles.explainToggleText, { color: theme.accent, textAlign }]}>
-                      {netExplainOpen ? t.explainToggleClose : t.explainToggleOpen}
-                    </Text>
-                  </TouchableOpacity>
-
-                  {netExplainOpen && (
-                    <View
+              <Text style={[styles.groupLabel, { color: theme.subText, textAlign }]}>
+                {t.wallLabel}
+              </Text>
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
+                {Object.keys(WALL_LOSS).map((key) => {
+                  const active = wallType === key;
+                  return (
+                    <TouchableOpacity
+                      key={key}
                       style={[
-                        styles.explainBox,
-                        { backgroundColor: theme.surface, borderColor: theme.border },
+                        styles.chip,
+                        { backgroundColor: active ? theme.accentBg : theme.chipBg },
                       ]}
+                      onPress={() => handleDefaultWallTypeChange(key)}
                     >
-                      <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
-                        {t.explainRouterTitle}
+                      <Text
+                        style={[
+                          styles.chipText,
+                          { color: active ? '#FFFFFF' : theme.chipText },
+                        ]}
+                      >
+                        {t.walls[key]}
                       </Text>
-                      <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
-                        {t.explainRouterDesc}
-                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
 
-                      <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
-                        {t.explainCornerTitle}
-                      </Text>
-                      <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
-                        {t.explainCornerDesc}
-                      </Text>
-
-                      <Text style={[styles.explainHeading, { color: theme.text, textAlign }]}>
-                        {t.explainPingTitle}
-                      </Text>
-                      <Text style={[styles.explainDesc, { color: theme.subText, textAlign }]}>
-                        {t.explainPingDesc}
-                      </Text>
-
-                      {netMetrics && (
-                        <View
-                          style={[
-                            styles.explainDiagPill,
-                            {
-                              backgroundColor:
-                                cornerSpeedMbps < netMetrics.downloadMbps * 0.45
-                                  ? 'rgba(239,68,68,0.14)'
-                                  : 'rgba(16,185,129,0.14)',
-                            },
-                          ]}
-                        >
-                          <Text
-                            style={{
-                              fontSize: 12,
-                              fontWeight: '700',
-                              color:
-                                cornerSpeedMbps < netMetrics.downloadMbps * 0.45
-                                  ? theme.danger
-                                  : theme.success,
-                              textAlign,
-                            }}
-                          >
-                            {cornerSpeedMbps < netMetrics.downloadMbps * 0.45
-                              ? t.explainDiagWallLoss
-                              : t.explainDiagGood}
-                          </Text>
-                        </View>
-                      )}
-                    </View>
-                  )}
-
-                  <TouchableOpacity
-                    style={[styles.nextPageBtn, { backgroundColor: theme.accentBg }]}
-                    onPress={() => setServicePage('space')}
-                  >
-                    <Text style={styles.nextPageBtnText}>{t.nextToSpace}</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-
-              {servicePage === 'space' && (
-                <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                  <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
-                    {t.secSpace}
-                  </Text>
-
-                  <TouchableOpacity
-                    style={[styles.cameraScanBtn, { backgroundColor: theme.accentBg, marginBottom: 8 }]}
-                    onPress={handleOpenWalkScan}
-                  >
-                    <Text style={styles.cameraScanBtnText}>{t.btnWalkScan}</Text>
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={[
-                      styles.primaryOutlineBtn,
-                      { borderColor: theme.accent, backgroundColor: theme.surface },
-                    ]}
-                    onPress={handleOpenCamera}
-                  >
-                    <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
-                      {t.btnCameraScan}
-                    </Text>
-                  </TouchableOpacity>
-
-                  {walkSummaryInfo && (
-                    <View
+              <Text style={[styles.groupLabel, { color: theme.subText, textAlign }]}>
+                {t.glassLabel}
+              </Text>
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
+                {Object.keys(GLASS_LOSS).map((key) => {
+                  const active = glassType === key;
+                  return (
+                    <TouchableOpacity
+                      key={key}
                       style={[
-                        styles.scannedPreviewCard,
-                        {
-                          flexDirection: rowDir,
-                          backgroundColor: theme.surface,
-                          borderColor: theme.success,
-                        },
+                        styles.chip,
+                        { backgroundColor: active ? theme.accentBg : theme.chipBg },
                       ]}
-                    >
-                      <Text style={[styles.scannedSuccessText, { color: theme.success, textAlign }]}>
-                        {t.walkScannedNote
-                          .replace('{steps}', String(walkSummaryInfo.steps))
-                          .replace('{bestPlace}', walkSummaryInfo.bestPlace)}
-                      </Text>
-                    </View>
-                  )}
-
-                  {scannedPhotoUri && (
-                    <View
-                      style={[
-                        styles.scannedPreviewCard,
-                        {
-                          flexDirection: rowDir,
-                          backgroundColor: theme.surface,
-                          borderColor: theme.success,
-                        },
-                      ]}
-                    >
-                      <Image
-                        source={{ uri: scannedPhotoUri }}
-                        style={styles.scannedThumb}
-                        resizeMode="cover"
-                      />
-                      <View style={{ flex: 1, paddingHorizontal: 10 }}>
-                        <Text style={[styles.scannedSuccessText, { color: theme.success, textAlign }]}>
-                          {t.cameraScannedNote
-                            .replace('{walls}', String(cvStatsInfo.walls))
-                            .replace('{wins}', String(cvStatsInfo.wins))
-                            .replace('{w}', String(roomDimensions.widthM))
-                            .replace('{l}', String(roomDimensions.lengthM))
-                            .replace('{area}', String(areaInput))}
-                        </Text>
-                        <Text
-                          style={[
-                            styles.miniHint,
-                            { color: theme.subText, textAlign, marginTop: 3, marginBottom: 0 },
-                          ]}
-                        >
-                          {t.scannedPreviewLabel}
-                        </Text>
-                      </View>
-                    </View>
-                  )}
-
-                  <View style={[styles.inputRow, { flexDirection: rowDir, marginTop: 10 }]}>
-                    <Text style={[styles.labelText, { color: theme.text }]}>{t.areaLabel}</Text>
-                    <TextInput
-                      style={[
-                        styles.numInput,
-                        {
-                          backgroundColor: theme.surface,
-                          color: theme.text,
-                          borderColor: theme.border,
-                        },
-                      ]}
-                      keyboardType="numeric"
-                      value={areaInput}
-                      onChangeText={(val) => {
-                        setAreaInput(val);
-                        const num = Math.max(20, parseFloat(val) || 120);
-                        const side = Number(Math.sqrt(num).toFixed(1));
-                        setRoomDimensions((prev) => ({
-                          ...prev,
-                          widthM: side,
-                          lengthM: side,
-                        }));
+                      onPress={() => {
+                        setGlassType(key);
                         setExtenderPos(null);
                         resetOptimizationComparison();
                       }}
-                    />
-                  </View>
-
-                  <Text style={[styles.groupLabel, { color: theme.subText, textAlign }]}>
-                    {t.floorLabel}
-                  </Text>
-                  <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                    {Object.keys(FLOOR_PENALTY).map((key) => {
-                      const active = floorType === key;
-                      return (
-                        <TouchableOpacity
-                          key={key}
-                          style={[
-                            styles.chip,
-                            { backgroundColor: active ? theme.accentBg : theme.chipBg },
-                          ]}
-                          onPress={() => {
-                            setFloorType(key);
-                            setExtenderPos(null);
-                            resetOptimizationComparison();
-                          }}
-                        >
-                          <Text
-                            style={[
-                              styles.chipText,
-                              { color: active ? '#FFFFFF' : theme.chipText },
-                            ]}
-                          >
-                            {t.floors[key]}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
-
-                  <Text style={[styles.groupLabel, { color: theme.subText, textAlign }]}>
-                    {t.wallLabel}
-                  </Text>
-                  <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                    {Object.keys(WALL_LOSS).map((key) => {
-                      const active = wallType === key;
-                      return (
-                        <TouchableOpacity
-                          key={key}
-                          style={[
-                            styles.chip,
-                            { backgroundColor: active ? theme.accentBg : theme.chipBg },
-                          ]}
-                          onPress={() => handleDefaultWallTypeChange(key)}
-                        >
-                          <Text
-                            style={[
-                              styles.chipText,
-                              { color: active ? '#FFFFFF' : theme.chipText },
-                            ]}
-                          >
-                            {t.walls[key]}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
-
-                  <Text style={[styles.groupLabel, { color: theme.subText, textAlign }]}>
-                    {t.glassLabel}
-                  </Text>
-                  <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                    {Object.keys(GLASS_LOSS).map((key) => {
-                      const active = glassType === key;
-                      return (
-                        <TouchableOpacity
-                          key={key}
-                          style={[
-                            styles.chip,
-                            { backgroundColor: active ? theme.accentBg : theme.chipBg },
-                          ]}
-                          onPress={() => {
-                            setGlassType(key);
-                            setExtenderPos(null);
-                            resetOptimizationComparison();
-                          }}
-                        >
-                          <Text
-                            style={[
-                              styles.chipText,
-                              { color: active ? '#FFFFFF' : theme.chipText },
-                            ]}
-                          >
-                            {t.glasses[key]}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
-
-                  <TouchableOpacity
-                    style={[styles.nextPageBtn, { backgroundColor: theme.accentBg }]}
-                    onPress={() => setServicePage('map')}
-                  >
-                    <Text style={styles.nextPageBtnText}>{t.nextToMap}</Text>
-                  </TouchableOpacity>
-                </View>
-              )}
-
-              {servicePage === 'map' && (
-                <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                  <View
-                    style={[
-                      styles.sectionHeaderRow,
-                      { flexDirection: rowDir, marginBottom: 10 },
-                    ]}
-                  >
-                    <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 0 }]}>
-                      {t.secMap}
-                    </Text>
-
-                    <View style={[styles.viewSwitchBox, { backgroundColor: theme.surface }]}>
-                      <TouchableOpacity
-                        style={[
-                          styles.viewSwitchBtn,
-                          viewMode === '3d' && { backgroundColor: theme.accentBg },
-                        ]}
-                        onPress={() => setViewMode('3d')}
-                      >
-                        <Text
-                          style={[
-                            styles.viewSwitchText,
-                            { color: viewMode === '3d' ? '#FFFFFF' : theme.subText },
-                          ]}
-                        >
-                          {t.view3D}
-                        </Text>
-                      </TouchableOpacity>
-                      <TouchableOpacity
-                        style={[
-                          styles.viewSwitchBtn,
-                          viewMode === '2d' && { backgroundColor: theme.accentBg },
-                        ]}
-                        onPress={() => setViewMode('2d')}
-                      >
-                        <Text
-                          style={[
-                            styles.viewSwitchText,
-                            { color: viewMode === '2d' ? '#FFFFFF' : theme.subText },
-                          ]}
-                        >
-                          {t.view2D}
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-                  </View>
-
-                  {beforeSnapshot && afterSnapshot && (
-                    <View style={{ marginBottom: 10 }}>
-                      <View
-                        style={[
-                          styles.compareSwitchBar,
-                          {
-                            flexDirection: rowDir,
-                            backgroundColor: theme.surface,
-                            borderColor: theme.border,
-                          },
-                        ]}
-                      >
-                        <TouchableOpacity
-                          style={[
-                            styles.compareSwitchTab,
-                            compareViewMode === 'before' && { backgroundColor: theme.danger },
-                          ]}
-                          onPress={() => setCompareViewMode('before')}
-                        >
-                          <Text
-                            style={[
-                              styles.compareSwitchText,
-                              { color: compareViewMode === 'before' ? '#FFFFFF' : theme.subText },
-                            ]}
-                          >
-                            {t.beforeBtn} ({beforeSnapshot.stats.coveragePercent}%)
-                          </Text>
-                        </TouchableOpacity>
-
-                        <TouchableOpacity
-                          style={[
-                            styles.compareSwitchTab,
-                            compareViewMode === 'after' && { backgroundColor: theme.success },
-                          ]}
-                          onPress={() => setCompareViewMode('after')}
-                        >
-                          <Text
-                            style={[
-                              styles.compareSwitchText,
-                              { color: compareViewMode === 'after' ? '#FFFFFF' : theme.subText },
-                            ]}
-                          >
-                            {t.afterBtn} ({afterSnapshot.stats.coveragePercent}%)
-                          </Text>
-                        </TouchableOpacity>
-                      </View>
-
+                    >
                       <Text
                         style={[
-                          styles.compareStatusHint,
-                          {
-                            color: compareViewMode === 'before' ? theme.danger : theme.success,
-                            textAlign: 'center',
-                          },
+                          styles.chipText,
+                          { color: active ? '#FFFFFF' : theme.chipText },
                         ]}
                       >
-                        {compareViewMode === 'before'
-                          ? t.beforeBanner.replace(
-                              '{cov}',
-                              String(beforeSnapshot.stats.coveragePercent)
-                            )
-                          : t.afterBanner.replace(
-                              '{cov}',
-                              String(afterSnapshot.stats.coveragePercent)
-                            )}
+                        {t.glasses[key]}
                       </Text>
-                    </View>
-                  )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
 
-                  <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                    {Object.keys(LAYOUT_SHAPES).map((key) => {
-                      const active = layoutKey === key && !scannedPhotoUri;
-                      return (
-                        <TouchableOpacity
-                          key={key}
-                          style={[
-                            styles.chip,
-                            { backgroundColor: active ? theme.accentBg : theme.chipBg },
-                          ]}
-                          onPress={() => handleSelectLayout(key)}
-                        >
-                          <Text
-                            style={[
-                              styles.chipText,
-                              { color: active ? '#FFFFFF' : theme.chipText },
-                            ]}
-                          >
-                            {t.layouts[key]}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                  </View>
+              <TouchableOpacity
+                style={[styles.nextPageBtn, { backgroundColor: theme.accentBg }]}
+                onPress={() => setServicePage('map')}
+              >
+                <Text style={styles.nextPageBtnText}>{t.nextToMap}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
-                  <Text style={[styles.miniHint, { color: theme.subText, textAlign }]}>
-                    {t.toolHint}
-                  </Text>
+          {servicePage === 'map' && (
+            <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+              <View
+                style={[
+                  styles.sectionHeaderRow,
+                  { flexDirection: rowDir, marginBottom: 10 },
+                ]}
+              >
+                <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 0 }]}>
+                  {t.secMap}
+                </Text>
 
-                  <View style={[styles.chipRow, { flexDirection: rowDir }]}>
-                    {['router', 'concrete', 'gypsum', 'window'].map((tool) => {
-                      const active = mapTool === tool;
-                      const label =
-                        tool === 'window' ? `${t.tools[tool]} (${windowCount})` : t.tools[tool];
-                      return (
-                        <TouchableOpacity
-                          key={tool}
-                          style={[
-                            styles.toolChip,
-                            {
-                              backgroundColor: active ? theme.accentBg : theme.surface,
-                              borderColor: active ? theme.accent : theme.border,
-                            },
-                          ]}
-                          onPress={() => setMapTool(tool)}
-                        >
-                          <Text
-                            style={[
-                              styles.toolChipText,
-                              { color: active ? '#FFFFFF' : theme.text },
-                            ]}
-                          >
-                            {label}
-                          </Text>
-                        </TouchableOpacity>
-                      );
-                    })}
-                    {elements.length > 0 && (
-                      <TouchableOpacity
-                        style={[styles.clearChip, { borderColor: theme.danger }]}
-                        onPress={() => {
-                          setElements([]);
-                          setExtenderPos(null);
-                          resetOptimizationComparison();
-                        }}
-                      >
-                        <Text style={[styles.clearChipText, { color: theme.danger }]}>
-                          {t.clearAll}
-                        </Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-
-                  <View
-                    style={[
-                      styles.mapStageCard,
-                      { backgroundColor: theme.surface, borderColor: theme.border },
-                    ]}
-                  >
-                    {viewMode === '3d' ? (
-                      <IsometricRoom3D
-                        stats={stats}
-                        elements={elements}
-                        routerPos={activeRouterPos}
-                        extenderPos={activeExtenderPos}
-                        walkPath={walkSummaryInfo ? walkPath : null}
-                        cols={roomDimensions.cols}
-                        rows={roomDimensions.rows}
-                        widthM={roomDimensions.widthM}
-                        lengthM={roomDimensions.lengthM}
-                        onCellPress={handleCellPress}
-                      />
-                    ) : (
-                      <View
-                        style={[
-                          styles.gridContainer2D,
-                          {
-                            width: roomDimensions.cols * 26,
-                            height: roomDimensions.rows * 26,
-                            borderColor: theme.border,
-                          },
-                        ]}
-                      >
-                        {stats.grid.map((rowArr, rIdx) => (
-                          <View key={rIdx} style={styles.gridRow}>
-                            {rowArr.map((cell) => {
-                              const isRouter =
-                                activeRouterPos.col === cell.col &&
-                                activeRouterPos.row === cell.row;
-                              const isExt =
-                                activeExtenderPos &&
-                                activeExtenderPos.col === cell.col &&
-                                activeExtenderPos.row === cell.row;
-                              return (
-                                <TouchableOpacity
-                                  key={cell.col}
-                                  activeOpacity={0.7}
-                                  onPress={() => handleCellPress(cell.col, cell.row)}
-                                  style={[
-                                    styles.cell2D,
-                                    { backgroundColor: getSignalColor(cell.rssi, false) },
-                                  ]}
-                                >
-                                  {isRouter && <Text style={styles.iconText}>📡</Text>}
-                                  {isExt && <Text style={styles.iconText}>📶</Text>}
-                                </TouchableOpacity>
-                              );
-                            })}
-                          </View>
-                        ))}
-
-                        {sorted2DElements.map((el) => {
-                          const cellSize = 26;
-                          const isVertical = el.x1 === el.x2;
-                          const isWindow = el.kind === 'window';
-                          const bgColor = isWindow
-                            ? '#38BDF8'
-                            : el.kind === 'concrete'
-                            ? '#0F172A'
-                            : el.kind === 'brick'
-                            ? '#334155'
-                            : '#64748B';
-
-                          return (
-                            <View
-                              key={el.id}
-                              pointerEvents="none"
-                              style={{
-                                position: 'absolute',
-                                left: el.x1 * cellSize - (isVertical ? (isWindow ? 3 : 2) : 0),
-                                top: el.y1 * cellSize - (isVertical ? 0 : isWindow ? 3 : 2),
-                                width: isVertical ? (isWindow ? 6 : 4) : (el.x2 - el.x1) * cellSize,
-                                height: isVertical ? (el.y2 - el.y1) * cellSize : isWindow ? 6 : 4,
-                                backgroundColor: bgColor,
-                                borderWidth: isWindow ? 1 : 0,
-                                borderColor: '#FFFFFF',
-                                borderRadius: isWindow ? 2 : 0,
-                              }}
-                            />
-                          );
-                        })}
-                      </View>
-                    )}
-
-                    <View style={[styles.legendRow, { flexDirection: rowDir }]}>
-                      <Text style={[styles.legendItem, { color: theme.subText }]}>
-                        🟢 {t.legendGood}
-                      </Text>
-                      <Text style={[styles.legendItem, { color: theme.subText }]}>
-                        🟡 {t.legendMid}
-                      </Text>
-                      <Text style={[styles.legendItem, { color: theme.subText }]}>
-                        🔴 {t.legendDead}
-                      </Text>
-                      <Text style={[styles.legendItem, { color: theme.accent, fontWeight: '700' }]}>
-                        ▬ {t.legendWin}
-                      </Text>
-                    </View>
-                  </View>
-
-                  <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
-                    <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
-                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                        {t.metricCov}
-                      </Text>
-                      <Text style={[styles.metricValue, { color: theme.text }]}>
-                        {stats.coveragePercent}%
-                      </Text>
-                    </View>
-                    <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
-                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                        {t.metricSig}
-                      </Text>
-                      <Text style={[styles.metricValue, { color: theme.text }]}>
-                        {stats.avgRssi} dBm
-                      </Text>
-                    </View>
-                    <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
-                      <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                        {t.metricDead}
-                      </Text>
-                      <Text style={[styles.metricValue, { color: theme.danger }]}>
-                        {stats.deadAreaM2} m²
-                      </Text>
-                    </View>
-                  </View>
-
+                <View style={[styles.viewSwitchBox, { backgroundColor: theme.surface }]}>
                   <TouchableOpacity
-                    style={[styles.nextPageBtn, { backgroundColor: theme.accentBg }]}
-                    onPress={() => setServicePage('optimize')}
+                    style={[
+                      styles.viewSwitchBtn,
+                      viewMode === '3d' && { backgroundColor: theme.accentBg },
+                    ]}
+                    onPress={() => setViewMode('3d')}
                   >
-                    <Text style={styles.nextPageBtnText}>{t.nextToOptimize}</Text>
+                    <Text
+                      style={[
+                        styles.viewSwitchText,
+                        { color: viewMode === '3d' ? '#FFFFFF' : theme.subText },
+                      ]}
+                    >
+                      {t.view3D}
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[
+                      styles.viewSwitchBtn,
+                      viewMode === '2d' && { backgroundColor: theme.accentBg },
+                    ]}
+                    onPress={() => setViewMode('2d')}
+                  >
+                    <Text
+                      style={[
+                        styles.viewSwitchText,
+                        { color: viewMode === '2d' ? '#FFFFFF' : theme.subText },
+                      ]}
+                    >
+                      {t.view2D}
+                    </Text>
                   </TouchableOpacity>
                 </View>
-              )}
+              </View>
 
-              {servicePage === 'optimize' && (
-                <>
-                  <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-                    <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
-                      {t.secOptimize}
-                    </Text>
-
-                    <View style={[styles.inputRow, { flexDirection: rowDir }]}>
-                      <Text style={[styles.labelText, { color: theme.text }]}>{t.budgetLabel}</Text>
-                      <TextInput
+              {beforeSnapshot && afterSnapshot && (
+                <View style={{ marginBottom: 10 }}>
+                  <View
+                    style={[
+                      styles.compareSwitchBar,
+                      {
+                        flexDirection: rowDir,
+                        backgroundColor: theme.surface,
+                        borderColor: theme.border,
+                      },
+                    ]}
+                  >
+                    <TouchableOpacity
+                      style={[
+                        styles.compareSwitchTab,
+                        compareViewMode === 'before' && { backgroundColor: theme.danger },
+                      ]}
+                      onPress={() => setCompareViewMode('before')}
+                    >
+                      <Text
                         style={[
-                          styles.numInput,
-                          {
-                            backgroundColor: theme.surface,
-                            color: theme.text,
-                            borderColor: theme.border,
-                          },
+                          styles.compareSwitchText,
+                          { color: compareViewMode === 'before' ? '#FFFFFF' : theme.subText },
                         ]}
-                        keyboardType="numeric"
-                        value={budget}
-                        onChangeText={setBudget}
-                      />
-                    </View>
+                      >
+                        {t.beforeBtn} ({beforeSnapshot.stats.coveragePercent}%)
+                      </Text>
+                    </TouchableOpacity>
 
                     <TouchableOpacity
-                      style={[styles.optimizeBtn, { backgroundColor: theme.success }]}
-                      onPress={runAIOptimization}
+                      style={[
+                        styles.compareSwitchTab,
+                        compareViewMode === 'after' && { backgroundColor: theme.success },
+                      ]}
+                      onPress={() => setCompareViewMode('after')}
                     >
-                      <Text style={styles.optimizeBtnText}>{t.btnOptimize}</Text>
+                      <Text
+                        style={[
+                          styles.compareSwitchText,
+                          { color: compareViewMode === 'after' ? '#FFFFFF' : theme.subText },
+                        ]}
+                      >
+                        {t.afterBtn} ({afterSnapshot.stats.coveragePercent}%)
+                      </Text>
                     </TouchableOpacity>
                   </View>
 
-                  {recommendation && beforeSnapshot && afterSnapshot && routerLocationInfo && (
-                    <View
-                      style={[
-                        styles.card,
-                        { backgroundColor: theme.card, borderColor: theme.success, borderWidth: 1.5 },
-                      ]}
-                    >
-                      <View
-                        style={[
-                          styles.recBadge,
-                          { alignSelf: isRTL ? 'flex-end' : 'flex-start' },
-                        ]}
-                      >
-                        <Text style={[styles.recBadgeText, { color: theme.success }]}>
-                          {recommendation.type === 'free'
-                            ? t.recFreeBadge
-                            : t.recPaidBadge.replace('{cost}', String(recommendation.cost))}
-                        </Text>
-                      </View>
-
-                      <Text style={[styles.recHeadline, { color: theme.text, textAlign }]}>
-                        {recommendation.type === 'free'
-                          ? t.recHeadlineFree
-                          : t.recHeadlinePaid.replace(
-                              '{device}',
-                              recommendation.isMesh ? t.deviceMesh : t.deviceExt
-                            )}
-                      </Text>
-
-                      <View
-                        style={[
-                          styles.actionStepCard,
-                          { backgroundColor: theme.surface, borderColor: theme.border },
-                        ]}
-                      >
-                        <Text style={[styles.actionStepTag, { color: theme.accent, textAlign }]}>
-                          📡 {t.stepRouterLabel}
-                        </Text>
-                        <Text style={[styles.actionStepPlace, { color: theme.text, textAlign }]}>
-                          {routerLocationInfo.placeName}
-                        </Text>
-                        <Text style={[styles.actionStepTip, { color: theme.subText, textAlign }]}>
-                          {routerLocationInfo.placementTip}
-                        </Text>
-                      </View>
-
-                      {recommendation.type === 'paid' && extenderLocationInfo && (
-                        <View
-                          style={[
-                            styles.actionStepCard,
-                            { backgroundColor: theme.surface, borderColor: theme.success },
-                          ]}
-                        >
-                          <Text style={[styles.actionStepTag, { color: theme.success, textAlign }]}>
-                            📶{' '}
-                            {t.stepExtLabel.replace(
-                              '{device}',
-                              recommendation.isMesh ? t.deviceMesh : t.deviceExt
-                            )}
-                          </Text>
-                          <Text style={[styles.actionStepPlace, { color: theme.text, textAlign }]}>
-                            {extenderLocationInfo.placeName}
-                          </Text>
-                          <Text style={[styles.actionStepTip, { color: theme.subText, textAlign }]}>
-                            {extenderLocationInfo.placementTip}
-                          </Text>
-                        </View>
-                      )}
-
-                      <Text style={[styles.recDesc, { color: theme.subText, textAlign }]}>
-                        {recommendation.type === 'free'
-                          ? recommendation.lowBudget
-                            ? t.recLowBudgetDesc
-                            : t.recFreeDesc
-                          : t.recPaidDesc}
-                      </Text>
-
-                      <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
-                        <Text style={[styles.compareHeader, { color: theme.accent, textAlign }]}>
-                          {t.beforeAfter}
-                        </Text>
-                        <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
-                          <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                            <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                              {t.covLabelShort}
-                            </Text>
-                            <Text style={[styles.metricValue, { color: theme.success, fontSize: 13 }]}>
-                              {beforeSnapshot.stats.coveragePercent}% ←{' '}
-                              {afterSnapshot.stats.coveragePercent}%
-                            </Text>
-                          </View>
-
-                          <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                            <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                              {t.deadLabelShort}
-                            </Text>
-                            <Text style={[styles.metricValue, { color: theme.text, fontSize: 13 }]}>
-                              {beforeSnapshot.stats.deadAreaM2} ← {afterSnapshot.stats.deadAreaM2} m²
-                            </Text>
-                          </View>
-
-                          {netMetrics && (
-                            <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
-                              <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                                {t.speedLabelShort}
-                              </Text>
-                              <Text style={[styles.metricValue, { color: theme.accent, fontSize: 13 }]}>
-                                {Math.max(
-                                  2,
-                                  Math.round(
-                                    netMetrics.downloadMbps * beforeSnapshot.stats.retentionRatio
-                                  )
-                                )}{' '}
-                                ←{' '}
-                                {Math.max(
-                                  2,
-                                  Math.round(
-                                    netMetrics.downloadMbps * afterSnapshot.stats.retentionRatio
-                                  )
-                                )}{' '}
-                                Mbps
-                              </Text>
-                            </View>
-                          )}
-                        </View>
-                      </View>
-
-                      <TouchableOpacity
-                        style={[
-                          styles.primaryOutlineBtn,
-                          { borderColor: theme.accent, backgroundColor: theme.surface, marginTop: 12 },
-                        ]}
-                        onPress={() => setServicePage('map')}
-                      >
-                        <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
-                          🏠 {t.viewOnMapBtn}
-                        </Text>
-                      </TouchableOpacity>
-                    </View>
-                  )}
-                </>
-              )}
-            </>
-          ) : (
-            <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
-              <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
-                {t.ispTitle}
-              </Text>
-              <Text style={[styles.recDesc, { color: theme.subText, textAlign }]}>{t.ispSub}</Text>
-
-              {[
-                { label: t.monthlyTicketsLabel, val: monthlyTickets, setter: setMonthlyTickets, w: 110 },
-                { label: t.selfSolveRateLabel, val: selfSolveRate, setter: setSelfSolveRate, w: 85 },
-                { label: t.visitRateLabel, val: visitRate, setter: setVisitRate, w: 85 },
-                { label: t.visitCostLabel, val: visitCost, setter: setVisitCost, w: 85 },
-                { label: t.extenderRateLabel, val: extenderRate, setter: setExtenderRate, w: 85 },
-                { label: t.extenderProfitLabel, val: extenderProfit, setter: setExtenderProfit, w: 85 },
-              ].map((field, idx) => (
-                <View key={idx} style={[styles.inputRow, { flexDirection: rowDir, marginTop: 4 }]}>
-                  <Text style={[styles.labelText, { color: theme.text, flex: 1, textAlign }]}>
-                    {field.label}
+                  <Text
+                    style={[
+                      styles.compareStatusHint,
+                      {
+                        color: compareViewMode === 'before' ? theme.danger : theme.success,
+                        textAlign: 'center',
+                      },
+                    ]}
+                  >
+                    {compareViewMode === 'before'
+                      ? t.beforeBanner.replace(
+                          '{cov}',
+                          String(beforeSnapshot.stats.coveragePercent)
+                        )
+                      : t.afterBanner.replace(
+                          '{cov}',
+                          String(afterSnapshot.stats.coveragePercent)
+                        )}
                   </Text>
+                </View>
+              )}
+
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
+                {Object.keys(LAYOUT_SHAPES).map((key) => {
+                  const active = layoutKey === key && !scannedPhotoUri;
+                  return (
+                    <TouchableOpacity
+                      key={key}
+                      style={[
+                        styles.chip,
+                        { backgroundColor: active ? theme.accentBg : theme.chipBg },
+                      ]}
+                      onPress={() => handleSelectLayout(key)}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          { color: active ? '#FFFFFF' : theme.chipText },
+                        ]}
+                      >
+                        {t.layouts[key]}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <Text style={[styles.miniHint, { color: theme.subText, textAlign }]}>
+                {t.toolHint}
+              </Text>
+
+              <View style={[styles.chipRow, { flexDirection: rowDir }]}>
+                {['router', 'concrete', 'gypsum', 'window'].map((tool) => {
+                  const active = mapTool === tool;
+                  const label =
+                    tool === 'window' ? `${t.tools[tool]} (${windowCount})` : t.tools[tool];
+                  return (
+                    <TouchableOpacity
+                      key={tool}
+                      style={[
+                        styles.toolChip,
+                        {
+                          backgroundColor: active ? theme.accentBg : theme.surface,
+                          borderColor: active ? theme.accent : theme.border,
+                        },
+                      ]}
+                      onPress={() => setMapTool(tool)}
+                    >
+                      <Text
+                        style={[
+                          styles.toolChipText,
+                          { color: active ? '#FFFFFF' : theme.text },
+                        ]}
+                      >
+                        {label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+                {elements.length > 0 && (
+                  <TouchableOpacity
+                    style={[styles.clearChip, { borderColor: theme.danger }]}
+                    onPress={() => {
+                      setElements([]);
+                      setExtenderPos(null);
+                      resetOptimizationComparison();
+                    }}
+                  >
+                    <Text style={[styles.clearChipText, { color: theme.danger }]}>
+                      {t.clearAll}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+
+              <View
+                style={[
+                  styles.mapStageCard,
+                  { backgroundColor: theme.surface, borderColor: theme.border },
+                ]}
+              >
+                {viewMode === '3d' ? (
+                  <IsometricRoom3D
+                    stats={stats}
+                    elements={elements}
+                    routerPos={activeRouterPos}
+                    extenderPos={activeExtenderPos}
+                    walkPath={walkSummaryInfo ? walkPath : null}
+                    cols={roomDimensions.cols}
+                    rows={roomDimensions.rows}
+                    widthM={roomDimensions.widthM}
+                    lengthM={roomDimensions.lengthM}
+                    onCellPress={handleCellPress}
+                  />
+                ) : (
+                  <View
+                    style={[
+                      styles.gridContainer2D,
+                      {
+                        width: roomDimensions.cols * 26,
+                        height: roomDimensions.rows * 26,
+                        borderColor: theme.border,
+                      },
+                    ]}
+                  >
+                    {stats.grid.map((rowArr, rIdx) => (
+                      <View key={rIdx} style={styles.gridRow}>
+                        {rowArr.map((cell) => {
+                          const isRouter =
+                            activeRouterPos.col === cell.col &&
+                            activeRouterPos.row === cell.row;
+                          const isExt =
+                            activeExtenderPos &&
+                            activeExtenderPos.col === cell.col &&
+                            activeExtenderPos.row === cell.row;
+                          return (
+                            <TouchableOpacity
+                              key={cell.col}
+                              activeOpacity={0.7}
+                              onPress={() => handleCellPress(cell.col, cell.row)}
+                              style={[
+                                styles.cell2D,
+                                { backgroundColor: getSignalColor(cell.rssi, false) },
+                              ]}
+                            >
+                              {isRouter && <Text style={styles.iconText}>📡</Text>}
+                              {isExt && <Text style={styles.iconText}>📶</Text>}
+                            </TouchableOpacity>
+                          );
+                        })}
+                      </View>
+                    ))}
+
+                    {sorted2DElements.map((el) => {
+                      const cellSize = 26;
+                      const isVertical = el.x1 === el.x2;
+                      const isWindow = el.kind === 'window';
+                      const bgColor = isWindow
+                        ? '#38BDF8'
+                        : el.kind === 'concrete'
+                        ? '#0F172A'
+                        : el.kind === 'brick'
+                        ? '#334155'
+                        : '#64748B';
+
+                      return (
+                        <View
+                          key={el.id}
+                          pointerEvents="none"
+                          style={{
+                            position: 'absolute',
+                            left: el.x1 * cellSize - (isVertical ? (isWindow ? 3 : 2) : 0),
+                            top: el.y1 * cellSize - (isVertical ? 0 : isWindow ? 3 : 2),
+                            width: isVertical ? (isWindow ? 6 : 4) : (el.x2 - el.x1) * cellSize,
+                            height: isVertical ? (el.y2 - el.y1) * cellSize : isWindow ? 6 : 4,
+                            backgroundColor: bgColor,
+                            borderWidth: isWindow ? 1 : 0,
+                            borderColor: '#FFFFFF',
+                            borderRadius: isWindow ? 2 : 0,
+                          }}
+                        />
+                      );
+                    })}
+                  </View>
+                )}
+
+                <View style={[styles.legendRow, { flexDirection: rowDir }]}>
+                  <Text style={[styles.legendItem, { color: theme.subText }]}>
+                    🟢 {t.legendGood}
+                  </Text>
+                  <Text style={[styles.legendItem, { color: theme.subText }]}>
+                    🟡 {t.legendMid}
+                  </Text>
+                  <Text style={[styles.legendItem, { color: theme.subText }]}>
+                    🔴 {t.legendDead}
+                  </Text>
+                  <Text style={[styles.legendItem, { color: theme.accent, fontWeight: '700' }]}>
+                    ▬ {t.legendWin}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
+                <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                    {t.metricCov}
+                  </Text>
+                  <Text style={[styles.metricValue, { color: theme.text }]}>
+                    {stats.coveragePercent}%
+                  </Text>
+                </View>
+                <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                    {t.metricSig}
+                  </Text>
+                  <Text style={[styles.metricValue, { color: theme.text }]}>
+                    {stats.avgRssi} dBm
+                  </Text>
+                </View>
+                <View style={[styles.metricBox, { backgroundColor: theme.surface }]}>
+                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                    {t.metricDead}
+                  </Text>
+                  <Text style={[styles.metricValue, { color: theme.danger }]}>
+                    {stats.deadAreaM2} m²
+                  </Text>
+                </View>
+              </View>
+
+              <TouchableOpacity
+                style={[styles.nextPageBtn, { backgroundColor: theme.accentBg }]}
+                onPress={() => setServicePage('optimize')}
+              >
+                <Text style={styles.nextPageBtnText}>{t.nextToOptimize}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {servicePage === 'optimize' && (
+            <>
+              <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.border }]}>
+                <Text style={[styles.sectionTitle, { color: theme.text, textAlign }]}>
+                  {t.secOptimize}
+                </Text>
+
+                <View style={[styles.inputRow, { flexDirection: rowDir }]}>
+                  <Text style={[styles.labelText, { color: theme.text }]}>{t.budgetLabel}</Text>
                   <TextInput
                     style={[
                       styles.numInput,
                       {
-                        width: field.w,
                         backgroundColor: theme.surface,
                         color: theme.text,
                         borderColor: theme.border,
                       },
                     ]}
                     keyboardType="numeric"
-                    value={field.val}
-                    onChangeText={field.setter}
+                    value={budget}
+                    onChangeText={setBudget}
                   />
                 </View>
-              ))}
 
-              <View
-                style={[
-                  styles.kpiBox,
-                  {
-                    backgroundColor: theme.surface,
-                    borderWidth: 1,
-                    borderColor: theme.success,
-                    marginTop: 6,
-                    alignItems: isRTL ? 'flex-end' : 'flex-start',
-                  },
-                ]}
-              >
-                <Text style={[styles.kpiNum, { color: theme.success }]}>
-                  {ispRoi.annualOpexSavingsMillion} {isRTL ? 'مليون ريال / سنة' : 'M SAR / Yr'}
-                </Text>
-                <Text style={[styles.kpiText, { color: theme.text, textAlign }]}>
-                  {t.annualSavingsLabel}
-                </Text>
-              </View>
-
-              <View style={[styles.metricsRow, { flexDirection: rowDir, marginBottom: 10 }]}>
-                <View style={[styles.metricBox, { backgroundColor: theme.surface, padding: 12 }]}>
-                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                    {t.visitsSavedLabel}
-                  </Text>
-                  <Text style={[styles.metricValue, { color: theme.accent, fontSize: 16 }]}>
-                    {ispRoi.annualVisitsSaved}
-                  </Text>
-                </View>
-                <View style={[styles.metricBox, { backgroundColor: theme.surface, padding: 12 }]}>
-                  <Text style={[styles.metricLabel, { color: theme.subText }]}>
-                    {t.upsellRevLabel}
-                  </Text>
-                  <Text style={[styles.metricValue, { color: theme.text, fontSize: 15 }]}>
-                    +{ispRoi.annualHardwareRevMillion} {isRTL ? 'مليون ريال' : 'M SAR'}
-                  </Text>
-                </View>
-              </View>
-
-              <Text style={[styles.miniHint, { color: theme.subText, textAlign, lineHeight: 19 }]}>
-                {t.ispNote}
-              </Text>
-
-              <View
-                style={[
-                  styles.kpiBox,
-                  {
-                    backgroundColor: theme.surface,
-                    marginTop: 8,
-                    alignItems: isRTL ? 'flex-end' : 'flex-start',
-                  },
-                ]}
-              >
-                <Text style={[styles.kpiNum, { color: theme.accent, fontSize: 15 }]}>
-                  {t.kpi3Num}
-                </Text>
-                <Text style={[styles.kpiText, { color: theme.text, textAlign, marginBottom: 8 }]}>
-                  {t.kpi3Desc}
-                </Text>
-                <View
-                  style={{
-                    width: '100%',
-                    backgroundColor: '#090E1A',
-                    borderRadius: 10,
-                    padding: 10,
-                    borderWidth: 1,
-                    borderColor: theme.border,
-                  }}
+                <TouchableOpacity
+                  style={[styles.optimizeBtn, { backgroundColor: theme.success }]}
+                  onPress={runAIOptimization}
                 >
-                  <Text
-                    style={{
-                      color: '#38BDF8',
-                      fontSize: 11,
-                      fontFamily: Platform.OS === 'ios' ? 'Menlo' : 'monospace',
-                      textAlign: 'left',
-                    }}
-                  >
-                    {liveDiagnosticPayload}
-                  </Text>
-                </View>
+                  <Text style={styles.optimizeBtnText}>{t.btnOptimize}</Text>
+                </TouchableOpacity>
               </View>
-            </View>
+
+              {recommendation && beforeSnapshot && afterSnapshot && routerLocationInfo && (
+                <View
+                  style={[
+                    styles.card,
+                    { backgroundColor: theme.card, borderColor: theme.success, borderWidth: 1.5 },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.recBadge,
+                      { alignSelf: isRTL ? 'flex-end' : 'flex-start' },
+                    ]}
+                  >
+                    <Text style={[styles.recBadgeText, { color: theme.success }]}>
+                      {recommendation.type === 'free'
+                        ? t.recFreeBadge
+                        : t.recPaidBadge.replace('{cost}', String(recommendation.cost))}
+                    </Text>
+                  </View>
+
+                  <Text style={[styles.recHeadline, { color: theme.text, textAlign }]}>
+                    {recommendation.type === 'free'
+                      ? t.recHeadlineFree
+                      : t.recHeadlinePaid.replace(
+                          '{device}',
+                          recommendation.isMesh ? t.deviceMesh : t.deviceExt
+                        )}
+                  </Text>
+
+                  <View
+                    style={[
+                      styles.actionStepCard,
+                      { backgroundColor: theme.surface, borderColor: theme.border },
+                    ]}
+                  >
+                    <Text style={[styles.actionStepTag, { color: theme.accent, textAlign }]}>
+                      📡 {t.stepRouterLabel}
+                    </Text>
+                    <Text style={[styles.actionStepPlace, { color: theme.text, textAlign }]}>
+                      {routerLocationInfo.placeName}
+                    </Text>
+                    <Text style={[styles.actionStepTip, { color: theme.subText, textAlign }]}>
+                      {routerLocationInfo.placementTip}
+                    </Text>
+                  </View>
+
+                  {recommendation.type === 'paid' && extenderLocationInfo && (
+                    <View
+                      style={[
+                        styles.actionStepCard,
+                        { backgroundColor: theme.surface, borderColor: theme.success },
+                      ]}
+                    >
+                      <Text style={[styles.actionStepTag, { color: theme.success, textAlign }]}>
+                        📶{' '}
+                        {t.stepExtLabel.replace(
+                          '{device}',
+                          recommendation.isMesh ? t.deviceMesh : t.deviceExt
+                        )}
+                      </Text>
+                      <Text style={[styles.actionStepPlace, { color: theme.text, textAlign }]}>
+                        {extenderLocationInfo.placeName}
+                      </Text>
+                      <Text style={[styles.actionStepTip, { color: theme.subText, textAlign }]}>
+                        {extenderLocationInfo.placementTip}
+                      </Text>
+                    </View>
+                  )}
+
+                  <Text style={[styles.recDesc, { color: theme.subText, textAlign }]}>
+                    {recommendation.type === 'free'
+                      ? recommendation.lowBudget
+                        ? t.recLowBudgetDesc
+                        : t.recFreeDesc
+                      : t.recPaidDesc}
+                  </Text>
+
+                  <View style={[styles.subPanel, { backgroundColor: theme.surface }]}>
+                    <Text style={[styles.compareHeader, { color: theme.accent, textAlign }]}>
+                      {t.beforeAfter}
+                    </Text>
+                    <View style={[styles.metricsRow, { flexDirection: rowDir }]}>
+                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                          {t.covLabelShort}
+                        </Text>
+                        <Text style={[styles.metricValue, { color: theme.success, fontSize: 13 }]}>
+                          {beforeSnapshot.stats.coveragePercent}% ←{' '}
+                          {afterSnapshot.stats.coveragePercent}%
+                        </Text>
+                      </View>
+
+                      <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                        <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                          {t.deadLabelShort}
+                        </Text>
+                        <Text style={[styles.metricValue, { color: theme.text, fontSize: 13 }]}>
+                          {beforeSnapshot.stats.deadAreaM2} ← {afterSnapshot.stats.deadAreaM2} m²
+                        </Text>
+                      </View>
+
+                      {netMetrics && (
+                        <View style={[styles.metricBox, { backgroundColor: theme.card }]}>
+                          <Text style={[styles.metricLabel, { color: theme.subText }]}>
+                            {t.speedLabelShort}
+                          </Text>
+                          <Text style={[styles.metricValue, { color: theme.accent, fontSize: 13 }]}>
+                            {Math.max(
+                              2,
+                              Math.round(
+                                netMetrics.downloadMbps * beforeSnapshot.stats.retentionRatio
+                              )
+                            )}{' '}
+                            ←{' '}
+                            {Math.max(
+                              2,
+                              Math.round(
+                                netMetrics.downloadMbps * afterSnapshot.stats.retentionRatio
+                              )
+                            )}{' '}
+                            Mbps
+                          </Text>
+                        </View>
+                      )}
+                    </View>
+                  </View>
+
+                  <TouchableOpacity
+                    style={[
+                      styles.primaryOutlineBtn,
+                      { borderColor: theme.accent, backgroundColor: theme.surface, marginTop: 12 },
+                    ]}
+                    onPress={() => setServicePage('map')}
+                  >
+                    <Text style={[styles.primaryOutlineText, { color: theme.accent }]}>
+                      🏠 {t.viewOnMapBtn}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+            </>
           )}
         </ScrollView>
       </View>
@@ -3780,14 +3528,6 @@ const styles = StyleSheet.create({
   },
   settingsIcon: { fontSize: 18 },
   scrollContent: { padding: 16, paddingBottom: 40 },
-  tabRow: {
-    borderRadius: 12,
-    borderWidth: 1,
-    padding: 4,
-    marginBottom: 10,
-  },
-  tabBtn: { flex: 1, paddingVertical: 9, borderRadius: 9, alignItems: 'center' },
-  tabText: { fontWeight: '700', fontSize: 13 },
   serviceNavBar: {
     borderRadius: 12,
     borderWidth: 1,
@@ -4069,9 +3809,6 @@ const styles = StyleSheet.create({
   },
   recDesc: { fontSize: 13, lineHeight: 20, marginBottom: 6 },
   compareHeader: { fontSize: 12, fontWeight: '700', marginBottom: 4 },
-  kpiBox: { padding: 14, borderRadius: 12, marginBottom: 10 },
-  kpiNum: { fontSize: 21, fontWeight: '800', marginBottom: 4 },
-  kpiText: { fontSize: 13 },
   walkRadarWrapper: {
     alignItems: 'center',
     justifyContent: 'center',
